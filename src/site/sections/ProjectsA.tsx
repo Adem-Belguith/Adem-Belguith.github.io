@@ -1,0 +1,152 @@
+import type { ReactNode } from "react";
+import { Lines, Reveal } from "@/animations/Reveal";
+import { DocsToTable } from "@/components/projects/DocsToTable";
+import { FusionDiagram } from "@/components/projects/FusionDiagram";
+import { SimilarityGraph } from "@/components/projects/SimilarityGraph";
+import { projects, type Project } from "@/data/profile";
+import { Frame, SheetHead } from "../Sheet";
+
+const [agri, legis, emotion] = projects;
+const sheetNo = (p: Project) => `A-3${p.index}`;
+
+/** Title strip across the top of each plate. */
+function Strip({ p }: { p: Project }) {
+  return (
+    <div className="grid grid-cols-12 gap-x-4 border-y border-ink/40 py-2">
+      <p className="label col-span-3 text-signal md:col-span-2">{sheetNo(p)}</p>
+      <p className="label col-span-9 text-graphite md:col-span-7">{p.kind}</p>
+      <p className="label col-span-12 text-graphite md:col-span-3 md:text-right">{p.year}</p>
+    </div>
+  );
+}
+
+function Spec({ p, compact = false }: { p: Project; compact?: boolean }) {
+  return (
+    <div className="space-y-8">
+      <div>
+        <p className="label text-signal">Brief</p>
+        <p className={`mt-3 font-serif leading-[1.3] tracking-tight ${compact ? "text-xl" : "text-[1.4rem]"}`}>{p.problem}</p>
+      </div>
+      <div>
+        <p className="label text-signal">Specification — what I built</p>
+        <ol className="mt-3 border-t border-ink/25">
+          {p.approach.map((a, i) => (
+            <li key={i} className="grid grid-cols-[2.5rem_1fr] border-b border-ink/20 py-3 leading-relaxed">
+              <span className="label pt-1 text-graphite">
+                {p.index}.{i + 1}
+              </span>
+              <span>{a}</span>
+            </li>
+          ))}
+        </ol>
+      </div>
+      <p className="label leading-6 text-graphite">{p.tools.join(" / ")}</p>
+    </div>
+  );
+}
+
+function Outcomes({ items, cols = 2 }: { items: Project["outcomes"]; cols?: 2 | 4 }) {
+  return (
+    <dl className={`grid grid-cols-2 border-l border-t border-ink/40 ${cols === 4 ? "md:grid-cols-4" : ""}`}>
+      {items.map((m) => (
+        <div key={m.label} className="border-b border-r border-ink/40 p-4">
+          <dt className="sr-only">{m.label}</dt>
+          <dd>
+            <span className="arch-display block text-[clamp(1.9rem,3vw,2.9rem)] normal-case text-signal">{m.value}</span>
+            <span className="label mt-2 block text-graphite">{m.label}</span>
+          </dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
+function Title({ p, children }: { p: Project; children?: ReactNode }) {
+  return (
+    <>
+      <h3 className="arch-display mt-8 text-[clamp(3rem,9.5vw,9.5rem)]">
+        <Lines lines={[p.title]} />
+      </h3>
+      {children}
+    </>
+  );
+}
+
+export function ProjectsA() {
+  return (
+    <section id="systems" aria-label="Projects" className="relative px-5 py-28 md:px-10 md:py-40">
+      <SheetHead sheet="A-301 — A-303" title="Selected systems" note="Projects · 3 plates · 2025" />
+
+      {/* A-301 AgriNovaIQ: drawing left, outcomes schedule right, spec below */}
+      <article className="mt-20 md:mt-28" aria-label={agri.title}>
+        <Strip p={agri} />
+        <Title p={agri} />
+        <div className="mt-12 grid grid-cols-12 gap-x-4 gap-y-12">
+          <Reveal className="col-span-12 lg:col-span-6">
+            <Frame label="fig. A-301">
+              <DocsToTable />
+            </Frame>
+          </Reveal>
+          <div className="col-span-12 space-y-12 lg:col-span-5 lg:col-start-8">
+            <Reveal>
+              <Outcomes items={agri.outcomes} />
+            </Reveal>
+            <Reveal>
+              <Spec p={agri} />
+            </Reveal>
+          </div>
+        </div>
+      </article>
+
+      {/* A-302 LegisSearch: interactive figure spans the sheet */}
+      <article className="mt-32 md:mt-44" aria-label={legis.title}>
+        <Strip p={legis} />
+        <Title p={legis}>
+          <Reveal>
+            <p className="mt-6 max-w-xl font-serif text-2xl leading-tight tracking-tight italic text-graphite">
+              Finding the right law by what it means, not by the words it happens to use.
+            </p>
+          </Reveal>
+        </Title>
+        <Reveal className="mt-12">
+          <Frame label="fig. A-302 — interactive">
+            <SimilarityGraph />
+          </Frame>
+        </Reveal>
+        <div className="mt-14 grid grid-cols-12 gap-x-4 gap-y-12">
+          <Reveal className="col-span-12 lg:col-span-5">
+            <Outcomes items={legis.outcomes} />
+          </Reveal>
+          <Reveal className="col-span-12 lg:col-span-6 lg:col-start-7">
+            <Spec p={legis} />
+          </Reveal>
+        </div>
+      </article>
+
+      {/* A-303 DeepEmotion: compact, mirrored */}
+      <article className="mt-32 md:mt-44" aria-label={emotion.title}>
+        <Strip p={emotion} />
+        <div className="grid grid-cols-12 gap-x-4 gap-y-12">
+          <div className="col-span-12 lg:col-span-6">
+            <h3 className="arch-display mt-8 text-[clamp(2.6rem,6.6vw,6.6rem)]">
+              <Lines lines={[emotion.title]} />
+            </h3>
+            <Reveal className="mt-10">
+              <Spec p={emotion} compact />
+            </Reveal>
+          </div>
+          <div className="col-span-12 space-y-10 lg:col-span-5 lg:col-start-8 lg:pt-10">
+            <Reveal>
+              <Frame label="fig. A-303">
+                <FusionDiagram />
+              </Frame>
+            </Reveal>
+            <Reveal>
+              <Outcomes items={emotion.outcomes} />
+            </Reveal>
+          </div>
+        </div>
+      </article>
+    </section>
+  );
+}
