@@ -1,8 +1,9 @@
 /**
  * Single source of truth for every fact shown on the site.
  * Everything here comes from Adem's CV (Adem_Belguith_CV.pdf) or his own
- * LinkedIn "About" text. Do not add achievements, numbers or tools that
- * are not in those sources.
+ * LinkedIn "About" text, except the "Cause or Coincidence" project, whose
+ * numbers come from its own repository (github.com/Adem-Belguith/spotify-propensity-score).
+ * Do not add achievements, numbers or tools that are not in those sources.
  */
 
 export const person = {
@@ -172,6 +173,7 @@ export type Project = {
   approach: string[];
   outcomes: Metric[];
   tools: string[];
+  link?: { href: string; label: string };
 };
 
 export const projects: Project[] = [
@@ -234,6 +236,28 @@ export const projects: Project[] = [
       { value: "+9 pts", label: "over the best single-modality model" },
     ],
     tools: ["CNN", "LSTM", "EfficientNetB0", "MobileNetV2", "Python", "TensorFlow / PyTorch"],
+  },
+  {
+    id: "cause-or-coincidence",
+    index: "04",
+    title: "Cause or Coincidence",
+    kind: "Causal inference on real Spotify listening data",
+    year: "2026",
+    problem:
+      "Spotify sessions that start from a personalised playlist skip fewer songs. Does the playlist cause that, or would the people who open it have skipped less anyway?",
+    approach: [
+      "Compared like with like across 50,000 real Spotify sessions: each session gets a propensity score, then matching, weighting and a doubly robust estimate remove the difference in who uses the product.",
+      "Ruled out chance with bootstrap intervals, and measured how strong a hidden factor would have to be to change the answer.",
+      "Tested the whole method on simulated data where the true effect is known, including the case where it breaks.",
+    ],
+    outcomes: [
+      { value: "+6.6 pts", label: "real effect on songs listened through (naive said +8.0)" },
+      { value: "~1", label: "fewer skipped song per session" },
+      { value: "2×", label: "bigger effect with shuffle on" },
+      { value: "50K", label: "real Spotify sessions analysed" },
+    ],
+    tools: ["Python", "pandas", "Scikit-learn", "Propensity scores", "Bootstrap", "Matplotlib", "Jupyter"],
+    link: { href: "https://github.com/Adem-Belguith/spotify-propensity-score", label: "Code & full study on GitHub" },
   },
 ];
 

@@ -16,6 +16,7 @@ const contexts = [
   { key: "AgriNovaIQ", code: "P1", name: "AgriNovaIQ" },
   { key: "LegisSearch", code: "P2", name: "LegisSearch" },
   { key: "DeepEmotion", code: "P3", name: "DeepEmotion" },
+  { key: "Cause or Coincidence", code: "P4", name: "Cause or Coincidence" },
 ];
 
 export function MatrixA() {
@@ -87,7 +88,7 @@ export function MatrixA() {
               {rows.map((r) => (
                 <Fragment key={r.group}>
                   <tr>
-                    <th colSpan={7} scope="colgroup" className="label pt-6 pb-2 text-left font-normal text-signal">
+                    <th colSpan={contexts.length + 1} scope="colgroup" className="label pt-6 pb-2 text-left font-normal text-signal">
                       {r.group}
                     </th>
                   </tr>

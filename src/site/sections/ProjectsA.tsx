@@ -1,12 +1,13 @@
 import type { ReactNode } from "react";
 import { Lines, Reveal } from "@/animations/Reveal";
 import { DocsToTable } from "@/components/projects/DocsToTable";
+import { EffectGap } from "@/components/projects/EffectGap";
 import { FusionDiagram } from "@/components/projects/FusionDiagram";
 import { SimilarityGraph } from "@/components/projects/SimilarityGraph";
 import { projects, type Project } from "@/data/profile";
 import { Frame, SheetHead } from "../Sheet";
 
-const [agri, legis, emotion] = projects;
+const [agri, legis, emotion, cause] = projects;
 const sheetNo = (p: Project) => `A-3${p.index}`;
 
 /** Title strip across the top of each plate. */
@@ -41,6 +42,11 @@ function Spec({ p, compact = false }: { p: Project; compact?: boolean }) {
         </ol>
       </div>
       <p className="label leading-6 text-graphite">{p.tools.join(" / ")}</p>
+      {p.link && (
+        <a href={p.link.href} className="label link-underline inline-block text-signal" target="_blank" rel="noreferrer">
+          {p.link.label} ↗
+        </a>
+      )}
     </div>
   );
 }
@@ -75,7 +81,7 @@ function Title({ p, children }: { p: Project; children?: ReactNode }) {
 export function ProjectsA() {
   return (
     <section id="systems" aria-label="Projects" className="relative px-5 py-28 md:px-10 md:py-40">
-      <SheetHead sheet="A-301 — A-303" title="Selected systems" note="Projects · 3 plates · 2025" />
+      <SheetHead sheet="A-301 — A-304" title="Selected systems" note="Projects · 4 plates · 2025 — 2026" />
 
       {/* A-301 AgriNovaIQ: drawing left, outcomes schedule right, spec below */}
       <article className="mt-20 md:mt-28" aria-label={agri.title}>
@@ -145,6 +151,34 @@ export function ProjectsA() {
               <Outcomes items={emotion.outcomes} />
             </Reveal>
           </div>
+        </div>
+      </article>
+
+      {/* A-304 Cause or Coincidence: two-line title, figure + outcomes beside the spec */}
+      <article className="mt-32 md:mt-44" aria-label={cause.title}>
+        <Strip p={cause} />
+        <h3 className="arch-display mt-8 text-[clamp(2.6rem,7.5vw,7.5rem)]">
+          <Lines lines={["Cause or", "Coincidence"]} />
+        </h3>
+        <Reveal>
+          <p className="mt-6 max-w-xl font-serif text-2xl leading-tight tracking-tight italic text-graphite">
+            Telling what a product really did apart from who happened to use it.
+          </p>
+        </Reveal>
+        <div className="mt-12 grid grid-cols-12 gap-x-4 gap-y-12">
+          <div className="col-span-12 space-y-12 lg:col-span-6">
+            <Reveal>
+              <Frame label="fig. A-304">
+                <EffectGap />
+              </Frame>
+            </Reveal>
+            <Reveal>
+              <Outcomes items={cause.outcomes} />
+            </Reveal>
+          </div>
+          <Reveal className="col-span-12 lg:col-span-5 lg:col-start-8">
+            <Spec p={cause} />
+          </Reveal>
         </div>
       </article>
     </section>
