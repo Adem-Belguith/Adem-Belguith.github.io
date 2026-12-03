@@ -106,7 +106,7 @@ export function AboutA() {
         <blockquote className="col-span-12 mt-4 font-serif text-[clamp(2.2rem,5.6vw,5.6rem)] leading-[1.02] tracking-tight md:col-span-10 md:mt-0">
           <Lines
             lines={[
-              <span key="1">I&rsquo;d rather ship a simple model</span>,
+              <span key="1">I&apos;d rather ship a simple model</span>,
               <span key="2">
                 people <em className="text-signal">trust</em> than a clever one
               </span>,

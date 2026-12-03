@@ -89,7 +89,7 @@ export function SimilarityGraph() {
           </g>
         </svg>
         <p className="label pointer-events-none absolute left-3 top-3 bg-paper/80 px-1 text-graphite">
-          {focus === null ? "Hover an article →" : `Article ${focus + 1} · top-5 neighbours`}
+          {focus === null ? "Hover over an article →" : `Article ${focus + 1} · top-5 neighbours`}
         </p>
       </div>
 

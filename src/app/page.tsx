@@ -14,7 +14,7 @@ export default function Home() {
   return (
     <>
       <DraftingGrid />
-      <SiteHeader numberPrefix="A-1" tagline="Digital Architect" />
+      <SiteHeader numberPrefix="A-" tagline="Digital Architect" />
       <main id="main" className="relative z-10 mx-auto max-w-[1600px] overflow-x-clip">
         <HeroA />
         <AboutA />

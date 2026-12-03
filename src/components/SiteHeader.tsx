@@ -70,7 +70,7 @@ export function SiteHeader({ numberPrefix = "", tagline = "Data & AI" }: { numbe
                     className="label group inline-flex items-baseline gap-1.5"
                     aria-current={active === n.id ? "true" : undefined}
                   >
-                    <span className={active === n.id ? "opacity-100" : "opacity-50"}>{numberPrefix}{n.n}</span>
+                    <span className={active === n.id ? "opacity-100" : "opacity-50"}>{numberPrefix ? `${numberPrefix}${Number(n.n)}01` : n.n}</span>
                     <span className="link-underline">{n.label}</span>
                   </a>
                 </li>
@@ -131,7 +131,7 @@ export function SiteHeader({ numberPrefix = "", tagline = "Data & AI" }: { numbe
                     }}
                     className="display flex items-baseline gap-4 text-5xl"
                   >
-                    <span className="label text-signal-bright">{numberPrefix}{n.n}</span>
+                    <span className="label text-signal-bright">{numberPrefix ? `${numberPrefix}${Number(n.n)}01` : n.n}</span>
                     {n.label}
                   </a>
                 </li>

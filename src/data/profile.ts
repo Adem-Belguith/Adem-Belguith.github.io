@@ -102,7 +102,7 @@ export const leadDecisions = [
   { k: "Explanations", v: "Every prediction keeps its top SHAP drivers, so the dashboard can say why a post is expected to perform." },
   { k: "Calibration", v: "Performance-tier probabilities are isotonic-calibrated, so “80% likely” actually means 80%." },
   { k: "Local seasonality", v: "Prophet forecasts per platform and series, with a Tunisian holiday calendar that includes Ramadan." },
-  { k: "Actionable anomalies", v: "Anomalies come from model residuals and are labelled viral, under-performing or data quality, so each flag says what to do next." },
+  { k: "Actionable anomalies", v: "Anomalies come from model residuals and are labelled viral, underperforming or data quality, so each flag says what to do next." },
   { k: "Grounded AI", v: "The Gemini assistant answers data questions by running read-only SQL against the warehouse instead of guessing." },
   { k: "Operations", v: "Containerised with Docker, monitored with Prometheus and Grafana, drift checks in the daily pipeline, CI on GitHub Actions." },
 ];

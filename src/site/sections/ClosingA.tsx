@@ -78,7 +78,7 @@ export function ContactA() {
         />
       </p>
       <p className="mt-4 font-serif text-[clamp(2rem,5vw,4.6rem)] leading-[1.02] tracking-tight italic">
-        <Lines lines={["and not just demoed,", "we’ll get along."]} delay={0.2} />
+        <Lines lines={["and not just demoed,", "we'll get along."]} delay={0.2} />
       </p>
 
       <ul className="mt-20 border-t border-ink/40 md:mt-28">

@@ -129,7 +129,7 @@ export function MatrixA() {
         <div className="col-span-12 border-t border-ink/40 pt-4 lg:col-span-9 lg:col-start-4">
           <p className="label text-signal">Also on record (CV)</p>
           <p className="mt-3 font-serif text-[clamp(1.2rem,1.8vw,1.6rem)] leading-snug tracking-tight text-ink/85">{onRecord.join("  /  ")}</p>
-          <p className="label mt-3 text-graphite">Listed on my CV; not part of the work shown on this site.</p>
+          <p className="label mt-3 text-graphite">Listed on my CV, but not part of the work shown on this site.</p>
         </div>
       </Reveal>
     </section>
