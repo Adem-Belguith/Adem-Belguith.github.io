@@ -47,6 +47,7 @@ export type Role = {
   points: string[];
   metrics: Metric[];
   tools: string[];
+  link?: { href: string; label: string; note?: string };
 };
 
 export const leadRole: Role = {
@@ -84,6 +85,11 @@ export const leadRole: Role = {
     "n8n",
     "Scikit-learn",
   ],
+  link: {
+    href: "https://github.com/Adem-Belguith/PFE_Social_Media_BI_Project",
+    label: "End-of-studies project on GitHub",
+    note: "Runs on an invented demo dataset; the client's name and data stay confidential.",
+  },
 };
 
 /**

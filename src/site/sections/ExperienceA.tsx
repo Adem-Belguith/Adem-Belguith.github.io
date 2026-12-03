@@ -76,6 +76,14 @@ export function ExperienceA() {
               ))}
             </ol>
             <p className="label mt-4 leading-6 text-graphite">{leadRole.tools.join(" / ")}</p>
+            {leadRole.link && (
+              <div className="mt-4">
+                <a href={leadRole.link.href} className="label link-underline inline-block text-signal" target="_blank" rel="noreferrer">
+                  {leadRole.link.label} ↗
+                </a>
+                {leadRole.link.note && <p className="label mt-2 leading-5 text-graphite">{leadRole.link.note}</p>}
+              </div>
+            )}
           </div>
         </div>
         {/* Design notes: the decisions behind the platform */}
