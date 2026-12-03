@@ -63,7 +63,8 @@ export function ContactA() {
     { k: "LinkedIn", v: person.linkedinLabel, href: person.linkedin, external: true },
     ...(person.github ? [{ k: "GitHub", v: person.github.replace(/^https?:\/\//, ""), href: person.github, external: true }] : []),
     { k: "Phone", v: person.phone, href: person.phoneHref },
-    { k: "CV", v: "Download PDF", href: person.cv, download: true },
+    { k: "CV", v: "Download PDF (English)", href: person.cv, download: true },
+    { k: "CV (FR)", v: "Télécharger le PDF (français)", href: person.cvFr, download: true },
   ];
   return (
     <section id="deploy" aria-label="Contact" className="relative px-5 pt-28 pb-8 md:px-10 md:pt-40">

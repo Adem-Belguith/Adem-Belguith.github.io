@@ -21,6 +21,7 @@ export const person = {
   linkedinLabel: "linkedin.com/in/adem-belguith",
   github: "https://github.com/Adem-Belguith" as string | null,
   cv: "/documents/Adem_Belguith_CV.pdf",
+  cvFr: "/documents/Adem_Belguith_CV_FR.pdf",
   // Studio-backdrop edit of the original photo (face untouched).
   // Original kept at /images/adem-portrait-original.png.
   portrait: "/images/adem-portrait.jpg",
@@ -315,29 +316,21 @@ export const projects: Project[] = [
 ];
 
 export const skillGroups: { name: string; items: string[] }[] = [
-  { name: "Languages", items: ["Python", "Java", "JavaScript", "SQL", "R", "C/C++", "PHP"] },
+  { name: "Languages", items: ["Python", "SQL", "JavaScript", "Java", "R", "C/C++"] },
   {
-    name: "Machine & deep learning",
-    items: ["TensorFlow", "PyTorch", "Scikit-learn", "XGBoost", "Random Forest", "LightGBM", "SARIMA", "Prophet", "SHAP", "MAPIE", "Clustering"],
+    name: "Machine learning",
+    items: ["Scikit-learn", "LightGBM", "XGBoost", "Random Forest", "Prophet", "SARIMA", "K-Means", "SHAP", "MAPIE", "Causal inference"],
   },
   {
-    name: "Models, LLMs & architectures",
-    items: ["BERT", "CNN", "LSTM", "ResNet", "EfficientNet", "MobileNet", "Mistral", "Ollama", "Google Gemini"],
+    name: "Deep learning, NLP & LLMs",
+    items: ["PyTorch", "TensorFlow", "CNN", "LSTM", "ResNet", "BERT", "CLIP", "SentenceTransformers", "FAISS", "Graph-RAG", "Google Gemini", "Ollama"],
   },
   {
-    name: "NLP & semantic search",
-    items: ["spaCy", "NLTK", "SentenceTransformer", "FAISS", "Graph-RAG"],
+    name: "Data engineering & MLOps",
+    items: ["PostgreSQL", "Airflow", "Talend", "ETL", "Docker", "MLflow", "Git/GitHub", "n8n"],
   },
-  {
-    name: "Data engineering & big data",
-    items: ["Spark", "Hive", "HDFS", "PostgreSQL", "MongoDB", "Talend", "SSIS", "Airflow", "ETL"],
-  },
-  { name: "MLOps & DevOps", items: ["Docker", "Kubernetes", "Git/GitHub", "CI/CD", "MLflow", "n8n"] },
-  { name: "BI, ERP & CRM", items: ["Power BI", "Dataverse", "SAP", "Microsoft Dynamics 365", "Odoo"] },
-  {
-    name: "Frameworks",
-    items: [".NET", "Angular", "React", "Spring Boot", "Symfony", "Qt", "FastAPI", "Next.js", "Node.js", "REST API"],
-  },
+  { name: "BI & CRM", items: ["Power BI", "Microsoft Dynamics 365"] },
+  { name: "Web & APIs", items: ["FastAPI", "REST APIs", "React", "Next.js", "Node.js", "Streamlit"] },
 ];
 
 export const education = {
@@ -377,7 +370,10 @@ const aliases: Record<string, string[]> = {
   "ResNet": ["ResNet18"],
   "Random Forest": ["Random Forest"],
   "SARIMA": ["SARIMA"],
-  "Clustering": ["K-Means"],
+  "K-Means": ["Clustering"],
+  "SentenceTransformers": ["SentenceTransformer"],
+  "REST APIs": ["REST API"],
+  "Causal inference": ["Propensity scores", "propensity score", "doubly robust"],
 };
 
 export function usedIn(skill: string): string[] {
