@@ -3,11 +3,12 @@ import { Lines, Reveal } from "@/animations/Reveal";
 import { DocsToTable } from "@/components/projects/DocsToTable";
 import { EffectGap } from "@/components/projects/EffectGap";
 import { FusionDiagram } from "@/components/projects/FusionDiagram";
+import { PicturePicks } from "@/components/projects/PicturePicks";
 import { SimilarityGraph } from "@/components/projects/SimilarityGraph";
 import { projects, type Project } from "@/data/profile";
 import { Frame, SheetHead } from "../Sheet";
 
-const [agri, legis, emotion, cause] = projects;
+const [agri, legis, emotion, cause, picture] = projects;
 const sheetNo = (p: Project) => `A-3${p.index}`;
 
 /** Title strip across the top of each plate. */
@@ -81,7 +82,7 @@ function Title({ p, children }: { p: Project; children?: ReactNode }) {
 export function ProjectsA() {
   return (
     <section id="systems" aria-label="Projects" className="relative px-5 py-28 md:px-10 md:py-40">
-      <SheetHead sheet="A-301 — A-304" title="Selected systems" note="Projects · 4 plates · 2025 — 2026" />
+      <SheetHead sheet="A-301 — A-305" title="Selected systems" note="Projects · 5 plates · 2025 — 2026" />
 
       {/* A-301 AgriNovaIQ: drawing left, outcomes schedule right, spec below */}
       <article className="mt-20 md:mt-28" aria-label={agri.title}>
@@ -179,6 +180,40 @@ export function ProjectsA() {
           <Reveal className="col-span-12 lg:col-span-5 lg:col-start-8">
             <Spec p={cause} />
           </Reveal>
+        </div>
+      </article>
+
+      {/* A-305 The Power of the Picture: mirrors A-304, spec left, figure + outcomes right */}
+      <article className="mt-32 md:mt-44" aria-label={picture.title}>
+        <Strip p={picture} />
+        <h3 className="arch-display mt-8 text-[clamp(2.6rem,7.5vw,7.5rem)]">
+          <Lines lines={["The Power of", "the Picture"]} />
+        </h3>
+        <Reveal>
+          <p className="mt-6 max-w-xl font-serif text-2xl leading-tight tracking-tight italic text-graphite">
+            Picking the picture each viewer sees, and knowing when it is worth doing.
+          </p>
+        </Reveal>
+        <div className="mt-12 grid grid-cols-12 gap-x-4 gap-y-12">
+          <Reveal className="col-span-12 lg:col-span-5">
+            <Spec p={picture} />
+          </Reveal>
+          <div className="col-span-12 space-y-12 lg:col-span-6 lg:col-start-7">
+            <Reveal>
+              <Frame label="fig. A-305">
+                <PicturePicks />
+              </Frame>
+            </Reveal>
+            <Reveal>
+              <Outcomes items={picture.outcomes} />
+            </Reveal>
+            <Reveal>
+              <p className="label leading-6 text-graphite">
+                On real clicks, with little known about each shopper, one well-chosen item still won: per-person
+                picks only pay when you know the viewer&apos;s taste.
+              </p>
+            </Reveal>
+          </div>
         </div>
       </article>
     </section>

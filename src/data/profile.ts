@@ -1,8 +1,10 @@
 /**
  * Single source of truth for every fact shown on the site.
  * Everything here comes from Adem's CV (Adem_Belguith_CV.pdf) or his own
- * LinkedIn "About" text, except the "Cause or Coincidence" project, whose
- * numbers come from its own repository (github.com/Adem-Belguith/spotify-propensity-score).
+ * LinkedIn "About" text, except the "Cause or Coincidence" and "The Power of
+ * the Picture" projects, whose numbers come from their own repositories
+ * (github.com/Adem-Belguith/spotify-propensity-score and
+ * github.com/Adem-Belguith/artwork-personalization).
  * Do not add achievements, numbers or tools that are not in those sources.
  */
 
@@ -264,6 +266,28 @@ export const projects: Project[] = [
     ],
     tools: ["Python", "pandas", "Scikit-learn", "Propensity scores", "Bootstrap", "Matplotlib", "Jupyter"],
     link: { href: "https://github.com/Adem-Belguith/spotify-propensity-score", label: "Code & full study on GitHub" },
+  },
+  {
+    id: "power-of-the-picture",
+    index: "05",
+    title: "The Power of the Picture",
+    kind: "Personalised artwork on real tastes, images and clicks",
+    year: "2026",
+    problem:
+      "Streaming services show different viewers different pictures for the same film. Does choosing the image for each person really beat finding one best image, and can you tell before running a live test?",
+    approach: [
+      "Gave 610 real MovieLens viewers a taste profile and had CLIP read 1,800 real film images, so each picture is described by what it shows: a couple, a chase, a joke.",
+      "Let a “one best image” policy and a personalised one learn side by side, exploring a little and retraining as plays come in, then tried both on films neither had seen.",
+      "Scored new policies from old logs with off-policy evaluation, and checked the method on 26 million real clicks from a fashion site, where the live result is known.",
+    ],
+    outcomes: [
+      { value: "+28%", label: "more plays than a random image (one best image: +15%)" },
+      { value: "+24%", label: "on new films, where one best image does no better than random" },
+      { value: "0.504%", label: "click rate predicted from logs alone (the live test got 0.495%)" },
+      { value: "26M", label: "real clicks used to test the method" },
+    ],
+    tools: ["Python", "pandas", "Scikit-learn", "CLIP", "PyTorch", "Contextual bandits", "Off-policy evaluation", "Matplotlib", "Jupyter"],
+    link: { href: "https://github.com/Adem-Belguith/artwork-personalization", label: "Code & full study on GitHub" },
   },
 ];
 
