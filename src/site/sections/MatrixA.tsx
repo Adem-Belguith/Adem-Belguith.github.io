@@ -18,6 +18,7 @@ const contexts = [
   { key: "DeepEmotion", code: "P3", name: "DeepEmotion" },
   { key: "Cause or Coincidence", code: "P4", name: "Cause or Coincidence" },
   { key: "The Power of the Picture", code: "P5", name: "The Power of the Picture" },
+  { key: "What a Listing Is Worth", code: "P6", name: "What a Listing Is Worth" },
 ];
 
 export function MatrixA() {

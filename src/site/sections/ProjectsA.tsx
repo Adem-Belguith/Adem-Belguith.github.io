@@ -5,10 +5,11 @@ import { EffectGap } from "@/components/projects/EffectGap";
 import { FusionDiagram } from "@/components/projects/FusionDiagram";
 import { PicturePicks } from "@/components/projects/PicturePicks";
 import { SimilarityGraph } from "@/components/projects/SimilarityGraph";
+import { ValueSteps } from "@/components/projects/ValueSteps";
 import { projects, type Project } from "@/data/profile";
 import { Frame, SheetHead } from "../Sheet";
 
-const [agri, legis, emotion, cause, picture] = projects;
+const [agri, legis, emotion, cause, picture, worth] = projects;
 const sheetNo = (p: Project) => `A-3${p.index}`;
 
 /** Title strip across the top of each plate. */
@@ -82,7 +83,7 @@ function Title({ p, children }: { p: Project; children?: ReactNode }) {
 export function ProjectsA() {
   return (
     <section id="systems" aria-label="Projects" className="relative px-5 py-28 md:px-10 md:py-40">
-      <SheetHead sheet="A-301 — A-305" title="Selected systems" note="Projects · 5 plates · 2025 — 2026" />
+      <SheetHead sheet="A-301 — A-306" title="Selected systems" note="Projects · 6 plates · 2025 — 2026" />
 
       {/* A-301 AgriNovaIQ: drawing left, outcomes schedule right, spec below */}
       <article className="mt-20 md:mt-28" aria-label={agri.title}>
@@ -214,6 +215,40 @@ export function ProjectsA() {
               </p>
             </Reveal>
           </div>
+        </div>
+      </article>
+
+      {/* A-306 What a Listing Is Worth: like A-304, figure + outcomes left, spec right */}
+      <article className="mt-32 md:mt-44" aria-label={worth.title}>
+        <Strip p={worth} />
+        <h3 className="arch-display mt-8 text-[clamp(2.6rem,7.5vw,7.5rem)]">
+          <Lines lines={["What a Listing", "Is Worth"]} />
+        </h3>
+        <Reveal>
+          <p className="mt-6 max-w-xl font-serif text-2xl leading-tight tracking-tight italic text-graphite">
+            Turning where a place is, what it is and how it looks into one honest price.
+          </p>
+        </Reveal>
+        <div className="mt-12 grid grid-cols-12 gap-x-4 gap-y-12">
+          <div className="col-span-12 space-y-12 lg:col-span-6">
+            <Reveal>
+              <Frame label="fig. A-306">
+                <ValueSteps />
+              </Frame>
+            </Reveal>
+            <Reveal>
+              <Outcomes items={worth.outcomes} />
+            </Reveal>
+            <Reveal>
+              <p className="label leading-6 text-graphite">
+                Size and location set about 70% of a listing&apos;s value. The main photo comes next, ahead of the
+                reviews and the host put together.
+              </p>
+            </Reveal>
+          </div>
+          <Reveal className="col-span-12 lg:col-span-5 lg:col-start-8">
+            <Spec p={worth} />
+          </Reveal>
         </div>
       </article>
     </section>

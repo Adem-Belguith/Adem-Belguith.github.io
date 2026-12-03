@@ -1,10 +1,11 @@
 /**
  * Single source of truth for every fact shown on the site.
  * Everything here comes from Adem's CV (Adem_Belguith_CV.pdf) or his own
- * LinkedIn "About" text, except the "Cause or Coincidence" and "The Power of
- * the Picture" projects, whose numbers come from their own repositories
- * (github.com/Adem-Belguith/spotify-propensity-score and
- * github.com/Adem-Belguith/artwork-personalization).
+ * LinkedIn "About" text, except the "Cause or Coincidence", "The Power of
+ * the Picture" and "What a Listing Is Worth" projects, whose numbers come
+ * from their own repositories (github.com/Adem-Belguith/spotify-propensity-score,
+ * github.com/Adem-Belguith/artwork-personalization and
+ * github.com/Adem-Belguith/airbnb-listing-value).
  * Do not add achievements, numbers or tools that are not in those sources.
  */
 
@@ -288,6 +289,28 @@ export const projects: Project[] = [
     ],
     tools: ["Python", "pandas", "Scikit-learn", "CLIP", "PyTorch", "Contextual bandits", "Off-policy evaluation", "Matplotlib", "Jupyter"],
     link: { href: "https://github.com/Adem-Belguith/artwork-personalization", label: "Code & full study on GitHub" },
+  },
+  {
+    id: "what-a-listing-is-worth",
+    index: "06",
+    title: "What a Listing Is Worth",
+    kind: "Listing value from place, location, photos, host and reviews",
+    year: "2026",
+    problem:
+      "Two Paris flats a few streets apart can ask very different prices. How much of a listing's value comes from where it is, what it is, how its main photo looks and who runs it, and can one score capture it?",
+    approach: [
+      "Turned 26,759 real Paris Airbnb listings into five groups of signals: the place itself, its location, its main photo read by CLIP, the host's behaviour and guest reviews.",
+      "Trained a LightGBM model to give each listing a nightly value for one standard stay, tested on whole areas of Paris it never saw, with an 80% range around every value.",
+      "Split each value into euros per group with SHAP, and checked the score against real bookings: listings asking well above their value are booked less.",
+    ],
+    outcomes: [
+      { value: "15%", label: "typical error on parts of Paris the model never saw" },
+      { value: "+€60", label: "a night from a stylish main photo over a plain one" },
+      { value: "−16%", label: "bookings for listings asking well above their value" },
+      { value: "27K", label: "real Paris listings and their photos" },
+    ],
+    tools: ["Python", "pandas", "Scikit-learn", "LightGBM", "SHAP", "CLIP", "PyTorch", "Conformal prediction", "Matplotlib", "Jupyter"],
+    link: { href: "https://github.com/Adem-Belguith/airbnb-listing-value", label: "Code & full study on GitHub" },
   },
 ];
 
