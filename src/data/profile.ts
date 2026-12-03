@@ -88,7 +88,7 @@ export const leadRole: Role = {
   link: {
     href: "https://github.com/Adem-Belguith/PFE_Social_Media_BI_Project",
     label: "End-of-studies project on GitHub",
-    note: "Runs on an invented demo dataset; the client's name and data stay confidential.",
+    note: "Runs on an invented demo dataset, so the client's name and data stay confidential.",
   },
 };
 
