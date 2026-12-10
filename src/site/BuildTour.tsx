@@ -2,14 +2,18 @@
 
 import { useEffect, useRef, useState } from "react";
 import { TOUR_EVENT } from "@/animations/gate";
-import { brief, crew, roleOrder, roles, sheets, trace, type RoleId, type TraceStep } from "@/data/buildTrace";
+import Link from "next/link";
+import { brief, crew, fixes, roleOrder, roles, sheets, trace, type Fix, type RoleId, type TraceStep } from "@/data/buildTrace";
 
 /**
  * Build replay. On a first visit (wide screens, motion allowed) the page
  * starts as a set of empty, hatched sheets and a crew of thirteen agents
  * draws it in front of the viewer: the lead fans work out, every block on
  * screen gets its own agent, they ink in together, and review stamps each
- * sheet once checked. The finale gathers the crew and issues the set.
+ * sheet once checked. Review also replays the real problems it caught
+ * while the site was built (src/data/buildTrace.ts `fixes`): a reviewer
+ * flags each one, a builder fixes it on the spot. The finale gathers the
+ * crew and issues the set.
  *
  * The decision to run is taken by a tiny inline script in layout.tsx before
  * first paint (it adds `building` to <html>), so nothing flashes. This
@@ -43,6 +47,7 @@ export function BuildTour() {
   const [speed, setSpeed] = useState(2);
   const [progress, setProgress] = useState({ built: 0, total: 1 });
   const [busy, setBusy] = useState<string[]>([]);
+  const [issues, setIssues] = useState({ found: 0, fixed: 0 });
   const [log, setLog] = useState<LogLine[]>([]);
   const speedRef = useRef(2);
   const skipRef = useRef<() => void>(() => {});
@@ -277,6 +282,75 @@ export function BuildTour() {
       return { x: Math.max(20, Math.min(innerWidth - 140, x)), y: Math.max(70, Math.min(innerHeight - 40, y)) };
     };
 
+    // ---------- review catches a real problem, build fixes it ----------
+    const shownFix = new Set<Fix>();
+    let found = 0;
+    let fixedN = 0;
+    const note = (box: HTMLElement, role: RoleId, text: string) => {
+      const r = box.getBoundingClientRect();
+      const nb = document.createElement("div");
+      nb.className = "tnote";
+      nb.style.setProperty("--c", roles[role].color);
+      nb.textContent = text;
+      Object.assign(nb.style, {
+        left: `${Math.max(16, Math.min(innerWidth - 340, r.left + 14))}px`,
+        top: `${Math.max(70, Math.min(innerHeight - 110, r.top + 26))}px`,
+      });
+      layer.appendChild(nb);
+      return nb;
+    };
+    const repair = async (f: Fix, b: Block) => {
+      const el = (document.querySelector(f.target) as HTMLElement | null) ?? b.el;
+      const rv = nextOf("review");
+      const bd = nextOf("build");
+      working.add(rv.id);
+      working.add(bd.id);
+      syncBusy();
+      try {
+        const p = spot(el, rv, 1);
+        await moveAgent(rv, p.x, p.y, 420);
+        const box = select(el, "review", `${rv.label} · issue`);
+        box.classList.add("bad");
+        const nb = note(box, "review", `Found · ${f.found}`);
+        say(rv, `Found: ${f.found}`);
+        found += 1;
+        setIssues({ found, fixed: fixedN });
+        await tick(1300);
+        const q = spot(el, bd, 2);
+        wire({ x: rv.x + 6, y: rv.y + 8 }, q, "build");
+        await moveAgent(bd, q.x, q.y, 420);
+        await tick(250);
+        if (f.replay === "clip-name") document.getElementById("hero-name")?.classList.remove("tour-bug");
+        box.classList.remove("bad");
+        box.classList.add("good");
+        box.style.setProperty("--c", roles.build.color);
+        const tag = box.querySelector(".tsel-tag");
+        if (tag) tag.textContent = `${bd.label} · fixed`;
+        nb.style.setProperty("--c", roles.build.color);
+        nb.textContent = `Fixed · ${f.fixed}`;
+        say(bd, `Fixed: ${f.fixed}`);
+        fixedN += 1;
+        setIssues({ found, fixed: fixedN });
+        await tick(1200);
+        drop(box);
+        drop(nb);
+      } finally {
+        working.delete(rv.id);
+        working.delete(bd.id);
+        syncBusy();
+      }
+    };
+    const checkFixes = async (b: Block) => {
+      for (const f of fixes) {
+        if (shownFix.has(f) || f.sec !== b.sec) continue;
+        const t = document.querySelector(f.target);
+        if (t && b.el.contains(t)) {
+          shownFix.add(f);
+          await repair(f, b);
+        }
+      }
+    };
+
     // One agent works through its share of the blocks on screen.
     const job = async (a: Agent, share: Block[], k: number) => {
       working.add(a.id);
@@ -298,6 +372,7 @@ export function BuildTour() {
           build(b, a.role);
           await tick(260);
           drop(box);
+          await checkFixes(b);
         }
       } finally {
         working.delete(a.id);
@@ -430,6 +505,7 @@ export function BuildTour() {
         sessionStorage.setItem(SEEN_KEY, "1");
       } catch {}
       root.classList.remove("tour-pre");
+      document.getElementById("hero-name")?.classList.remove("tour-bug");
       setPhase("done");
       setProgress({ built: all.length, total: all.length });
       working.clear();
@@ -465,6 +541,9 @@ export function BuildTour() {
       root.classList.remove("tour-pre");
       notify();
       setProgress({ built: 0, total: all.length });
+      setIssues({ found: 0, fixed: 0 });
+      // The cut-off name is replayed for real, then fixed in front of the viewer.
+      if (fixes.some((f) => f.replay === "clip-name")) document.getElementById("hero-name")?.classList.add("tour-bug");
       setPhase("intro");
       await tick(3400);
       setPhase("run");
@@ -534,15 +613,28 @@ export function BuildTour() {
           <span>{crew.length} agents</span>
           <span className="tabular-nums">{busy.length} working now</span>
         </p>
+        <p className="label mt-1 flex justify-between text-[0.6rem] tabular-nums text-graphite">
+          <span>
+            issues found <span style={{ color: roles.review.color }}>{issues.found}</span>
+          </span>
+          <span>
+            fixed <span style={{ color: roles.build.color }}>{issues.fixed}</span> / {fixes.length}
+          </span>
+        </p>
         {phase === "done" ? (
           <div className="mt-3">
             <p className="arch-display text-3xl">Sheet set issued.</p>
             <p className="label mt-2 leading-5 text-graphite">
-              {crew.length} agents · {progress.total} blocks · one Claude Code session.
+              {crew.length} agents · {progress.total} blocks · {fixes.length} real issues caught and fixed.
             </p>
-            <button type="button" className="label link-underline mt-3 text-signal" onClick={replayBuild}>
-              Replay the build ↺
-            </button>
+            <div className="mt-3 flex gap-5">
+              <button type="button" className="label link-underline text-signal" onClick={replayBuild}>
+                Replay ↺
+              </button>
+              <Link href="/build" className="label link-underline text-ink">
+                See every step →
+              </Link>
+            </div>
           </div>
         ) : (
           <>
@@ -593,7 +685,7 @@ export function BuildTour() {
               </button>
             </div>
             <p className="mt-3 text-[0.7rem] leading-4 text-graphite">
-              A replay of how this site was built with Claude Code. The steps are real; the crew and its cursor paths are drawn to show
+              A replay of how this site was built with Claude Code. The steps are real, while the crew and its cursor paths are drawn to show
               them.
             </p>
           </>
@@ -630,7 +722,7 @@ function Intro({ leaving }: { leaving: boolean }) {
         <div className="grid grid-cols-12 gap-x-4 border-b border-ink/40 pb-3">
           <p className="label col-span-4 text-signal">Sheet set A-000 — A-601</p>
           <p className="label col-span-4 text-graphite">Build replay</p>
-          <p className="label col-span-4 text-right text-graphite">Claude Code · one session</p>
+          <p className="label col-span-4 text-right text-graphite">Built with Claude Code</p>
         </div>
         <div className="grid flex-1 grid-cols-12 items-center gap-x-4">
           <div className="col-span-5">

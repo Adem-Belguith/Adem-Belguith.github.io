@@ -110,7 +110,17 @@ export function ContactA() {
             { k: "Sheet", v: "A-601 of A-601" },
             { k: "Rev.", v: `${new Date().getFullYear()}` },
             { k: "Return", v: <a href="#top" className="link-underline -my-3 inline-block py-3">Back to top ↑</a> },
-            { k: "How it was built", v: <ReplayButton /> },
+            {
+              k: "How it was built",
+              v: (
+                <span className="flex flex-wrap gap-x-4">
+                  <ReplayButton />
+                  <a href="/build" className="link-underline -my-3 inline-block py-3">
+                    Every step →
+                  </a>
+                </span>
+              ),
+            },
           ]}
         />
       </footer>

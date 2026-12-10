@@ -118,3 +118,68 @@ export const crew: { id: string; role: RoleId; label: string }[] = (
     label: role === "lead" ? roles.lead.name : `${roles[role].name} ${String(i + 1).padStart(2, "0")}`,
   })),
 );
+
+/**
+ * Real problems review caught while this site was built, and how each was
+ * fixed (from the project history). During the replay a reviewer flags
+ * each one as its block is inked, and a builder fixes it on the spot.
+ * `target` is a CSS selector inside the block where the problem was.
+ */
+export type Fix = { sec: string; target: string; found: string; fixed: string; when: string; replay?: "clip-name" };
+
+export const fixes: Fix[] = [
+  {
+    sec: "top",
+    target: "#hero-name",
+    found: "The last letter of the name is cut off at the right edge",
+    fixed: "Name sized to its column, and the slide-in mask now clips only top and bottom",
+    when: "11 Dec 2026",
+    replay: "clip-name",
+  },
+  {
+    sec: "production",
+    target: "#lead-role-a",
+    found: "Menu numbers (A-102, A-103…) don't match the sheet codes (A-201, A-301…)",
+    fixed: "Menu now reads each sheet's own code",
+    when: "3 Dec 2026",
+  },
+  {
+    sec: "systems",
+    target: "#systems article:nth-of-type(4) figure",
+    found: "A figure on plate A-304 is numbered “fig. 04”",
+    fixed: "Renumbered fig. 03d, in step with the other plates",
+    when: "3 Dec 2026",
+  },
+  {
+    sec: "toolkit",
+    target: "#toolkit .font-serif",
+    found: "A semicolon in the CV-only note, against the plain-wording rule",
+    fixed: "Rewritten as one plain sentence",
+    when: "3 Dec 2026",
+  },
+  {
+    sec: "deploy",
+    target: "#deploy ul",
+    found: "After the replay ends, the page won't scroll",
+    fixed: "Scrolling is handed back the moment the replay ends or is skipped",
+    when: "11 Dec 2026",
+  },
+];
+
+/** What I decided, as opposed to what the agents did. */
+export const mine = [
+  "Chose the Digital Architect design and kept it",
+  "Set the rule: every fact comes from my CV, the client is never named",
+  "Asked for the build replay on top of the existing design",
+  "Spotted the cut-off name and the stuck scrolling",
+  "Asked for a bigger crew working at once",
+  "Picked which improvements to build next",
+];
+export const theirs = [
+  "Split the brief into seven sheets and handed them out",
+  "Read the CV and each project's repo and notebook",
+  "Laid out the sheets and wrote every component",
+  "Kept the wording plain, with no semicolons",
+  "Checked every number against the CV and notebooks",
+  "Tested the replay end to end in a headless browser",
+];

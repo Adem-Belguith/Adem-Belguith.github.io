@@ -608,3 +608,44 @@ html.building [data-b].built {
 .tc.on.idle {
   opacity: 0.4;
 }
+
+/* Review flags a real problem (red), build fixes it (green). */
+.tsel.bad {
+  border-style: dashed;
+  border-width: 2px;
+  background: color-mix(in srgb, var(--c) 10%, transparent);
+  animation: tsel 0.35s var(--ease-out-expo) both, tbad 0.5s ease-in-out 3;
+}
+.tsel.good {
+  border-width: 2px;
+  transition: border-color 0.3s, background 0.3s, opacity 0.45s;
+}
+@keyframes tbad {
+  50% {
+    background: color-mix(in srgb, var(--c) 22%, transparent);
+  }
+}
+.tnote {
+  position: absolute;
+  max-width: 320px;
+  padding: 8px 12px;
+  font-size: 0.8rem;
+  line-height: 1.35;
+  color: var(--color-ink);
+  background: var(--color-paper-deep);
+  border: 1px solid var(--c);
+  border-left-width: 4px;
+  box-shadow: 0 12px 30px rgb(0 0 0 / 0.45);
+  animation: fade-up 0.35s var(--ease-out-expo) both;
+  transition: border-color 0.3s, opacity 0.45s;
+}
+.tnote.out {
+  opacity: 0;
+}
+/* The cut-off name, replayed until review catches it. */
+html.building #hero-name.tour-bug {
+  clip-path: inset(-20% 0.95em -20% 0);
+}
+html.tour-pre .sheet-map {
+  visibility: hidden;
+}
