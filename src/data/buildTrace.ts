@@ -100,3 +100,21 @@ export const trace: TraceStep[] = [
   { sec: "deploy", role: "build", text: "Contact links, CV in English and French", take: "rest" },
   { sec: "deploy", role: "review", text: "Links open, both PDFs download", stamp: true },
 ];
+
+/** The crew on screen: one lead, and several agents for each kind of work. */
+export const crew: { id: string; role: RoleId; label: string }[] = (
+  [
+    ["lead", 1],
+    ["research", 2],
+    ["design", 2],
+    ["build", 4],
+    ["copy", 2],
+    ["review", 2],
+  ] as [RoleId, number][]
+).flatMap(([role, n]) =>
+  Array.from({ length: n }, (_, i) => ({
+    id: `${role}-${i + 1}`,
+    role,
+    label: role === "lead" ? roles.lead.name : `${roles[role].name} ${String(i + 1).padStart(2, "0")}`,
+  })),
+);

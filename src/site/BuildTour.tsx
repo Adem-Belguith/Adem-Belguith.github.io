@@ -2,13 +2,14 @@
 
 import { useEffect, useRef, useState } from "react";
 import { TOUR_EVENT } from "@/animations/gate";
-import { brief, roleOrder, roles, sheets, trace, type RoleId, type TraceStep } from "@/data/buildTrace";
+import { brief, crew, roleOrder, roles, sheets, trace, type RoleId, type TraceStep } from "@/data/buildTrace";
 
 /**
  * Build replay. On a first visit (wide screens, motion allowed) the page
- * starts as a set of empty, hatched sheets and a crew of agents draws it in
- * front of the viewer: a lead agent hands out work, coloured cursors select
- * blocks and ink them in, and review stamps each sheet once checked.
+ * starts as a set of empty, hatched sheets and a crew of thirteen agents
+ * draws it in front of the viewer: the lead fans work out, every block on
+ * screen gets its own agent, they ink in together, and review stamps each
+ * sheet once checked. The finale gathers the crew and issues the set.
  *
  * The decision to run is taken by a tiny inline script in layout.tsx before
  * first paint (it adds `building` to <html>), so nothing flashes. This
@@ -16,13 +17,14 @@ import { brief, roleOrder, roles, sheets, trace, type RoleId, type TraceStep } f
  */
 
 const ABORT = Symbol("abort");
+const SEEN_KEY = "a-toured";
 // Only the newest engine may act (React may mount the effect twice in development).
 let engineSeq = 0;
-const SEEN_KEY = "a-toured";
 
 type Phase = "off" | "intro" | "run" | "done";
 type Block = { el: HTMLElement; grp: number; sec: string };
-type LogLine = { n: number; role: RoleId; text: string };
+type LogLine = { n: number; role: RoleId; who: string; text: string };
+type Agent = { id: string; role: RoleId; label: string; el: HTMLElement; x: number; y: number; slot: number };
 
 const codeOf = (sec: string) => sheets.find((s) => s.id === sec)?.code ?? "";
 
@@ -39,7 +41,8 @@ export function replayBuild() {
 export function BuildTour() {
   const [phase, setPhase] = useState<Phase>("off");
   const [speed, setSpeed] = useState(2);
-  const [stepNo, setStepNo] = useState(0);
+  const [progress, setProgress] = useState({ built: 0, total: 1 });
+  const [busy, setBusy] = useState<string[]>([]);
   const [log, setLog] = useState<LogLine[]>([]);
   const speedRef = useRef(2);
   const skipRef = useRef<() => void>(() => {});
@@ -57,6 +60,7 @@ export function BuildTour() {
     const me = ++engineSeq;
     let alive = true;
     let finished = false;
+    const live = () => alive && !finished && me === engineSeq;
     const timers = new Set<number>();
     const stamps: HTMLElement[] = [];
 
@@ -71,7 +75,14 @@ export function BuildTour() {
       });
     const tick = async (ms: number) => {
       await sleep(ms);
-      if (!alive || finished || me !== engineSeq) throw ABORT;
+      if (!live()) throw ABORT;
+    };
+    const later = (ms: number, fn: () => void) => {
+      const id = window.setTimeout(() => {
+        timers.delete(id);
+        fn();
+      }, ms);
+      timers.add(id);
     };
 
     const ease = (k: number) => (k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2);
@@ -82,10 +93,10 @@ export function BuildTour() {
         const from = scrollY;
         const d = to - from;
         if (Math.abs(d) < 4) return res();
-        const dur = Math.min(1400, Math.max(450, Math.abs(d) * 0.55)) / speedRef.current;
+        const dur = Math.min(1300, Math.max(420, Math.abs(d) * 0.5)) / speedRef.current;
         const t0 = performance.now();
         const step = (t: number) => {
-          if (!alive || finished) return res();
+          if (!live()) return res();
           const k = Math.min(1, (t - t0) / dur);
           window.scrollTo({ top: from + d * ease(k), behavior: "instant" });
           if (k < 1) requestAnimationFrame(step);
@@ -120,78 +131,96 @@ export function BuildTour() {
     }
     const all = Object.values(blocks).flat();
     const notify = () => window.dispatchEvent(new Event(TOUR_EVENT));
+    let builtCount = 0;
 
-    const build = (b: Block) => {
-      if (b.el.classList.contains("built")) return;
-      b.el.classList.add("built");
-      // Replay the CSS entrances inside the block (they ran while it was hidden).
-      for (const a of b.el.getAnimations({ subtree: true })) {
-        if (a instanceof CSSAnimation && a.animationName !== "inkin") {
-          a.cancel();
-          a.play();
-        }
-      }
-    };
+    // Which step of the trace builds which block (in trace order).
+    const stepOf = new Map<HTMLElement, TraceStep>();
+    for (const s of trace) {
+      if (s.role === "lead" || s.stamp) continue;
+      const left = (blocks[s.sec] ?? []).filter((b) => !stepOf.has(b.el));
+      let out: Block[] = [];
+      if (s.grp !== undefined) out = left.filter((b) => b.grp === s.grp);
+      else if (s.take === "rest") out = left;
+      else if (s.take) out = left.slice(0, s.take);
+      out.forEach((b) => stepOf.set(b.el, s));
+    }
+    const fallback = (sec: string): TraceStep => ({ sec, role: "build", text: `Sheet ${codeOf(sec)}` });
 
-    // ---------- cursors, selections, wires ----------
+    // ---------- the crew ----------
     const layer = layerRef.current!;
     const wires = wiresRef.current!;
-    const cursors = new Map<RoleId, { el: HTMLElement; x: number; y: number }>();
-    const cursor = (role: RoleId) => {
-      let c = cursors.get(role);
-      if (c) return c;
+    const agents: Agent[] = crew.map((c, i) => {
       const el = document.createElement("div");
       el.className = "tc";
-      el.style.setProperty("--c", roles[role].color);
-      el.innerHTML = `<svg width="18" height="22" viewBox="0 0 18 22" aria-hidden="true"><path d="M1 1l15 9.5-6.6 1.6L6.2 20z" fill="var(--c)" stroke="#141311" stroke-width="1.4" stroke-linejoin="round"/></svg><span>${roles[role].name}</span>`;
+      el.style.setProperty("--c", roles[c.role].color);
+      el.innerHTML = `<svg width="18" height="22" viewBox="0 0 18 22" aria-hidden="true"><path d="M1 1l15 9.5-6.6 1.6L6.2 20z" fill="var(--c)" stroke="#141311" stroke-width="1.4" stroke-linejoin="round"/></svg><span>${c.label}</span>`;
       layer.appendChild(el);
-      c = { el, x: 70, y: innerHeight - 60 };
-      el.style.transform = `translate(${c.x}px, ${c.y}px)`;
-      cursors.set(role, c);
-      return c;
+      const x = 60 + (i % 7) * 34;
+      const y = innerHeight - 40 - Math.floor(i / 7) * 26;
+      el.style.transform = `translate(${x}px, ${y}px)`;
+      return { ...c, el, x, y, slot: i };
+    });
+    const lead = agents[0];
+    const byRole = (role: RoleId) => agents.filter((a) => a.role === role);
+    const turn: Partial<Record<RoleId, number>> = {};
+    const nextOf = (role: RoleId) => {
+      const pool = byRole(role);
+      const k = turn[role] ?? 0;
+      turn[role] = k + 1;
+      return pool[k % pool.length];
     };
-    const moveCursor = async (role: RoleId, x: number, y: number, ms = 560) => {
-      const c = cursor(role);
-      c.el.classList.add("on");
-      const from = `translate(${c.x}px, ${c.y}px)`;
+    const working = new Set<string>();
+    const syncBusy = () => setBusy([...working]);
+
+    const moveAgent = async (a: Agent, x: number, y: number, ms = 520) => {
+      a.el.classList.add("on");
+      const from = `translate(${a.x}px, ${a.y}px)`;
       // A slight arc, like a hand moving across a drawing table.
-      const mx = (c.x + x) / 2 + (y - c.y) * 0.12;
-      const my = (c.y + y) / 2 - Math.abs(x - c.x) * 0.08;
-      const anim = c.el.animate(
+      const mx = (a.x + x) / 2 + (y - a.y) * 0.12;
+      const my = (a.y + y) / 2 - Math.abs(x - a.x) * 0.08;
+      const anim = a.el.animate(
         [{ transform: from }, { transform: `translate(${mx}px, ${my}px)`, offset: 0.5 }, { transform: `translate(${x}px, ${y}px)` }],
         { duration: ms / speedRef.current, easing: "cubic-bezier(.65,0,.35,1)", fill: "forwards" },
       );
-      c.x = x;
-      c.y = y;
+      a.x = x;
+      a.y = y;
       await anim.finished.catch(() => {});
-      if (!alive || finished) throw ABORT;
+      if (!live()) throw ABORT;
     };
 
-    const clampRect = (r: { left: number; top: number; right: number; bottom: number }) => ({
+    type R = { left: number; top: number; right: number; bottom: number };
+    const clampRect = (r: R): R => ({
       left: Math.max(14, r.left - 8),
       top: Math.max(64, r.top - 8),
       right: Math.min(innerWidth - 14, r.right + 8),
       bottom: Math.min(innerHeight - 14, r.bottom + 8),
     });
-    const unionRect = (els: HTMLElement[]) => {
-      const rs = els.map((e) => e.getBoundingClientRect());
-      return {
-        left: Math.min(...rs.map((r) => r.left)),
-        top: Math.min(...rs.map((r) => r.top)),
-        right: Math.max(...rs.map((r) => r.right)),
-        bottom: Math.max(...rs.map((r) => r.bottom)),
-      };
-    };
-    const select = (els: HTMLElement[], role: RoleId, label: string) => {
-      const r = clampRect(unionRect(els));
+    const rectOf = (el: HTMLElement): R => el.getBoundingClientRect();
+    const select = (el: HTMLElement, role: RoleId, label: string) => {
+      const real = rectOf(el);
+      const r = clampRect(real);
       const box = document.createElement("div");
       box.className = "tsel";
       box.style.setProperty("--c", roles[role].color);
       Object.assign(box.style, { left: `${r.left}px`, top: `${r.top}px`, width: `${r.right - r.left}px`, height: `${r.bottom - r.top}px` });
-      const real = unionRect(els);
       box.innerHTML = `<i class="tsel-tag">${label}</i><i class="tsel-dim">${Math.round(real.right - real.left)} × ${Math.round(real.bottom - real.top)}</i>`;
       layer.appendChild(box);
       return box;
+    };
+    const drop = (box: HTMLElement) => {
+      box.classList.add("out");
+      later(500, () => box.remove());
+    };
+    // A bright scan line sweeps the block as it is inked.
+    const sweep = (el: HTMLElement, role: RoleId) => {
+      const r = clampRect(rectOf(el));
+      const s = document.createElement("div");
+      s.className = "tscan";
+      s.style.setProperty("--c", roles[role].color);
+      s.style.setProperty("--w", `${r.right - r.left}px`);
+      Object.assign(s.style, { left: `${r.left}px`, top: `${r.top}px`, height: `${r.bottom - r.top}px`, animationDuration: `${900 / speedRef.current}ms` });
+      layer.appendChild(s);
+      later(1000, () => s.remove());
     };
     const wire = (from: { x: number; y: number }, to: { x: number; y: number }, role: RoleId) => {
       const p = document.createElementNS("http://www.w3.org/2000/svg", "path");
@@ -200,131 +229,219 @@ export function BuildTour() {
       p.setAttribute("stroke", roles[role].color);
       p.setAttribute("class", "twire");
       wires.appendChild(p);
-      window.setTimeout(() => p.remove(), 1600);
+      later(1600, () => p.remove());
     };
 
-    // The stamp lands on the last part of the sheet, where the work just ended.
+    const build = (b: Block, role: RoleId) => {
+      if (b.el.classList.contains("built")) return;
+      sweep(b.el, role);
+      b.el.classList.add("built");
+      // Replay the CSS entrances inside the block (they ran while it was hidden).
+      for (const a of b.el.getAnimations({ subtree: true })) {
+        if (a instanceof CSSAnimation && a.animationName !== "inkin") {
+          a.cancel();
+          a.play();
+        }
+      }
+      builtCount += 1;
+      setProgress({ built: builtCount, total: all.length });
+      notify();
+    };
+
+    // ---------- log ----------
+    let n = 0;
+    const logged = new Set<TraceStep>();
+    const say = (who: Agent, text: string) => {
+      n += 1;
+      const line = { n, role: who.role, who: who.label, text };
+      setLog((l) => [...l.slice(-5), line]);
+    };
+
     const lastOf = (sec: string) => blocks[sec]?.[blocks[sec].length - 1]?.el;
-    const stamp = (sec: string) => {
-      const head = lastOf(sec);
-      if (!head) return;
+    const stamp = (el: HTMLElement, sec: string) => {
       const s = document.createElement("div");
       s.className = "tstamp";
       s.textContent = `Checked · ${codeOf(sec)}`;
-      head.appendChild(s);
+      el.appendChild(s);
       stamps.push(s);
     };
 
-    // ---------- the run ----------
-    const pick = (s: TraceStep, used: Set<HTMLElement>): Block[] => {
-      const left = (blocks[s.sec] ?? []).filter((b) => !used.has(b.el) && !b.el.classList.contains("built"));
-      let out: Block[] = [];
-      if (s.grp !== undefined) out = left.filter((b) => b.grp === s.grp);
-      else if (s.take === "rest") out = left;
-      else if (s.take) out = left.slice(0, s.take);
-      out.forEach((b) => used.add(b.el));
-      return out;
+    // Where an agent rests its cursor inside a block: spread out so a
+    // crowd of agents never stacks up on one spot.
+    const spot = (el: HTMLElement, a: Agent, k: number) => {
+      const r = clampRect(rectOf(el));
+      const w = r.right - r.left;
+      const h = r.bottom - r.top;
+      const x = r.left + Math.min(w - 120, 40 + ((k * 137 + a.slot * 53) % Math.max(60, w * 0.6)));
+      const y = r.top + Math.min(h - 24, 26 + ((k * 61 + a.slot * 29) % Math.max(30, h * 0.6)));
+      return { x: Math.max(20, Math.min(innerWidth - 140, x)), y: Math.max(70, Math.min(innerHeight - 40, y)) };
     };
 
-    // Batches: a step plus the steps that run "with" it.
-    const batches: TraceStep[][] = [];
-    for (const s of trace) {
-      if (s.with && batches.length) batches[batches.length - 1].push(s);
-      else batches.push([s]);
-    }
-    const total = trace.length;
-    let done = 0;
-
-    const pointIn = (els: HTMLElement[] | null, sec: string, k: number) => {
-      const target = els?.length ? els : [blocks[sec]?.[0]?.el ?? document.getElementById(sec)!];
-      const r = clampRect(unionRect(target));
-      const x = r.left + Math.min(220, (r.right - r.left) * 0.28) + k * 46;
-      const y = r.top + Math.min(90, (r.bottom - r.top) * 0.45) + k * 26;
-      return { x: Math.min(innerWidth - 140, x), y: Math.min(innerHeight - 40, y) };
-    };
-
-    const rest = (role: RoleId) => {
-      if (role !== "lead") window.setTimeout(() => cursors.get(role)?.el.classList.remove("on"), 500);
-    };
-    const runStep = async (s: TraceStep, picked: Block[], k: number, driver: boolean) => {
-      if (!alive || finished || me !== engineSeq) throw ABORT;
+    // One agent works through its share of the blocks on screen.
+    const job = async (a: Agent, share: Block[], k: number) => {
+      working.add(a.id);
+      a.el.classList.remove("idle");
+      syncBusy();
       try {
-        await work(s, picked, k, driver);
+        await tick(k * 90);
+        for (const b of share) {
+          const s = stepOf.get(b.el) ?? fallback(b.sec);
+          if (!logged.has(s)) {
+            logged.add(s);
+            say(a, s.text);
+          }
+          const to = spot(b.el, a, k);
+          wire({ x: lead.x + 6, y: lead.y + 8 }, to, a.role);
+          await moveAgent(a, to.x, to.y);
+          const box = select(b.el, a.role, `${a.label} · ${codeOf(b.sec)}`);
+          await tick(280);
+          build(b, a.role);
+          await tick(260);
+          drop(box);
+        }
       } finally {
-        rest(s.role);
-      }
-    };
-    const work = async (s: TraceStep, picked: Block[], k: number, driver: boolean) => {
-      done += 1;
-      const n = done;
-      setStepNo(n);
-      setLog((l) => [...l.slice(-4), { n, role: s.role, text: s.text }]);
-      const els = picked.map((b) => b.el);
-      const lead = cursor("lead");
-      const to = pointIn(s.stamp ? [lastOf(s.sec)!] : els, s.sec, k);
-      if (s.role !== "lead") wire({ x: lead.x + 6, y: lead.y + 8 }, to, s.role);
-      await moveCursor(s.role, to.x, to.y);
-
-      if (s.stamp) {
-        const box = select([lastOf(s.sec)!], s.role, `${roles[s.role].name} · ${codeOf(s.sec)}`);
-        await tick(300);
-        stamp(s.sec);
-        await tick(520);
-        box.classList.add("out");
-        window.setTimeout(() => box.remove(), 500);
-        return;
-      }
-      if (!els.length) {
-        await tick(450);
-        return;
-      }
-      // Work through the picked blocks, following them down the page.
-      let i = 0;
-      while (i < picked.length) {
-        const first = picked[i].el.getBoundingClientRect();
-        if (driver && (first.top > innerHeight * 0.62 || first.bottom < 80)) {
-          await scrollToY(scrollY + first.top - 120);
-          if (!alive || finished) throw ABORT;
-        }
-        // Everything from here that is on screen is worked on together.
-        const chunk: Block[] = [];
-        while (i < picked.length) {
-          const r = picked[i].el.getBoundingClientRect();
-          if (chunk.length && r.top > innerHeight - 60) break;
-          chunk.push(picked[i]);
-          i += 1;
-        }
-        const ce = chunk.map((b) => b.el);
-        const p = pointIn(ce, s.sec, k);
-        await moveCursor(s.role, p.x, p.y, 380);
-        const box = select(ce, s.role, `${roles[s.role].name} · ${codeOf(s.sec)}`);
-        await tick(240);
-        for (const b of chunk) {
-          build(b);
-          notify();
-          await tick(120);
-        }
-        await tick(300);
-        box.classList.add("out");
-        window.setTimeout(() => box.remove(), 500);
+        working.delete(a.id);
+        a.el.classList.add("idle");
+        syncBusy();
       }
     };
 
+    const visible = (b: Block) => {
+      const r = rectOf(b.el);
+      return r.top < innerHeight - 70 && r.bottom > 70;
+    };
+
+    const runSheet = async (sec: string) => {
+      const list = blocks[sec] ?? [];
+      if (!list.length) return;
+      // Bring the sheet head into view; the lead opens the sheet.
+      const head = list[0].el;
+      const hr = rectOf(head);
+      if (hr.top < 70 || hr.top > innerHeight * 0.45) await scrollToY(scrollY + hr.top - 110);
+      if (!live()) throw ABORT;
+      const opener = trace.find((s) => s.sec === sec && s.role === "lead");
+      const hp = spot(head, lead, 0);
+      await moveAgent(lead, hp.x, hp.y, 480);
+      say(lead, opener?.text ?? `Open sheet ${codeOf(sec)}`);
+
+      // Work in screens: every block in view gets an agent, all at once.
+      for (;;) {
+        const left = list.filter((b) => !b.el.classList.contains("built"));
+        if (!left.length) break;
+        let onScreen = left.filter(visible).slice(0, 7);
+        if (!onScreen.length) {
+          await scrollToY(scrollY + rectOf(left[0].el).top - 110);
+          if (!live()) throw ABORT;
+          onScreen = left.filter(visible).slice(0, 7);
+          if (!onScreen.length) onScreen = [left[0]];
+        }
+        const shares = new Map<Agent, Block[]>();
+        for (const b of onScreen) {
+          const a = nextOf((stepOf.get(b.el) ?? fallback(sec)).role);
+          shares.set(a, [...(shares.get(a) ?? []), b]);
+        }
+        // Agents with nothing to build this screen read ahead: research
+        // scans what is still pending, so the whole crew is seen at work.
+        const idle = byRole("research").filter((a) => !shares.has(a));
+        const scouts = idle.slice(0, 1).map(async (a) => {
+          const next = left.filter((b) => !onScreen.includes(b))[0] ?? onScreen[onScreen.length - 1];
+          if (!visible(next)) return;
+          const p = spot(next.el, a, 3);
+          await moveAgent(a, p.x, p.y, 700).catch(() => {});
+        });
+        await Promise.all([...[...shares].map(([a, share], k) => job(a, share, k)), ...scouts]);
+        // Ease the next screen into view.
+        const rest = list.filter((b) => !b.el.classList.contains("built"));
+        if (rest.length) {
+          await scrollToY(scrollY + rectOf(rest[0].el).top - 110);
+          if (!live()) throw ABORT;
+        }
+      }
+
+      // Two reviewers check the sheet: one stamps it, one re-reads the head.
+      const checker = trace.find((s) => s.sec === sec && s.stamp);
+      const last = lastOf(sec)!;
+      const [r1, r2] = byRole("review");
+      const lr = rectOf(last);
+      if (lr.bottom > innerHeight - 20 || lr.top < 60) await scrollToY(scrollY + lr.top - innerHeight * 0.35);
+      if (!live()) throw ABORT;
+      working.add(r1.id);
+      working.add(r2.id);
+      syncBusy();
+      const p1 = spot(last, r1, 1);
+      const reread = list.find((b) => b !== list[list.length - 1] && visible(b));
+      await Promise.all([
+        moveAgent(r1, p1.x, p1.y),
+        reread ? moveAgent(r2, spot(reread.el, r2, 2).x, spot(reread.el, r2, 2).y) : Promise.resolve(),
+      ]);
+      say(r1, checker?.text ?? `Sheet ${codeOf(sec)} checked`);
+      const box = select(last, "review", `${r1.label} · ${codeOf(sec)}`);
+      const box2 = reread ? select(reread.el, "review", `${r2.label} · re-read`) : null;
+      await tick(300);
+      stamp(last, sec);
+      await tick(480);
+      drop(box);
+      if (box2) drop(box2);
+      working.delete(r1.id);
+      working.delete(r2.id);
+      syncBusy();
+    };
+
+    // ---------- the finale: the crew gathers and the set is issued ----------
+    const finale = async () => {
+      await scrollToY(0);
+      if (!live()) throw ABORT;
+      const cx = innerWidth / 2;
+      const cy = innerHeight / 2;
+      const ring = agents.filter((a) => a !== lead);
+      await Promise.all([
+        moveAgent(lead, cx - 9, cy - 11, 700),
+        ...ring.map((a, i) => {
+          const t = (i / ring.length) * Math.PI * 2 - Math.PI / 2;
+          return moveAgent(a, cx + Math.cos(t) * 230 - 9, cy + Math.sin(t) * 150 - 11, 800);
+        }),
+      ]);
+      ring.forEach((a) => wire({ x: lead.x + 6, y: lead.y + 8 }, { x: a.x + 6, y: a.y + 8 }, a.role));
+      const s = document.createElement("div");
+      s.className = "tissued";
+      s.innerHTML = `<b>Issued</b><i>Sheet set A-000 — A-601 · ${agents.length} agents · ${all.length} blocks</i>`;
+      layer.appendChild(s);
+      say(lead, "Sheet set issued");
+      await tick(1500);
+    };
+
+    // While the replay runs, the page scrolls itself; scrolling is handed back in finish().
+    const block = (e: Event) => e.preventDefault();
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") finish(true);
+      else if (["ArrowDown", "ArrowUp", "PageDown", "PageUp", " ", "Home", "End"].includes(e.key)) e.preventDefault();
+    };
+    const release = () => {
+      window.removeEventListener("wheel", block);
+      window.removeEventListener("touchmove", block);
+      window.removeEventListener("keydown", onKey);
+    };
     const finish = (instant: boolean) => {
       if (finished) return;
       finished = true;
+      release();
       for (const b of all) b.el.classList.add("built");
       try {
         sessionStorage.setItem(SEEN_KEY, "1");
       } catch {}
       root.classList.remove("tour-pre");
       setPhase("done");
+      setProgress({ built: all.length, total: all.length });
+      working.clear();
+      syncBusy();
+      layer.classList.add("tour-out");
       window.setTimeout(
         () => {
           root.classList.remove("building");
           notify();
           for (const s of stamps) s.remove();
           layer.replaceChildren();
+          layer.classList.remove("tour-out");
           wires.replaceChildren();
           if (new URL(location.href).searchParams.has("tour")) {
             const u = new URL(location.href);
@@ -332,19 +449,13 @@ export function BuildTour() {
             history.replaceState(null, "", u.toString());
           }
         },
-        instant ? 0 : 900,
+        instant ? 0 : 700,
       );
       if (instant) window.scrollTo({ top: 0, behavior: "instant" });
       window.setTimeout(() => setPhase("off"), instant ? 50 : 5200);
     };
     skipRef.current = () => finish(true);
 
-    // While the replay runs, the page scrolls itself.
-    const block = (e: Event) => e.preventDefault();
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") finish(true);
-      else if (["ArrowDown", "ArrowUp", "PageDown", "PageUp", " ", "Home", "End"].includes(e.key) && !finished) e.preventDefault();
-    };
     window.addEventListener("wheel", block, { passive: false });
     window.addEventListener("touchmove", block, { passive: false });
     window.addEventListener("keydown", onKey);
@@ -353,26 +464,22 @@ export function BuildTour() {
       window.scrollTo({ top: 0, behavior: "instant" });
       root.classList.remove("tour-pre");
       notify();
+      setProgress({ built: 0, total: all.length });
       setPhase("intro");
-      await tick(3000);
+      await tick(3400);
       setPhase("run");
-      await tick(500);
-      for (const batch of batches) {
-        const used = new Set<HTMLElement>();
-        const picks = batch.map((s) => pick(s, used));
-        // Bring the batch's work (or its sheet head) into view first.
-        const firstEl = picks.flat()[0]?.el ?? (batch[0].stamp ? lastOf(batch[0].sec) : blocks[batch[0].sec]?.[0]?.el);
-        if (firstEl) {
-          const r = firstEl.getBoundingClientRect();
-          if (r.top < 70 || r.top > innerHeight * 0.55) await scrollToY(scrollY + r.top - 120);
-          if (!alive || finished) throw ABORT;
-        }
-        await Promise.all(batch.map((s, k) => runStep(s, picks[k], k, k === 0)));
-      }
-      // Issue the set.
-      await moveCursor("lead", innerWidth / 2 - 40, innerHeight / 2 + 40, 700);
-      setLog((l) => [...l.slice(-4), { n: total + 1, role: "lead", text: "Sheet set issued" }]);
-      await scrollToY(0);
+      // The lead wakes the crew: every agent comes on, wired from the lead.
+      await moveAgent(lead, 120, 140, 400);
+      say(lead, trace[0].text);
+      await Promise.all(
+        agents.slice(1).map(async (a, i) => {
+          await tick(i * 45);
+          wire({ x: lead.x + 6, y: lead.y + 8 }, { x: a.x + 6, y: a.y + 8 }, a.role);
+          await moveAgent(a, 180 + (i % 4) * 120, 220 + Math.floor(i / 4) * 70, 600);
+        }),
+      );
+      for (const s of sheets) await runSheet(s.id);
+      await finale();
       finish(false);
     };
     run().catch((e) => {
@@ -386,9 +493,7 @@ export function BuildTour() {
       alive = false;
       finished = true;
       timers.forEach((t) => clearTimeout(t));
-      window.removeEventListener("wheel", block);
-      window.removeEventListener("touchmove", block);
-      window.removeEventListener("keydown", onKey);
+      release();
       layer.replaceChildren();
       wires.replaceChildren();
       for (const s of stamps) s.remove();
@@ -398,22 +503,42 @@ export function BuildTour() {
   if (phase === "off") return <TourLayers layerRef={layerRef} wiresRef={wiresRef} />;
 
   const current = log[log.length - 1];
+  const pct = Math.round((progress.built / progress.total) * 100);
   return (
     <>
       <TourLayers layerRef={layerRef} wiresRef={wiresRef} />
-      {(phase === "intro" || (phase === "run" && stepNo === 0)) && <Intro leaving={phase === "run"} />}
+      {(phase === "intro" || (phase === "run" && log.length === 0)) && <Intro leaving={phase === "run"} />}
       <aside className={`thud ${phase === "done" ? "thud-done" : ""}`} aria-live="polite" aria-label="Build replay">
         <div className="flex items-center justify-between gap-3">
           <p className="label text-signal">Build replay</p>
           <p className="label tabular-nums text-graphite">
-            step {String(stepNo).padStart(2, "0")} / {trace.length}
+            {progress.built} / {progress.total} blocks · {pct}%
           </p>
         </div>
+        {/* The crew: a light per agent, lit while it works. */}
+        <div className="mt-3 flex items-center gap-1.5" aria-label={`${busy.length} of ${crew.length} agents working`}>
+          {crew.map((c) => (
+            <span
+              key={c.id}
+              title={c.label}
+              className="h-2.5 flex-1 transition-[opacity,transform] duration-300"
+              style={{
+                background: roles[c.role].color,
+                opacity: busy.includes(c.id) || phase === "done" ? 1 : 0.22,
+                transform: busy.includes(c.id) ? "scaleY(1.6)" : "none",
+              }}
+            />
+          ))}
+        </div>
+        <p className="label mt-1.5 flex justify-between text-[0.6rem] text-graphite">
+          <span>{crew.length} agents</span>
+          <span className="tabular-nums">{busy.length} working now</span>
+        </p>
         {phase === "done" ? (
           <div className="mt-3">
             <p className="arch-display text-3xl">Sheet set issued.</p>
             <p className="label mt-2 leading-5 text-graphite">
-              {trace.length} steps · 6 roles · one Claude Code session.
+              {crew.length} agents · {progress.total} blocks · one Claude Code session.
             </p>
             <button type="button" className="label link-underline mt-3 text-signal" onClick={replayBuild}>
               Replay the build ↺
@@ -427,7 +552,7 @@ export function BuildTour() {
                   <span className="mt-1.5 size-2 shrink-0 rounded-full" style={{ background: roles[current.role].color }} />
                   <span>
                     <span className="label mr-2" style={{ color: roles[current.role].color }}>
-                      {roles[current.role].name}
+                      {current.who}
                     </span>
                     {current.text}
                   </span>
@@ -437,12 +562,14 @@ export function BuildTour() {
               )}
             </p>
             <div className="mt-3 h-px w-full bg-ink/15">
-              <div className="h-px bg-signal transition-[width] duration-500" style={{ width: `${(stepNo / trace.length) * 100}%` }} />
+              <div className="h-px bg-signal transition-[width] duration-500" style={{ width: `${pct}%` }} />
             </div>
             <ol className="mt-3 space-y-1">
               {log.slice(0, -1).map((l) => (
-                <li key={l.n} className="label flex gap-2 text-[0.62rem] leading-4 text-graphite normal-case tracking-normal">
-                  <span style={{ color: roles[l.role].color }}>{String(l.n).padStart(2, "0")}</span>
+                <li key={l.n} className="flex gap-2 text-[0.68rem] leading-4 text-graphite">
+                  <span className="label shrink-0 text-[0.58rem]" style={{ color: roles[l.role].color }}>
+                    {l.who}
+                  </span>
                   <span className="truncate">{l.text}</span>
                 </li>
               ))}
@@ -466,7 +593,8 @@ export function BuildTour() {
               </button>
             </div>
             <p className="mt-3 text-[0.7rem] leading-4 text-graphite">
-              A replay of how this site was built with Claude Code. The steps are real; cursor paths are drawn to show them.
+              A replay of how this site was built with Claude Code. The steps are real; the crew and its cursor paths are drawn to show
+              them.
             </p>
           </>
         )}
@@ -490,11 +618,11 @@ function TourLayers({
   );
 }
 
-/** Opening sheet: the brief, and the crew it is handed to. */
+/** Opening sheet: the brief, and the crew it is handed to, agent by agent. */
 function Intro({ leaving }: { leaving: boolean }) {
-  const crew = roleOrder.filter((r) => r !== "lead");
+  const kinds = roleOrder.filter((r) => r !== "lead");
   const W = 760;
-  const H = 300;
+  const H = 330;
   const node = { x: 150, y: H / 2 };
   return (
     <div className={`tintro ${leaving ? "out" : ""}`} role="presentation">
@@ -507,10 +635,10 @@ function Intro({ leaving }: { leaving: boolean }) {
         <div className="grid flex-1 grid-cols-12 items-center gap-x-4">
           <div className="col-span-5">
             <p className="arch-display text-[clamp(3rem,7vw,7.5rem)]">
-              <span className="block overflow-hidden">
+              <span className="block [overflow-x:visible] [overflow-y:clip]">
                 <span className="rise block">Drafting</span>
               </span>
-              <span className="block overflow-hidden">
+              <span className="block [overflow-x:visible] [overflow-y:clip]">
                 <span className="rise block" style={{ animationDelay: "0.1s" }}>
                   the site<span className="text-signal">.</span>
                 </span>
@@ -520,7 +648,7 @@ function Intro({ leaving }: { leaving: boolean }) {
               “{brief}”
             </p>
             <p className="label fade-up mt-4 text-graphite" style={{ animationDelay: "0.6s" }}>
-              The brief, handed to the crew
+              The brief, handed to a crew of {crew.length} agents
             </p>
           </div>
           <svg viewBox={`0 0 ${W} ${H}`} className="col-span-7 h-auto w-full overflow-visible" aria-hidden>
@@ -531,16 +659,17 @@ function Intro({ leaving }: { leaving: boolean }) {
             <text x={node.x - 106} y={node.y + 13} fontSize="16" fontWeight={600} fill="var(--color-ink)" style={{ fontFamily: "var(--font-sans)", textTransform: "uppercase" }}>
               {roles.lead.name}
             </text>
-            {crew.map((r, i) => {
-              const y = 30 + i * ((H - 60) / (crew.length - 1));
-              const x = 470;
-              const d = `M${node.x + 32} ${node.y}C${node.x + 170} ${node.y},${x - 150} ${y},${x - 14} ${y}`;
-              const delay = 0.7 + i * 0.16;
+            {kinds.map((r, i) => {
+              const y = 30 + i * ((H - 60) / (kinds.length - 1));
+              const x = 400;
+              const d = `M${node.x + 32} ${node.y}C${node.x + 150} ${node.y},${x - 130} ${y},${x - 14} ${y}`;
+              const delay = 0.6 + i * 0.14;
+              const team = crew.filter((c) => c.role === r);
               return (
                 <g key={r}>
                   <path d={d} fill="none" stroke={roles[r].color} strokeWidth={1.2} pathLength={1} className="draw" style={{ animationDelay: `${delay}s` }} />
-                  <circle cx={x - 6} cy={y} r={4} fill={roles[r].color} className="fade-up" style={{ animationDelay: `${delay + 0.4}s` }} />
-                  <g className="fade-up" style={{ animationDelay: `${delay + 0.45}s` }}>
+                  <circle cx={x - 6} cy={y} r={4} fill={roles[r].color} className="fade-up" style={{ animationDelay: `${delay + 0.35}s` }} />
+                  <g className="fade-up" style={{ animationDelay: `${delay + 0.4}s` }}>
                     <text x={x + 8} y={y + 1} fontSize="17" fontWeight={600} fill="var(--color-ink)" style={{ fontFamily: "var(--font-sans)", textTransform: "uppercase" }}>
                       {roles[r].name}
                     </text>
@@ -548,13 +677,25 @@ function Intro({ leaving }: { leaving: boolean }) {
                       {roles[r].does}
                     </text>
                   </g>
+                  {/* The agents of this kind, spawned one by one. */}
+                  {team.map((a, k) => (
+                    <g key={a.id} className="fade-up" style={{ animationDelay: `${delay + 0.6 + k * 0.12}s` }}>
+                      <path d={`M${x + 210} ${y - 4}h${14 + k * 40}`} stroke={roles[r].color} strokeOpacity={0.5} strokeWidth={0.8} />
+                      <rect x={x + 224 + k * 40} y={y - 13} width={30} height={18} fill="none" stroke={roles[r].color} />
+                      <text x={x + 239 + k * 40} y={y} textAnchor="middle" className="label" fontSize="9.5" fill={roles[r].color}>
+                        {String(k + 1).padStart(2, "0")}
+                      </text>
+                    </g>
+                  ))}
                 </g>
               );
             })}
           </svg>
         </div>
         <div className="fade-up flex justify-between border-t border-ink/40 pt-3" style={{ animationDelay: "1.2s" }}>
-          <p className="label text-graphite">{trace.length} steps · 7 sheets · 6 roles</p>
+          <p className="label text-graphite">
+            {crew.length} agents · {sheets.length} sheets · {trace.length} steps
+          </p>
           <p className="label text-graphite">Esc to skip</p>
         </div>
       </div>

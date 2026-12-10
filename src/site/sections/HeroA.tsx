@@ -14,11 +14,11 @@ export function HeroA() {
 
       <div data-split className="grid flex-1 grid-cols-12 items-center gap-x-4 gap-y-10 py-10 lg:py-6">
         <div className="col-span-12 lg:col-span-7">
-          <h1 id="hero-name" className="hero-depart arch-display text-[clamp(4rem,17vw,9.5rem)] lg:text-[min(11.5vw,13.5rem)]">
-            <span className="block overflow-hidden">
+          <h1 id="hero-name" className="hero-depart arch-display text-[clamp(4rem,17vw,9.5rem)] lg:text-[min(10.6vw,9.6rem)]">
+            <span className="block [overflow-x:visible] [overflow-y:clip]">
               <span className="rise block">{person.firstName}</span>
             </span>
-            <span className="block overflow-hidden">
+            <span className="block [overflow-x:visible] [overflow-y:clip]">
               <span className="rise block" style={{ animationDelay: "0.12s" }}>
                 {person.lastName}
                 <span className="text-signal">.</span>
