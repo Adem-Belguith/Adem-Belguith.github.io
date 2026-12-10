@@ -7,6 +7,7 @@ import { ExperienceA } from "@/site/sections/ExperienceA";
 import { HeroA } from "@/site/sections/HeroA";
 import { MatrixA } from "@/site/sections/MatrixA";
 import { ProjectsA } from "@/site/sections/ProjectsA";
+import { BuildTour } from "@/site/BuildTour";
 
 // "Digital Architect": the portfolio drawn as a set of architectural sheets.
 // Every fact comes from src/data/profile.ts.
@@ -25,6 +26,7 @@ export default function Home() {
         <ContactA />
       </main>
       <Coordinates />
+      <BuildTour />
     </>
   );
 }

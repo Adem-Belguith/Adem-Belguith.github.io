@@ -1,4 +1,5 @@
 import { Reveal } from "@/animations/Reveal";
+import { DrawOnView, Scramble } from "@/animations/Scroll";
 import { Pipeline } from "@/components/Pipeline";
 import { leadArchitecture, leadDecisions, leadOutputs, leadRole, leadWrappers, otherRoles } from "@/data/profile";
 import { SectionDrawing } from "../SectionDrawing";
@@ -25,7 +26,9 @@ export function ExperienceA() {
         </div>
 
         <Reveal className="mt-16 hidden lg:block">
-          <SectionDrawing />
+          <DrawOnView>
+            <SectionDrawing />
+          </DrawOnView>
         </Reveal>
         <div className="mt-14 lg:hidden">
           <Pipeline
@@ -57,7 +60,9 @@ export function ExperienceA() {
                       {m.label}
                       {m.note && <span className="text-graphite"> ({m.note})</span>}
                     </td>
-                    <td className="arch-display py-4 text-right text-[clamp(1.6rem,3vw,2.8rem)] whitespace-nowrap text-signal normal-case">{m.value}</td>
+                    <td className="arch-display py-4 text-right text-[clamp(1.6rem,3vw,2.8rem)] whitespace-nowrap text-signal normal-case">
+                      <Scramble text={m.value} />
+                    </td>
                   </tr>
                 ))}
               </tbody>
@@ -133,7 +138,9 @@ export function ExperienceA() {
                   <div key={m.label}>
                     <dt className="sr-only">{m.label}</dt>
                     <dd>
-                      <span className="arch-display block text-3xl normal-case text-signal">{m.value}</span>
+                      <span className="arch-display block text-3xl normal-case text-signal">
+                        <Scramble text={m.value} />
+                      </span>
                       <span className="label mt-1 block text-graphite">{m.label}</span>
                     </dd>
                   </div>

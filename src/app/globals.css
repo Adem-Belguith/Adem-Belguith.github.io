@@ -267,3 +267,275 @@
     opacity: 0;
   }
 }
+
+/* ------------------------------------------------------------------
+ * Build replay (src/site/BuildTour.tsx)
+ * <html class="building">: every block waits, hatched, for an agent.
+ * ------------------------------------------------------------------ */
+html.tour-pre main {
+  visibility: hidden;
+}
+html.building .xhair,
+html.building .scroll-scale {
+  display: none;
+}
+html.building [data-b] {
+  position: relative;
+}
+html.building [data-b]:not(.built) {
+  visibility: hidden;
+}
+html.building [data-b]::after {
+  content: attr(data-blabel);
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  visibility: visible;
+  pointer-events: none;
+  padding: 8px 10px;
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--color-ink) 40%, transparent);
+  border: 1px dashed color-mix(in srgb, var(--color-ink) 22%, transparent);
+  background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--color-ink) 7%, transparent) 0 1px, transparent 1px 10px);
+  transition: opacity 0.5s var(--ease-out-expo);
+}
+html.building [data-b].built::after {
+  opacity: 0;
+}
+html.building [data-b].built {
+  animation: inkin 0.9s var(--ease-out-expo) backwards;
+}
+@keyframes inkin {
+  from {
+    clip-path: inset(0 100% 0 0);
+    opacity: 0.3;
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+    opacity: 1;
+  }
+}
+
+.tour-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 75;
+  pointer-events: none;
+}
+.tour-wires {
+  position: fixed;
+  inset: 0;
+  z-index: 74;
+  width: 100vw;
+  height: 100vh;
+  overflow: visible;
+  pointer-events: none;
+}
+.twire {
+  fill: none;
+  stroke-width: 1.2;
+  stroke-dasharray: 5 5;
+  animation: wire 1.6s linear forwards;
+}
+@keyframes wire {
+  0% {
+    opacity: 0;
+    stroke-dashoffset: 40;
+  }
+  15%,
+  75% {
+    opacity: 0.85;
+  }
+  100% {
+    opacity: 0;
+    stroke-dashoffset: -30;
+  }
+}
+.tc {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: flex;
+  align-items: flex-start;
+  gap: 2px;
+  opacity: 0;
+  transition: opacity 0.3s;
+  will-change: transform;
+  filter: drop-shadow(0 4px 10px rgb(0 0 0 / 0.45));
+}
+.tc.on {
+  opacity: 1;
+}
+.tc span {
+  margin-top: 17px;
+  padding: 2px 6px;
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: #141311;
+  background: var(--c);
+}
+.tsel {
+  position: absolute;
+  border: 1px solid var(--c);
+  background: color-mix(in srgb, var(--c) 6%, transparent);
+  animation: tsel 0.35s var(--ease-out-expo) both;
+  transition: opacity 0.45s;
+}
+.tsel.out {
+  opacity: 0;
+}
+.tsel-tag,
+.tsel-dim {
+  position: absolute;
+  font-family: var(--font-mono);
+  font-size: 0.58rem;
+  font-style: normal;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.tsel-tag {
+  left: -1px;
+  top: -18px;
+  padding: 1px 6px;
+  color: #141311;
+  background: var(--c);
+}
+.tsel-dim {
+  right: 0;
+  bottom: -17px;
+  color: var(--c);
+}
+@keyframes tsel {
+  from {
+    opacity: 0;
+    transform: scale(1.025);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.tstamp {
+  position: absolute;
+  right: 3%;
+  top: -14px;
+  z-index: 3;
+  visibility: visible;
+  padding: 6px 12px;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #ff7b6b;
+  border: 2px solid #ff7b6b;
+  background: color-mix(in srgb, var(--color-paper) 75%, transparent);
+  transform: rotate(-7deg);
+  animation: stamp 0.45s cubic-bezier(0.2, 1.6, 0.4, 1) both;
+}
+@keyframes stamp {
+  from {
+    opacity: 0;
+    transform: rotate(-7deg) scale(1.9);
+  }
+  to {
+    opacity: 1;
+    transform: rotate(-7deg) scale(1);
+  }
+}
+.thud {
+  position: fixed;
+  left: 20px;
+  bottom: 20px;
+  z-index: 80;
+  width: 380px;
+  padding: 16px 18px;
+  color: var(--color-ink);
+  background: var(--color-paper-deep);
+  border: 1px solid var(--color-rule);
+  box-shadow: 0 20px 60px rgb(0 0 0 / 0.45);
+  animation: fade-up 0.6s var(--ease-out-expo) both;
+}
+.thud-done {
+  animation: thud-out 0.6s var(--ease-out-expo) 4.4s both;
+}
+@keyframes thud-out {
+  to {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+.tintro {
+  position: fixed;
+  inset: 0;
+  z-index: 85;
+  color: var(--color-ink);
+  background: var(--color-paper);
+}
+.tintro::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    repeating-linear-gradient(90deg, color-mix(in srgb, var(--color-ink) 5%, transparent) 0 1px, transparent 1px 80px),
+    repeating-linear-gradient(0deg, color-mix(in srgb, var(--color-ink) 5%, transparent) 0 1px, transparent 1px 80px);
+}
+.tintro.out {
+  animation: intro-out 0.7s var(--ease-out-expo) forwards;
+}
+@keyframes intro-out {
+  to {
+    clip-path: inset(0 0 100% 0);
+  }
+}
+
+/* ------------------------------------------------------------------
+ * Drafting crosshair and scroll scale (src/site/Coordinates.tsx)
+ * ------------------------------------------------------------------ */
+.xhair {
+  position: fixed;
+  z-index: 45;
+  pointer-events: none;
+  background: color-mix(in srgb, var(--color-signal) 22%, transparent);
+  opacity: 0;
+  transition: opacity 0.4s;
+}
+.xhair.on {
+  opacity: 1;
+}
+.xhair-x {
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 1px;
+}
+.xhair-y {
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 1px;
+}
+.scroll-scale {
+  position: fixed;
+  left: 0;
+  right: 0;
+  top: 0;
+  z-index: 55;
+  height: 2px;
+  transform-origin: 0 50%;
+  background: var(--color-signal);
+  pointer-events: none;
+}
+
+/* Cover departs as it scrolls away (--ex set by AxonStack). */
+.hero-depart {
+  transform: translateY(calc(var(--ex, 0) * -70px));
+  opacity: calc(1 - var(--ex, 0) * 0.55);
+}

@@ -1,7 +1,8 @@
 "use client";
 
 import { useRef } from "react";
-import { motion, useInView, useReducedMotion } from "motion/react";
+import { motion, useReducedMotion } from "motion/react";
+import { useGatedInView as useInView } from "@/animations/gate";
 
 /**
  * What a Listing Is Worth in one drawing: one real Paris listing's value,

@@ -1,14 +1,26 @@
 import type { ReactNode } from "react";
 import { Reveal } from "@/animations/Reveal";
+import { Rule, Scramble } from "@/animations/Scroll";
 
 /** Sheet header: drawing number, sheet title, and a short note, ruled like a drawing set. */
 export function SheetHead({ sheet, title, note }: { sheet: string; title: string; note?: string }) {
   return (
-    <Reveal className="grid grid-cols-12 items-end gap-x-4 border-t border-ink/70 pt-3">
-      <p className="label col-span-4 text-signal md:col-span-2">Sheet {sheet}</p>
-      <h2 className="label col-span-8 md:col-span-4">{title}</h2>
-      {note && <p className="label col-span-12 mt-2 text-graphite md:col-span-6 md:mt-0 md:text-right">{note}</p>}
-    </Reveal>
+    <div className="relative grid grid-cols-12 items-end gap-x-4 pt-3">
+      <Rule />
+      <Reveal className="col-span-4 md:col-span-2">
+        <p className="label text-signal">
+          Sheet <Scramble text={sheet} />
+        </p>
+      </Reveal>
+      <Reveal className="col-span-8 md:col-span-4" delay={0.08}>
+        <h2 className="label">{title}</h2>
+      </Reveal>
+      {note && (
+        <Reveal className="col-span-12 mt-2 md:col-span-6 md:mt-0" delay={0.16}>
+          <p className="label text-graphite md:text-right">{note}</p>
+        </Reveal>
+      )}
+    </div>
   );
 }
 

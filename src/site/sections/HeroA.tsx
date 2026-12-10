@@ -12,9 +12,9 @@ export function HeroA() {
         <p className="label col-span-12 mt-1 text-graphite md:col-span-5 md:mt-0 md:text-right">Computer Science Engineer — Data &amp; AI</p>
       </div>
 
-      <div className="grid flex-1 grid-cols-12 items-center gap-x-4 gap-y-10 py-10 lg:py-6">
+      <div data-split className="grid flex-1 grid-cols-12 items-center gap-x-4 gap-y-10 py-10 lg:py-6">
         <div className="col-span-12 lg:col-span-7">
-          <h1 id="hero-name" className="arch-display text-[clamp(4rem,17vw,9.5rem)] lg:text-[min(11.5vw,13.5rem)]">
+          <h1 id="hero-name" className="hero-depart arch-display text-[clamp(4rem,17vw,9.5rem)] lg:text-[min(11.5vw,13.5rem)]">
             <span className="block overflow-hidden">
               <span className="rise block">{person.firstName}</span>
             </span>

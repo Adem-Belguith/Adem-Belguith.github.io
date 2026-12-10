@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { Lines, Reveal } from "@/animations/Reveal";
+import { Scramble, ScrollFill } from "@/animations/Scroll";
 import { DocsToTable } from "@/components/projects/DocsToTable";
 import { EffectGap } from "@/components/projects/EffectGap";
 import { FusionDiagram } from "@/components/projects/FusionDiagram";
@@ -60,7 +61,9 @@ function Outcomes({ items, cols = 2 }: { items: Project["outcomes"]; cols?: 2 | 
         <div key={m.label} className="border-b border-r border-ink/40 p-4">
           <dt className="sr-only">{m.label}</dt>
           <dd>
-            <span className="arch-display block text-[clamp(1.9rem,3vw,2.9rem)] normal-case text-signal">{m.value}</span>
+            <span className="arch-display block text-[clamp(1.9rem,3vw,2.9rem)] normal-case text-signal">
+              <Scramble text={m.value} />
+            </span>
             <span className="label mt-2 block text-graphite">{m.label}</span>
           </dd>
         </div>
@@ -73,7 +76,7 @@ function Title({ p, children }: { p: Project; children?: ReactNode }) {
   return (
     <>
       <h3 className="arch-display mt-8 text-[clamp(3rem,9.5vw,9.5rem)]">
-        <Lines lines={[p.title]} />
+        <Lines lines={[<ScrollFill key="t">{p.title}</ScrollFill>]} />
       </h3>
       {children}
     </>
@@ -137,7 +140,7 @@ export function ProjectsA() {
         <div className="grid grid-cols-12 gap-x-4 gap-y-12">
           <div className="col-span-12 lg:col-span-6">
             <h3 className="arch-display mt-8 text-[clamp(2.6rem,6.6vw,6.6rem)]">
-              <Lines lines={[emotion.title]} />
+              <Lines lines={[<ScrollFill key="t">{emotion.title}</ScrollFill>]} />
             </h3>
             <Reveal className="mt-10">
               <Spec p={emotion} compact />
@@ -160,7 +163,7 @@ export function ProjectsA() {
       <article className="mt-32 md:mt-44" aria-label={cause.title}>
         <Strip p={cause} />
         <h3 className="arch-display mt-8 text-[clamp(2.6rem,7.5vw,7.5rem)]">
-          <Lines lines={["Cause or", "Coincidence"]} />
+          <Lines lines={[<ScrollFill key="a">Cause or</ScrollFill>, <ScrollFill key="b">Coincidence</ScrollFill>]} />
         </h3>
         <Reveal>
           <p className="mt-6 max-w-xl font-serif text-2xl leading-tight tracking-tight italic text-graphite">
@@ -188,7 +191,7 @@ export function ProjectsA() {
       <article className="mt-32 md:mt-44" aria-label={picture.title}>
         <Strip p={picture} />
         <h3 className="arch-display mt-8 text-[clamp(2.6rem,7.5vw,7.5rem)]">
-          <Lines lines={["The Power of", "the Picture"]} />
+          <Lines lines={[<ScrollFill key="a">The Power of</ScrollFill>, <ScrollFill key="b">the Picture</ScrollFill>]} />
         </h3>
         <Reveal>
           <p className="mt-6 max-w-xl font-serif text-2xl leading-tight tracking-tight italic text-graphite">
@@ -222,7 +225,7 @@ export function ProjectsA() {
       <article className="mt-32 md:mt-44" aria-label={worth.title}>
         <Strip p={worth} />
         <h3 className="arch-display mt-8 text-[clamp(2.6rem,7.5vw,7.5rem)]">
-          <Lines lines={["What a Listing", "Is Worth"]} />
+          <Lines lines={[<ScrollFill key="a">What a Listing</ScrollFill>, <ScrollFill key="b">Is Worth</ScrollFill>]} />
         </h3>
         <Reveal>
           <p className="mt-6 max-w-xl font-serif text-2xl leading-tight tracking-tight italic text-graphite">

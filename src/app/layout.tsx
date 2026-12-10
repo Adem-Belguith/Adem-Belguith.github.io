@@ -75,13 +75,21 @@ const jsonLd = {
   sameAs: [person.linkedin, person.github].filter(Boolean),
 };
 
+// Decides, before first paint, whether the build replay runs: once per tab,
+// wide screens only, never with reduced motion or when opening a #section
+// link. `?tour` forces a replay.
+const tourGate = `try{var d=document.documentElement,q=location.search.indexOf('tour')>-1,ok=!matchMedia('(prefers-reduced-motion: reduce)').matches&&innerWidth>1000;if(ok&&(q||(!location.hash&&!sessionStorage.getItem('a-toured'))))d.classList.add('building','tour-pre')}catch(e){}`;
+
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
       className={`theme-architect ${newsreader.variable} ${hanken.variable} ${plexMono.variable} antialiased`}
+      // The build-replay script below adds classes to <html> before hydration.
+      suppressHydrationWarning
     >
       <body className="grain min-h-screen bg-paper text-ink">
+        <script dangerouslySetInnerHTML={{ __html: tourGate }} />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}

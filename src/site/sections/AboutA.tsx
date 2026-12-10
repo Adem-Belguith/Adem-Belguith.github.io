@@ -1,8 +1,11 @@
 "use client";
 
 import Image from "next/image";
+import { useRef } from "react";
 import { motion, useReducedMotion } from "motion/react";
+import { useGatedInView } from "@/animations/gate";
 import { Lines, Reveal } from "@/animations/Reveal";
+import { ScrollFill } from "@/animations/Scroll";
 import { about, person } from "@/data/profile";
 import { Frame, SheetHead } from "../Sheet";
 
@@ -10,6 +13,8 @@ const ease = [0.16, 1, 0.3, 1] as const;
 
 function Plate() {
   const reduced = useReducedMotion();
+  const ref = useRef<HTMLDivElement>(null);
+  const show = useGatedInView(ref, { once: true, margin: "0px 0px -15% 0px" });
   return (
     <figure className="w-full max-w-[400px]">
       {/* Dimension line: width */}
@@ -24,9 +29,9 @@ function Plate() {
         <Frame className="flex-1">
           <motion.div
             className="relative aspect-[3/4] overflow-hidden bg-paper-deep"
+            ref={ref}
             initial={reduced ? false : { clipPath: "inset(0 0 100% 0)" }}
-            whileInView={{ clipPath: "inset(0 0 0% 0)" }}
-            viewport={{ once: true, margin: "0px 0px -15% 0px" }}
+            animate={show || reduced ? { clipPath: "inset(0 0 0% 0)" } : { clipPath: "inset(0 0 100% 0)" }}
             transition={{ duration: 1.4, ease }}
           >
             <Image
@@ -74,7 +79,7 @@ export function AboutA() {
             "A model nobody",
             "uses is just",
             <span key="h">
-              a <span className="arch-outline">hobby</span>
+              a <ScrollFill>hobby</ScrollFill>
               <span className="text-signal">.</span>
             </span>,
           ]}

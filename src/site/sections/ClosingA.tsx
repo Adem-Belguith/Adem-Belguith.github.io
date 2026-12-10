@@ -1,5 +1,7 @@
 import { ArrowUpRight } from "lucide-react";
 import { Lines, Reveal } from "@/animations/Reveal";
+import { ScrollFill } from "@/animations/Scroll";
+import { ReplayButton } from "../BuildTour";
 import { certifications, education, languages, person } from "@/data/profile";
 import { SheetHead, TitleBlock } from "../Sheet";
 
@@ -13,7 +15,7 @@ export function EducationA() {
           <h3 className="arch-display mt-5 text-[clamp(2.4rem,5vw,4.8rem)]">
             Engineering degree
             <br />
-            <span className="arch-outline">computer science</span>
+            <ScrollFill>computer science</ScrollFill>
           </h3>
           <TitleBlock
             className="mt-8"
@@ -108,6 +110,7 @@ export function ContactA() {
             { k: "Sheet", v: "A-601 of A-601" },
             { k: "Rev.", v: `${new Date().getFullYear()}` },
             { k: "Return", v: <a href="#top" className="link-underline -my-3 inline-block py-3">Back to top ↑</a> },
+            { k: "How it was built", v: <ReplayButton /> },
           ]}
         />
       </footer>

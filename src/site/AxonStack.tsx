@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { seeded } from "@/utils/random";
 
 /**
@@ -64,7 +64,7 @@ function Plate({ z, i, active }: { z: number; i: number; active: boolean }) {
     });
   }
   return (
-    <g className={active ? "text-signal" : "text-ink"} style={{ transition: "color .4s" }}>
+    <g className={active ? "text-signal" : "text-ink"} style={{ transition: "color .4s", transform: spread(i) }}>
       <path
         d={`M${top.map(pt).join("L")}Z`}
         pathLength={1}
@@ -83,12 +83,36 @@ function Plate({ z, i, active }: { z: number; i: number; active: boolean }) {
   );
 }
 
+/** Exploded view: as the cover scrolls away, the plates move apart (--ex: 0 → 1). */
+const spread = (i: number) => `translateY(calc(var(--ex, 0) * ${(1.5 - i) * 46}px))`;
+
 export function AxonStack() {
   const [active, setActive] = useState<string | null>(null);
+  const fig = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const node = fig.current;
+    const hero = node?.closest("section");
+    if (!node || !hero || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    let raf = 0;
+    const update = () => {
+      raf = 0;
+      const p = Math.min(1, Math.max(0, scrollY / (innerHeight * 0.8)));
+      hero.style.setProperty("--ex", p.toFixed(3));
+    };
+    const onScroll = () => {
+      if (!raf) raf = requestAnimationFrame(update);
+    };
+    update();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      cancelAnimationFrame(raf);
+    };
+  }, []);
   const [cx, cy] = iso(S / 2, S / 2, 0);
   const labelX = 190;
   return (
-    <figure className="w-full">
+    <figure ref={fig} className="w-full">
       <svg viewBox="-230 -330 590 500" className="h-auto w-full overflow-visible" role="group" aria-labelledby="axon-title">
         <title id="axon-title">
           Axonometric drawing of a production system: data, model, serve and use layers stacked from notebook to production.
@@ -114,7 +138,9 @@ export function AxonStack() {
 
         {/* Data packets rising through the stack */}
         {[0, 1.4, 2.8].map((d) => (
-          <circle key={d} cx={cx} cy={cy} r={3} fill="var(--color-signal)" className="packet" style={{ animationDelay: `${d + 1.2}s` }} />
+          <g key={d} style={{ opacity: "calc(1 - var(--ex, 0) * 3)" }}>
+            <circle cx={cx} cy={cy} r={3} fill="var(--color-signal)" className="packet" style={{ animationDelay: `${d + 1.2}s` }} />
+          </g>
         ))}
 
         {/* Leaders + labels (interactive) */}
@@ -124,6 +150,7 @@ export function AxonStack() {
           return (
             <g
               key={l.id}
+              style={{ transform: spread(i) }}
               tabIndex={0}
               role="button"
               aria-pressed={on}
