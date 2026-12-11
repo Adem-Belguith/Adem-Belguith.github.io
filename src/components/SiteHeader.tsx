@@ -131,7 +131,7 @@ export function SiteHeader({ numberPrefix = "", tagline = "Data & AI" }: { numbe
                     }}
                     className="display flex items-baseline gap-4 text-5xl"
                   >
-                    <span className="label text-signal-bright">{numberPrefix ? `${numberPrefix}${Number(n.n)}01` : n.n}</span>
+                    <span className="label shrink-0 whitespace-nowrap text-signal-bright">{numberPrefix ? `${numberPrefix}${Number(n.n)}01` : n.n}</span>
                     {n.label}
                   </a>
                 </li>
