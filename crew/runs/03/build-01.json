@@ -1,0 +1,13 @@
+{
+  "agent": "build-01",
+  "role": "build",
+  "scope": "Six wording findings accepted from copy-01",
+  "steps": [
+    { "sheet": "A-201", "kind": "fixed", "text": "Removed the semicolons from the drawing's screen-reader description.", "finding": "copy-01#1", "commit": "8184659" },
+    { "sheet": "A-201", "kind": "fixed", "text": "Wrote the serving speed as 200 ms in both places.", "finding": "copy-01#2", "commit": "4ab5c73" },
+    { "sheet": "A-201", "kind": "fixed", "text": "Put plain words before SHAP and isotonic calibration in the two design notes.", "finding": "copy-01#3", "commit": "303f06b" },
+    { "sheet": "A-301", "kind": "fixed", "text": "Reworded the A-307 note so it no longer repeats the outcome percentages.", "finding": "copy-01#4", "commit": "ea5a917" },
+    { "sheet": "A-301", "kind": "fixed", "text": "Said that the 96% accuracy is the same as without the tools.", "finding": "copy-01#5", "commit": "3603987" },
+    { "sheet": "A-301", "kind": "fixed", "text": "Changed the second set of tools to the improved tools in the A-307 approach.", "finding": "copy-01#6", "commit": "3e830cb" }
+  ]
+}
