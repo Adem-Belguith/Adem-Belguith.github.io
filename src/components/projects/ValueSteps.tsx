@@ -95,7 +95,7 @@ export function ValueSteps() {
               <span className="absolute top-0 h-4 w-1 -translate-x-1/2 bg-signal" style={{ left: x(VALUE) }} />
             </div>
             <div className="mt-3 flex justify-between gap-3">
-              <span className="label text-graphite">Asking price · 29% above value</span>
+              <span className="label text-graphite">Asking price · 28% above value</span>
               <span className="label">€{ASKING}</span>
             </div>
             <div className="relative mt-1 h-3">
