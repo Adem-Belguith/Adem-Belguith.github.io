@@ -50,7 +50,7 @@ export function SheetMap() {
   }, []);
 
   return (
-    <nav aria-label="Sheet map" className="sheet-map fixed top-1/2 right-3 z-40 hidden -translate-y-1/2 lg:block">
+    <nav aria-label="Sheet map" className="sheet-map fixed top-1/2 right-2 z-40 hidden -translate-y-1/2 lg:block">
       <ol className="flex flex-col gap-2.5">
         {sheets.map((s) => {
           const on = active === s.id;
@@ -73,7 +73,7 @@ export function SheetMap() {
                 >
                   {s.code} {s.name}
                 </span>
-                <span className={`relative block h-[3px] bg-ink/15 transition-[width] duration-500 ${on ? "w-8" : "w-5"}`}>
+                <span className={`relative block h-[3px] bg-ink/15 transition-[width] duration-500 ${on ? "w-5" : "w-3"}`}>
                   <span
                     className={`absolute inset-y-0 left-0 transition-[width,background-color] duration-500 ${on ? "bg-signal" : done ? "bg-ink/60" : "bg-signal/80"}`}
                     style={{ width: `${f * 100}%` }}
