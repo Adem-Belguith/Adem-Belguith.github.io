@@ -41,6 +41,9 @@ Facts live in `src/data/profile.ts`. The CV is the source of truth:
 ## House rules (every agent applies them)
 
 1. The CV wins. A number or fact on the site that the CV does not support is a finding.
+   The CV is one page, so some projects are left off it for space. DeepEmotion and the
+   LegisSearch 0.65 threshold come from Adem's earlier, longer CV and stay (his decision,
+   run 03). The personal projects A-304 to A-307 take their numbers from their own repositories.
 2. The EY client is never named anywhere on the site.
 3. Plain English first, tools second. No semicolons in site copy.
 4. Never invent results, dates, numbers or employers.

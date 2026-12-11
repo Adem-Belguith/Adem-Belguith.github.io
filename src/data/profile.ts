@@ -7,7 +7,9 @@
  * (github.com/Adem-Belguith/spotify-propensity-score,
  * github.com/Adem-Belguith/artwork-personalization,
  * github.com/Adem-Belguith/airbnb-listing-value and
- * github.com/Adem-Belguith/sec-filings-agent).
+ * github.com/Adem-Belguith/sec-filings-agent). DeepEmotion and the LegisSearch
+ * 0.65 threshold come from Adem's earlier, longer CV: the current CV is one
+ * page and leaves them out for space.
  * Do not add achievements, numbers or tools that are not in those sources.
  */
 
