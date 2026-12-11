@@ -14,9 +14,7 @@ replay does not start).
 
 How to look:
 - Use Playwright with Microsoft Edge (no browser download needed). A Python
-  with Playwright installed is at
-  `C:/Users/ademb/Desktop/Projects/spotify-propensity-score/.venv/Scripts/python.exe`
-  (run it with `-I`). Write scratch scripts and screenshots to the scratch
+  with Playwright installed is given by the lead (run it with `-I`). Write scratch scripts and screenshots to the scratch
   folder the lead gives you, never into the repo.
 - Check at 1100, 1568 and 1920 px wide. Measure, don't guess: compare
   `getBoundingClientRect()` of text against its container, the drawing's
