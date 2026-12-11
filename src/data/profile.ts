@@ -325,13 +325,13 @@ export const projects: Project[] = [
     approach: [
       "Loaded the SEC's own filing data for 56 large US companies, 350,000 reported values, and wrote 85 questions whose answers I checked against the published reports.",
       "Reviewed the table definitions that NVIDIA Auto Ontology drafted, fixed what it got wrong, and turned the certified definitions into business tools the agent calls over MCP: one company's revenue for a period, rankings, breakdowns by segment.",
-      "Ran Qwen 3.5 4B on a free Colab GPU and Claude Haiku on 75 held-out questions, 3 times each, with the second set of tools frozen before any test.",
+      "Ran Qwen 3.5 4B on a free Colab GPU and Claude Haiku on 75 questions kept aside for testing, 3 times each, with the second set of tools locked before any test.",
     ],
     outcomes: [
-      { value: "+15 pts", label: "more right answers for the 4B model with better tools (61% to 76%)" },
+      { value: "+15 pts", label: "more right answers for the small model with better tools (61% to 76%)" },
       { value: "92%", label: "of comparisons across companies right for the small model, up from 46%" },
       { value: "½", label: "the cost for Claude Haiku with the tools, at the same 96% accuracy" },
-      { value: "90%", label: "right on 13 new questions written after the tools were frozen" },
+      { value: "90%", label: "right on 13 new questions written after the tools were locked" },
     ],
     tools: ["Python", "SQL", "PostgreSQL", "MCP", "NVIDIA Auto Ontology", "Ollama", "Qwen", "Claude", "Docker", "Google Colab"],
     link: { href: "https://github.com/Adem-Belguith/sec-filings-agent", label: "Code & full study on GitHub" },

@@ -56,7 +56,7 @@ export function ToolsGap() {
           animate={show ? { opacity: 1 } : undefined}
           transition={{ duration: 0.8, ease, delay: 0.3 + rows.length * 0.18 }}
         >
-          <span className="label text-graphite">Gap between the 4B model and Haiku</span>
+          <span className="label text-graphite">Gap between the small model and Haiku</span>
           <span className="label whitespace-nowrap text-signal">
             {HAIKU - rows[0].value} → {HAIKU - rows[1].value} pts
           </span>
