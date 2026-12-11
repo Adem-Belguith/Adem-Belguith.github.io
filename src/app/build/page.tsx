@@ -5,6 +5,7 @@ import { Lines, Reveal } from "@/animations/Reveal";
 import { crew, fixes, mine, roleOrder, roles, sheets, theirs, trace } from "@/data/buildTrace";
 import { person } from "@/data/profile";
 import { DraftingGrid, Frame, SheetHead, TitleBlock } from "@/site/Sheet";
+import { toolName, toolSvg } from "@/site/tools";
 
 export const metadata: Metadata = {
   title: `The agent run behind this site | ${person.firstName} ${person.lastName}`,
@@ -88,8 +89,8 @@ export default function BuildPage() {
               <div className="flex flex-wrap gap-x-5 gap-y-2 border-t border-ink/20 px-5 py-3">
                 {roleOrder.map((r) => (
                   <span key={r} className="label flex items-center gap-2 text-[0.62rem] text-graphite">
-                    <span className="size-2.5" style={{ background: roles[r].color }} />
-                    {roles[r].name}
+                    <span className="[&>svg]:size-5" dangerouslySetInnerHTML={{ __html: toolSvg(r, roles[r].color) }} />
+                    {roles[r].name} · {toolName[r]}
                   </span>
                 ))}
               </div>
@@ -102,8 +103,9 @@ export default function BuildPage() {
           <SheetHead sheet="B-201" title="The crew" note={`${crew.length} agents · ${roleOrder.length} kinds of work`} />
           <div className="mt-10 grid grid-cols-12 gap-x-4 gap-y-6">
             <Reveal className="col-span-12 lg:col-span-4">
-              <p className="label" style={{ color: roles.lead.color }}>
-                Lead agent
+              <span className="block [&>svg]:size-12" dangerouslySetInnerHTML={{ __html: toolSvg("lead", roles.lead.color) }} />
+              <p className="label mt-4" style={{ color: roles.lead.color }}>
+                Lead agent · {toolName.lead}
               </p>
               <p className="arch-display mt-3 text-5xl">{roles.lead.name}</p>
               <p className="mt-3 max-w-sm leading-relaxed text-graphite">
@@ -116,8 +118,13 @@ export default function BuildPage() {
                 return (
                   <Reveal as="li" key={r} delay={i * 0.05} className="grid grid-cols-12 items-center gap-x-4 border-b border-ink/20 py-4">
                     <span className="col-span-12 flex items-center gap-3 sm:col-span-3">
-                      <span className="size-3" style={{ background: roles[r].color }} />
-                      <span className="text-lg font-medium tracking-tight">{roles[r].name}</span>
+                      <span className="shrink-0 [&>svg]:size-8" dangerouslySetInnerHTML={{ __html: toolSvg(r, roles[r].color) }} />
+                      <span>
+                        <span className="block text-lg font-medium tracking-tight">{roles[r].name}</span>
+                        <span className="label block text-[0.6rem]" style={{ color: roles[r].color }}>
+                          {toolName[r]}
+                        </span>
+                      </span>
                     </span>
                     <span className="col-span-12 leading-relaxed text-ink/80 sm:col-span-5">{roles[r].does}</span>
                     <span className="col-span-12 mt-2 flex gap-1.5 sm:col-span-4 sm:mt-0 sm:justify-end">
@@ -250,7 +257,6 @@ export default function BuildPage() {
                 handing some reading to helper agents. The replay on the homepage draws that as thirteen agents, and their cursor paths are a
                 visualisation, not a recording.
               </p>
-              <p className="text-graphite">Every fact on the site comes from my CV. The EY client is never named.</p>
             </div>
           </Reveal>
         </section>

@@ -169,7 +169,6 @@ export const fixes: Fix[] = [
 /** What I decided, as opposed to what the agents did. */
 export const mine = [
   "Chose the Digital Architect design and kept it",
-  "Set the rule: every fact comes from my CV, the client is never named",
   "Asked for the build replay on top of the existing design",
   "Spotted the cut-off name and the stuck scrolling",
   "Asked for a bigger crew working at once",
