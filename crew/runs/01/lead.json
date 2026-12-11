@@ -1,0 +1,13 @@
+{
+  "agent": "lead",
+  "role": "lead",
+  "scope": "Run 01: a full check of every sheet, then fix what holds up",
+  "steps": [
+    { "sheet": null, "kind": "plan", "text": "Split the brief into seven sheets, A-000 to A-601" },
+    { "sheet": null, "kind": "plan", "text": "Research reads the CV and maps every fact to its sheet" },
+    { "sheet": null, "kind": "plan", "text": "Two design agents measure the layout at three widths" },
+    { "sheet": null, "kind": "plan", "text": "Copy checks the wording against the house rules" },
+    { "sheet": null, "kind": "plan", "text": "Two reviewers check every figure against the CV" },
+    { "sheet": null, "kind": "plan", "text": "Build fixes the accepted findings, one commit each" }
+  ]
+}
