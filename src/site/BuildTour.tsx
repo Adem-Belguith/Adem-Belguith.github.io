@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { TOUR_EVENT } from "@/animations/gate";
+import { toolName, toolSvg, toolTip } from "./tools";
 import Link from "next/link";
 import { brief, crew, fixes, roleOrder, roles, sheets, trace, type Fix, type RoleId, type TraceStep } from "@/data/buildTrace";
 
@@ -44,12 +45,12 @@ export function replayBuild() {
 
 export function BuildTour() {
   const [phase, setPhase] = useState<Phase>("off");
-  const [speed, setSpeed] = useState(2);
+  const [speed, setSpeed] = useState(1);
   const [progress, setProgress] = useState({ built: 0, total: 1 });
   const [busy, setBusy] = useState<string[]>([]);
   const [issues, setIssues] = useState({ found: 0, fixed: 0 });
   const [log, setLog] = useState<LogLine[]>([]);
-  const speedRef = useRef(2);
+  const speedRef = useRef(1);
   const skipRef = useRef<() => void>(() => {});
   const layerRef = useRef<HTMLDivElement>(null);
   const wiresRef = useRef<SVGSVGElement>(null);
@@ -158,11 +159,13 @@ export function BuildTour() {
       const el = document.createElement("div");
       el.className = "tc";
       el.style.setProperty("--c", roles[c.role].color);
-      el.innerHTML = `<svg width="18" height="22" viewBox="0 0 18 22" aria-hidden="true"><path d="M1 1l15 9.5-6.6 1.6L6.2 20z" fill="var(--c)" stroke="#141311" stroke-width="1.4" stroke-linejoin="round"/></svg><span>${c.label}</span>`;
+      el.dataset.tool = c.role;
+      el.innerHTML = `${toolSvg(c.role, roles[c.role].color)}<span>${c.label}</span>`;
       layer.appendChild(el);
       const x = 60 + (i % 7) * 34;
       const y = innerHeight - 40 - Math.floor(i / 7) * 26;
-      el.style.transform = `translate(${x}px, ${y}px)`;
+      const t = toolTip[c.role];
+      el.style.transform = `translate(${x - t.x}px, ${y - t.y}px)`;
       return { ...c, el, x, y, slot: i };
     });
     const lead = agents[0];
@@ -177,15 +180,17 @@ export function BuildTour() {
     const working = new Set<string>();
     const syncBusy = () => setBusy([...working]);
 
-    const moveAgent = async (a: Agent, x: number, y: number, ms = 520) => {
+    // Positions are the tool's working point (pen nib, loupe lens, stamp face).
+    const moveAgent = async (a: Agent, x: number, y: number, ms = 520, easing = "cubic-bezier(.65,0,.35,1)", arc = true) => {
       a.el.classList.add("on");
-      const from = `translate(${a.x}px, ${a.y}px)`;
+      const t = toolTip[a.role];
+      const at = (px: number, py: number) => `translate(${px - t.x}px, ${py - t.y}px)`;
       // A slight arc, like a hand moving across a drawing table.
-      const mx = (a.x + x) / 2 + (y - a.y) * 0.12;
-      const my = (a.y + y) / 2 - Math.abs(x - a.x) * 0.08;
+      const mx = (a.x + x) / 2 + (arc ? (y - a.y) * 0.12 : 0);
+      const my = (a.y + y) / 2 - (arc ? Math.abs(x - a.x) * 0.08 : 0);
       const anim = a.el.animate(
-        [{ transform: from }, { transform: `translate(${mx}px, ${my}px)`, offset: 0.5 }, { transform: `translate(${x}px, ${y}px)` }],
-        { duration: ms / speedRef.current, easing: "cubic-bezier(.65,0,.35,1)", fill: "forwards" },
+        [{ transform: at(a.x, a.y) }, { transform: at(mx, my), offset: 0.5 }, { transform: at(x, y) }],
+        { duration: ms / speedRef.current, easing, fill: "forwards" },
       );
       a.x = x;
       a.y = y;
@@ -319,8 +324,10 @@ export function BuildTour() {
         const q = spot(el, bd, 2);
         wire({ x: rv.x + 6, y: rv.y + 8 }, q, "build");
         await moveAgent(bd, q.x, q.y, 420);
-        await tick(250);
-        if (f.replay === "clip-name") document.getElementById("hero-name")?.classList.remove("tour-bug");
+        await ride(bd, el, () => {
+          if (f.replay === "clip-name") document.getElementById("hero-name")?.classList.remove("tour-bug");
+          sweep(el, "build");
+        });
         box.classList.remove("bad");
         box.classList.add("good");
         box.style.setProperty("--c", roles.build.color);
@@ -351,6 +358,19 @@ export function BuildTour() {
       }
     };
 
+    // The tool sets down at the block's left edge and rides the ink line
+    // across it while the block fills in: the pen draws, the pencil writes,
+    // the set square slides like a ruler, the loupe reads.
+    const ride = async (a: Agent, el: HTMLElement, act: () => void) => {
+      const r = clampRect(rectOf(el));
+      const y0 = Math.max(72, Math.min(innerHeight - 40, r.top + 10));
+      a.el.classList.add("working");
+      await moveAgent(a, r.left + 2, y0, 240);
+      act();
+      await moveAgent(a, Math.max(r.left + 40, Math.min(r.right - 4, innerWidth - 150)), y0, 900, "cubic-bezier(0.16,1,0.3,1)", false);
+      a.el.classList.remove("working");
+    };
+
     // One agent works through its share of the blocks on screen.
     const job = async (a: Agent, share: Block[], k: number) => {
       working.add(a.id);
@@ -368,9 +388,8 @@ export function BuildTour() {
           wire({ x: lead.x + 6, y: lead.y + 8 }, to, a.role);
           await moveAgent(a, to.x, to.y);
           const box = select(b.el, a.role, `${a.label} · ${codeOf(b.sec)}`);
-          await tick(280);
-          build(b, a.role);
-          await tick(260);
+          await tick(200);
+          await ride(a, b.el, () => build(b, a.role));
           drop(box);
           await checkFixes(b);
         }
@@ -397,6 +416,8 @@ export function BuildTour() {
       const opener = trace.find((s) => s.sec === sec && s.role === "lead");
       const hp = spot(head, lead, 0);
       await moveAgent(lead, hp.x, hp.y, 480);
+      lead.el.classList.add("working");
+      later(1400, () => lead.el.classList.remove("working"));
       say(lead, opener?.text ?? `Open sheet ${codeOf(sec)}`);
 
       // Work in screens: every block in view gets an agent, all at once.
@@ -452,9 +473,11 @@ export function BuildTour() {
       say(r1, checker?.text ?? `Sheet ${codeOf(sec)} checked`);
       const box = select(last, "review", `${r1.label} · ${codeOf(sec)}`);
       const box2 = reread ? select(reread.el, "review", `${r2.label} · re-read`) : null;
-      await tick(300);
+      r1.el.classList.add("working");
+      await tick(380);
       stamp(last, sec);
       await tick(480);
+      r1.el.classList.remove("working");
       drop(box);
       if (box2) drop(box2);
       working.delete(r1.id);
@@ -599,13 +622,13 @@ export function BuildTour() {
           {crew.map((c) => (
             <span
               key={c.id}
-              title={c.label}
-              className="h-2.5 flex-1 transition-[opacity,transform] duration-300"
+              title={`${c.label} · ${toolName[c.role]}`}
+              className="flex flex-1 justify-center transition-[opacity,transform] duration-300 [&>svg]:size-5"
               style={{
-                background: roles[c.role].color,
-                opacity: busy.includes(c.id) || phase === "done" ? 1 : 0.22,
-                transform: busy.includes(c.id) ? "scaleY(1.6)" : "none",
+                opacity: busy.includes(c.id) || phase === "done" ? 1 : 0.28,
+                transform: busy.includes(c.id) ? "translateY(-2px) scale(1.15)" : "none",
               }}
+              dangerouslySetInnerHTML={{ __html: toolSvg(c.role, roles[c.role].color) }}
             />
           ))}
         </div>
@@ -713,7 +736,7 @@ function TourLayers({
 /** Opening sheet: the brief, and the crew it is handed to, agent by agent. */
 function Intro({ leaving }: { leaving: boolean }) {
   const kinds = roleOrder.filter((r) => r !== "lead");
-  const W = 760;
+  const W = 700;
   const H = 330;
   const node = { x: 150, y: H / 2 };
   return (
@@ -748,33 +771,35 @@ function Intro({ leaving }: { leaving: boolean }) {
             <text x={node.x - 106} y={node.y - 6} className="label" fontSize="10" fill="var(--color-graphite)">
               lead agent
             </text>
+            <g transform={`translate(${node.x - 118} ${node.y - 64})`} dangerouslySetInnerHTML={{ __html: toolSvg("lead", roles.lead.color) }} />
             <text x={node.x - 106} y={node.y + 13} fontSize="16" fontWeight={600} fill="var(--color-ink)" style={{ fontFamily: "var(--font-sans)", textTransform: "uppercase" }}>
               {roles.lead.name}
             </text>
             {kinds.map((r, i) => {
               const y = 30 + i * ((H - 60) / (kinds.length - 1));
               const x = 400;
-              const d = `M${node.x + 32} ${node.y}C${node.x + 150} ${node.y},${x - 130} ${y},${x - 14} ${y}`;
+              const d = `M${node.x + 32} ${node.y}C${node.x + 150} ${node.y},${x - 150} ${y},${x - 42} ${y}`;
               const delay = 0.6 + i * 0.14;
               const team = crew.filter((c) => c.role === r);
               return (
                 <g key={r}>
                   <path d={d} fill="none" stroke={roles[r].color} strokeWidth={1.2} pathLength={1} className="draw" style={{ animationDelay: `${delay}s` }} />
-                  <circle cx={x - 6} cy={y} r={4} fill={roles[r].color} className="fade-up" style={{ animationDelay: `${delay + 0.35}s` }} />
+                  <g transform={`translate(${x - 36} ${y - 17})`}>
+                    <g className="fade-up" style={{ animationDelay: `${delay + 0.35}s` }} dangerouslySetInnerHTML={{ __html: toolSvg(r, roles[r].color) }} />
+                  </g>
                   <g className="fade-up" style={{ animationDelay: `${delay + 0.4}s` }}>
-                    <text x={x + 8} y={y + 1} fontSize="17" fontWeight={600} fill="var(--color-ink)" style={{ fontFamily: "var(--font-sans)", textTransform: "uppercase" }}>
+                    <text x={x + 8} y={y + 1} fontSize="16" fontWeight={600} fill="var(--color-ink)" style={{ fontFamily: "var(--font-sans)", textTransform: "uppercase" }}>
                       {roles[r].name}
                     </text>
-                    <text x={x + 8} y={y + 17} className="label" fontSize="10" fill="var(--color-graphite)">
-                      {roles[r].does}
+                    <text x={x + 8} y={y + 19} className="label" fontSize="10" fill="var(--color-graphite)">
+                      {toolName[r]} · {roles[r].does}
                     </text>
                   </g>
                   {/* The agents of this kind, spawned one by one. */}
                   {team.map((a, k) => (
                     <g key={a.id} className="fade-up" style={{ animationDelay: `${delay + 0.6 + k * 0.12}s` }}>
-                      <path d={`M${x + 210} ${y - 4}h${14 + k * 40}`} stroke={roles[r].color} strokeOpacity={0.5} strokeWidth={0.8} />
-                      <rect x={x + 224 + k * 40} y={y - 13} width={30} height={18} fill="none" stroke={roles[r].color} />
-                      <text x={x + 239 + k * 40} y={y} textAnchor="middle" className="label" fontSize="9.5" fill={roles[r].color}>
+                      <rect x={x + 130 + k * 32} y={y - 12} width={26} height={16} fill="none" stroke={roles[r].color} />
+                      <text x={x + 143 + k * 32} y={y + 0.5} textAnchor="middle" className="label" fontSize="9" fill={roles[r].color}>
                         {String(k + 1).padStart(2, "0")}
                       </text>
                     </g>

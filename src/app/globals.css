@@ -139,9 +139,16 @@
 
   .label {
     font-family: var(--font-mono);
+    text-transform: uppercase;
+  }
+  /* Inside drawings (SVG text) the drawing sets its own size, so captions
+     fit the lines and boxes drawn for them. */
+  .label:not(text, tspan) {
     font-size: 0.72rem;
     letter-spacing: 0.08em;
-    text-transform: uppercase;
+  }
+  text.label {
+    letter-spacing: 0.04em;
   }
 
   .display {
@@ -648,4 +655,82 @@ html.building #hero-name.tour-bug {
 }
 html.tour-pre .sheet-map {
   visibility: hidden;
+}
+
+/* Each agent's drafting tool, and how it moves while working. */
+.tc .tool {
+  display: block;
+  flex: none;
+  transform-origin: 2px 2px;
+}
+.tc span {
+  margin-top: 24px;
+}
+.tc.working[data-tool="build"] .tool,
+.tc.working[data-tool="copy"] .tool {
+  animation: t-write 0.16s ease-in-out infinite alternate;
+}
+.tc.working[data-tool="research"] .tool {
+  transform-origin: 8px 8px;
+  animation: t-loupe 0.8s linear infinite;
+}
+.tc.working[data-tool="design"] .tool {
+  animation: t-square 0.5s ease-in-out infinite alternate;
+}
+.tc.working[data-tool="review"] .tool {
+  transform-origin: 15px 24px;
+  animation: t-press 0.38s cubic-bezier(0.3, 0, 0.3, 1) infinite;
+}
+.tc.working[data-tool="lead"] .tool {
+  transform-origin: 2px 15px;
+  animation: t-plan 0.7s ease-in-out infinite alternate;
+}
+@keyframes t-write {
+  from {
+    transform: rotate(-5deg);
+  }
+  to {
+    transform: rotate(6deg) translate(0.5px, 1px);
+  }
+}
+@keyframes t-loupe {
+  0% {
+    transform: translate(0, 0);
+  }
+  25% {
+    transform: translate(2px, -1.5px);
+  }
+  50% {
+    transform: translate(0, -3px);
+  }
+  75% {
+    transform: translate(-2px, -1.5px);
+  }
+}
+@keyframes t-square {
+  from {
+    transform: rotate(-7deg);
+  }
+  to {
+    transform: rotate(3deg);
+  }
+}
+@keyframes t-press {
+  0% {
+    transform: translateY(-7px);
+  }
+  55% {
+    transform: translateY(1px) scaleY(0.9);
+  }
+  100% {
+    transform: translateY(-7px);
+  }
+}
+@keyframes t-plan {
+  from {
+    transform: scaleX(0.82);
+  }
+  to {
+    transform: scaleX(1.05);
+  }
 }

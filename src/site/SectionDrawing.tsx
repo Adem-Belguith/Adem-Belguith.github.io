@@ -1,5 +1,9 @@
 import { leadArchitecture, leadOutputs, leadWrappers, type Stage } from "@/data/profile";
 
+// Small-caps text inside the drawing. Set here (not by the shared .label
+// size) so every caption fits the box or line drawn for it.
+const cap = (size: number) => ({ fontSize: size, letterSpacing: "0.04em" });
+
 const describe = (s: Stage) => `${s.stage}: ${s.says.join(" ")} (${s.tech.join(", ")})`;
 
 /**
@@ -42,7 +46,7 @@ function Room({ x, y, n: no, s, delay, dashed = false }: { x: number; y: number;
         className={dashed ? undefined : "draw"}
         style={{ animationDelay: `${delay}s` }}
       />
-      <text x={x + 12} y={y + 22} fontSize="12" className="label" fill="var(--color-signal)">
+      <text x={x + 12} y={y + 22} className="label" style={cap(12)} fill="var(--color-signal)">
         {no} {s.stage}
       </text>
       {/* What it does, in words */}
@@ -71,7 +75,7 @@ function Band({ x, y, w, text }: { x: number; y: number; w: number; text: string
   return (
     <g>
       <rect x={x} y={y} width={w} height={26} fill="none" stroke="var(--color-graphite)" strokeDasharray="2 4" />
-      <text x={x + 12} y={y + 17} fontSize="11.5" className="label" fill="var(--color-graphite)">
+      <text x={x + 12} y={y + 17} className="label" style={cap(10.5)} fill="var(--color-graphite)">
         {text}
       </text>
     </g>
@@ -96,8 +100,8 @@ export function SectionDrawing() {
           <path d={`M${pad} 14V32M${W - pad} 14V32M${pad} 23H${W - pad}`} />
           <path d={`M${pad} 23l8 -4v8zM${W - pad} 23l-8 -4v8z`} fill="var(--color-graphite)" />
         </g>
-        <rect x={W / 2 - 160} y={14} width={320} height={18} fill="var(--color-paper)" />
-        <text x={W / 2} y={27} textAnchor="middle" fontSize="12" className="label" fill="var(--color-graphite)">
+        <rect x={W / 2 - 200} y={12} width={400} height={22} fill="var(--color-paper)" />
+        <text x={W / 2} y={27} textAnchor="middle" className="label" style={cap(11)} fill="var(--color-graphite)">
           one automated workflow · end to end
         </text>
 
@@ -120,7 +124,7 @@ export function SectionDrawing() {
         <Flow d={`M${mid(5)} ${ROW + BH}V${OUT}`} />
         <Flow d={`M${mid(5)} ${BUS}H${mid(4)}V${OUT}`} />
         <circle cx={mid(5)} cy={BUS} r={3} fill="var(--color-signal)" />
-        <text x={mid(5) - 14} y={BUS - 8} textAnchor="end" fontSize="10.5" className="label" fill="var(--color-graphite)">
+        <text x={mid(5) - 14} y={BUS - 8} textAnchor="end" className="label" style={cap(10.5)} fill="var(--color-graphite)">
           API
         </text>
 
@@ -130,7 +134,7 @@ export function SectionDrawing() {
 
         {/* The people it serves */}
         <rect x={users.x} y={OUT} width={users.w} height={BH} fill="none" stroke="var(--color-ink)" strokeOpacity={0.6} strokeDasharray="4 4" />
-        <text x={users.x + 12} y={OUT + 22} fontSize="12" className="label" fill="var(--color-graphite)">
+        <text x={users.x + 12} y={OUT + 22} className="label" style={cap(11)} fill="var(--color-graphite)">
           Users
         </text>
         <text x={users.x + 12} y={OUT + 52} fontSize="20" fill="var(--color-ink)" style={{ fontFamily: "var(--font-serif)", fontStyle: "italic" }}>
@@ -145,15 +149,15 @@ export function SectionDrawing() {
         <Flow d={`M${mid(5)} ${OUT + BH}V${OUT + BH + 18}H${users.x + users.w / 2}V${OUT + BH}`} />
         <path d={`M${mid(4)} ${OUT + BH}V${OUT + BH + 18}`} fill="none" stroke="var(--color-signal)" strokeWidth={1.4} strokeDasharray="6 6" className="march" />
         <path d={`M${users.x + users.w / 2} ${OUT + BH}l-4.5 9h9z`} fill="var(--color-signal)" />
-        <text x={col(0) + 12} y={OUT + 22} fontSize="10.5" className="label" fill="var(--color-graphite)">
+        <text x={col(0) + 12} y={OUT + 22} className="label" style={cap(11)} fill="var(--color-graphite)">
           legend
         </text>
-        <path d={`M${col(0) + 12} ${OUT + 46}h36`} stroke="var(--color-signal)" strokeWidth={1.4} strokeDasharray="6 6" className="march" />
-        <text x={col(0) + 56} y={OUT + 50} fontSize="10.5" className="label" fill="var(--color-graphite)">
+        <path d={`M${col(0) + 12} ${OUT + 47}h26`} stroke="var(--color-signal)" strokeWidth={1.4} strokeDasharray="6 6" className="march" />
+        <text x={col(0) + 46} y={OUT + 51} className="label" style={cap(10)} fill="var(--color-graphite)">
           data in motion
         </text>
-        <rect x={col(0) + 12} y={OUT + 64} width={36} height={14} fill="none" stroke="var(--color-graphite)" strokeDasharray="2 4" />
-        <text x={col(0) + 56} y={OUT + 75} fontSize="10.5" className="label" fill="var(--color-graphite)">
+        <rect x={col(0) + 12} y={OUT + 64} width={26} height={14} fill="none" stroke="var(--color-graphite)" strokeDasharray="2 4" />
+        <text x={col(0) + 46} y={OUT + 75} className="label" style={cap(10)} fill="var(--color-graphite)">
           cross-cutting
         </text>
 

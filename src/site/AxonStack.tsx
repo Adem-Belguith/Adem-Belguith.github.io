@@ -113,7 +113,7 @@ export function AxonStack() {
   const labelX = 190;
   return (
     <figure ref={fig} className="w-full">
-      <svg viewBox="-230 -330 590 500" className="h-auto w-full overflow-visible" role="group" aria-labelledby="axon-title">
+      <svg viewBox="-230 -330 630 500" className="h-auto w-full overflow-visible" role="group" aria-labelledby="axon-title">
         <title id="axon-title">
           Axonometric drawing of a production system: data, model, serve and use layers stacked from notebook to production.
         </title>
@@ -124,7 +124,7 @@ export function AxonStack() {
           {[0, 1, 2, 3].map((k) => (
             <path key={k} d={`M-196 ${cy - GAP * k}L-184 ${cy - GAP * k}`} />
           ))}
-          <text x={-204} y={cy - (GAP * 3) / 2} transform={`rotate(-90 -204 ${cy - (GAP * 3) / 2})`} textAnchor="middle" className="label" fontSize="10" fill="currentColor" stroke="none">
+          <text x={-204} y={cy - (GAP * 3) / 2} transform={`rotate(-90 -204 ${cy - (GAP * 3) / 2})`} textAnchor="middle" className="label" fontSize="11" fill="currentColor" stroke="none">
             notebook → production
           </text>
         </g>
@@ -171,13 +171,13 @@ export function AxonStack() {
               />
               <circle cx={ex + 4} cy={ey} r={2} fill={on ? "var(--color-signal)" : "var(--color-ink)"} />
               <rect x={labelX - 6} y={ey - 22} width={118} height={36} fill="transparent" />
-              <text x={labelX} y={ey - 6} fontSize="10" className="label" fill={on ? "var(--color-signal)" : "var(--color-graphite)"}>
+              <text x={labelX} y={ey - 6} fontSize="11" className="label" fill={on ? "var(--color-signal)" : "var(--color-graphite)"}>
                 {l.n} —
               </text>
-              <text x={labelX + 30} y={ey - 6} fontSize="13" fontWeight={600} fill={on ? "var(--color-signal)" : "var(--color-ink)"} style={{ fontFamily: "var(--font-sans)", textTransform: "uppercase", letterSpacing: "0.02em" }}>
+              <text x={labelX + 38} y={ey - 6} fontSize="14" fontWeight={600} fill={on ? "var(--color-signal)" : "var(--color-ink)"} style={{ fontFamily: "var(--font-sans)", textTransform: "uppercase", letterSpacing: "0.02em" }}>
                 {l.name}
               </text>
-              <text x={labelX} y={ey + 9} fontSize="9.5" className="label" fill="var(--color-graphite)">
+              <text x={labelX} y={ey + 11} fontSize="10.5" className="label" fill="var(--color-graphite)">
                 {l.note}
               </text>
               {on && <rect x={labelX - 8} y={ey - 22} width={122} height={38} fill="none" stroke="var(--color-signal)" strokeWidth={0.8} />}
