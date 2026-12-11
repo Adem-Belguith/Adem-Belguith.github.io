@@ -1,0 +1,10 @@
+{
+  "agent": "build-01",
+  "role": "build",
+  "scope": "Fix the three accepted wording findings on plate A-307",
+  "steps": [
+    { "sheet": "A-301", "kind": "fixed", "text": "The figure caption now names its set: the 62 questions both sets of tools answered", "finding": "copy-01#1", "commit": "bdfeafa" },
+    { "sheet": "A-301", "kind": "fixed", "text": "The 46% and 92% figures now say which model and which kind of question", "finding": "copy-01#2", "commit": "3a17d01" },
+    { "sheet": "A-301", "kind": "fixed", "text": "Lab words replaced with plain ones: kept aside for testing, locked, small model", "finding": "copy-01#3", "commit": "3ed62d8" }
+  ]
+}
