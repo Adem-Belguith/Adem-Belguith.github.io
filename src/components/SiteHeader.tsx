@@ -57,20 +57,20 @@ export function SiteHeader({ numberPrefix = "", tagline = "Data & AI" }: { numbe
 
       <header className="fixed inset-x-0 top-0 z-50 mix-blend-difference">
         <div className="mx-auto flex max-w-[1600px] items-center justify-between px-5 py-4 text-paper md:px-10">
-          <a href="#top" className="label -my-3 py-3">
-            A—B <span className="opacity-60">/ {tagline}</span>
+          <a href="#top" className="label -my-3 py-3 whitespace-nowrap">
+            A—B <span className="opacity-60 max-xl:hidden">/ {tagline}</span>
             <span className="sr-only"> (back to top)</span>
           </a>
           <nav aria-label="Sections" className="hidden lg:block">
-            <ul className="flex gap-6">
+            <ul className="flex gap-4 xl:gap-6">
               {nav.map((n) => (
                 <li key={n.id}>
                   <a
                     href={`#${n.id}`}
-                    className="label group inline-flex items-baseline gap-1.5"
+                    className="label group inline-flex items-baseline gap-1.5 whitespace-nowrap"
                     aria-current={active === n.id ? "true" : undefined}
                   >
-                    <span className={active === n.id ? "opacity-100" : "opacity-50"}>{numberPrefix ? `${numberPrefix}${Number(n.n)}01` : n.n}</span>
+                    <span className={`max-xl:hidden ${active === n.id ? "opacity-100" : "opacity-50"}`}>{numberPrefix ? `${numberPrefix}${Number(n.n)}01` : n.n}</span>
                     <span className="link-underline">{n.label}</span>
                   </a>
                 </li>
@@ -78,7 +78,7 @@ export function SiteHeader({ numberPrefix = "", tagline = "Data & AI" }: { numbe
             </ul>
           </nav>
           <div className="flex items-center gap-5">
-            <a href={person.cv} className="label link-underline -my-3 inline-block px-1 py-3" download>
+            <a href={person.cv} className="label link-underline -my-3 inline-block px-1 py-3 whitespace-nowrap" download>
               CV ↓
             </a>
             <button
