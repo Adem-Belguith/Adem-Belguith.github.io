@@ -115,7 +115,7 @@ export function ValueSteps() {
         </div>
       </div>
       <figcaption className="label mt-3 text-graphite">
-        fig. 03f — a 2-guest flat in the Marais, valued for one standard stay (2 nights, booked 4 weeks ahead)
+        fig. A-306 — a 2-guest flat in the Marais, valued for one standard stay (2 nights, booked 4 weeks ahead)
       </figcaption>
     </figure>
   );

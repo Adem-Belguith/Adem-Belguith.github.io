@@ -77,7 +77,7 @@ export function DocsToTable() {
         </div>
       </div>
       <figcaption className="label mt-3 text-graphite">
-        fig. 03a — manual data entry, before and after automation (−70%)
+        fig. A-301 — manual data entry, before and after automation (−70%)
       </figcaption>
     </figure>
   );

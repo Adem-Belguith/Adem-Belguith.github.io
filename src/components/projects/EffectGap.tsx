@@ -82,7 +82,7 @@ export function EffectGap() {
         </div>
       </div>
       <figcaption className="label mt-3 text-graphite">
-        fig. 03d — extra share of songs listened through, in points, with brackets showing the 95% interval
+        fig. A-304 — extra share of songs listened through, in points, with brackets showing the 95% interval
       </figcaption>
     </figure>
   );

@@ -71,7 +71,7 @@ export function FusionDiagram() {
         </div>
       </div>
       <figcaption className="label mt-3 text-graphite">
-        fig. 03c — accuracy across 7 emotions, with the single-modality value derived from the +9 point gain
+        fig. A-303 — accuracy across 7 emotions, with the single-modality value derived from the +9 point gain
       </figcaption>
     </figure>
   );
