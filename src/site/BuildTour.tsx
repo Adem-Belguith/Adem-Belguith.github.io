@@ -798,7 +798,7 @@ function Intro({ leaving }: { leaving: boolean }) {
 /** Footer link that runs the replay again (wide screens only, like the replay). */
 export function ReplayButton() {
   return (
-    <button type="button" onClick={replayBuild} className="link-underline -my-3 hidden py-3 text-left lg:inline-block">
+    <button type="button" onClick={replayBuild} className="label link-underline hidden cursor-pointer py-0.5 text-left transition-colors hover:text-signal lg:inline-block">
       Replay the build ↺
     </button>
   );

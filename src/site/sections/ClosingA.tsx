@@ -113,9 +113,9 @@ export function ContactA() {
             {
               k: "How it was built",
               v: (
-                <span className="flex flex-wrap gap-x-4">
+                <span className="flex flex-col items-start gap-1.5">
                   <ReplayButton />
-                  <a href="/build" className="link-underline -my-3 inline-block py-3">
+                  <a href="/build" className="label link-underline inline-block py-0.5 transition-colors hover:text-signal">
                     Every step →
                   </a>
                 </span>
