@@ -2,10 +2,12 @@
  * Single source of truth for every fact shown on the site.
  * Everything here comes from Adem's CV (Adem_Belguith_CV.pdf) or his own
  * LinkedIn "About" text, except the "Cause or Coincidence", "The Power of
- * the Picture" and "What a Listing Is Worth" projects, whose numbers come
- * from their own repositories (github.com/Adem-Belguith/spotify-propensity-score,
- * github.com/Adem-Belguith/artwork-personalization and
- * github.com/Adem-Belguith/airbnb-listing-value).
+ * the Picture", "What a Listing Is Worth" and "Small Model, Right Tools"
+ * projects, whose numbers come from their own repositories
+ * (github.com/Adem-Belguith/spotify-propensity-score,
+ * github.com/Adem-Belguith/artwork-personalization,
+ * github.com/Adem-Belguith/airbnb-listing-value and
+ * github.com/Adem-Belguith/sec-filings-agent).
  * Do not add achievements, numbers or tools that are not in those sources.
  */
 
@@ -311,6 +313,28 @@ export const projects: Project[] = [
     ],
     tools: ["Python", "pandas", "Scikit-learn", "LightGBM", "SHAP", "CLIP", "PyTorch", "Conformal prediction", "Matplotlib", "Jupyter"],
     link: { href: "https://github.com/Adem-Belguith/airbnb-listing-value", label: "Code & full study on GitHub" },
+  },
+  {
+    id: "small-model-right-tools",
+    index: "07",
+    title: "Small Model, Right Tools",
+    kind: "AI agent over real SEC financial filings",
+    year: "2026",
+    problem:
+      "Company accounts are full of traps: fiscal years that end in different months, the same figure filed many times, results restated later. Can a small open model on one cheap GPU answer questions about them like a much stronger model, if it gets the right tools?",
+    approach: [
+      "Loaded the SEC's own filing data for 56 large US companies, 350,000 reported values, and wrote 85 questions whose answers I checked against the published reports.",
+      "Reviewed the table definitions that NVIDIA Auto Ontology drafted, fixed what it got wrong, and turned the certified definitions into business tools the agent calls over MCP: one company's revenue for a period, rankings, breakdowns by segment.",
+      "Ran Qwen 3.5 4B on a free Colab GPU and Claude Haiku on 75 held-out questions, 3 times each, with the second set of tools frozen before any test.",
+    ],
+    outcomes: [
+      { value: "+15 pts", label: "more right answers for the 4B model with better tools (61% to 76%)" },
+      { value: "92%", label: "of comparisons across companies right, up from 46%" },
+      { value: "½", label: "the cost for Claude Haiku with the tools, at the same 96% accuracy" },
+      { value: "350K", label: "real values from SEC filings, 56 companies" },
+    ],
+    tools: ["Python", "SQL", "PostgreSQL", "MCP", "NVIDIA Auto Ontology", "Ollama", "Qwen", "Claude", "Docker", "Google Colab"],
+    link: { href: "https://github.com/Adem-Belguith/sec-filings-agent", label: "Code & full study on GitHub" },
   },
 ];
 

@@ -6,11 +6,12 @@ import { EffectGap } from "@/components/projects/EffectGap";
 import { FusionDiagram } from "@/components/projects/FusionDiagram";
 import { PicturePicks } from "@/components/projects/PicturePicks";
 import { SimilarityGraph } from "@/components/projects/SimilarityGraph";
+import { ToolsGap } from "@/components/projects/ToolsGap";
 import { ValueSteps } from "@/components/projects/ValueSteps";
 import { projects, type Project } from "@/data/profile";
 import { Frame, SheetHead } from "../Sheet";
 
-const [agri, legis, emotion, cause, picture, worth] = projects;
+const [agri, legis, emotion, cause, picture, worth, tools] = projects;
 const sheetNo = (p: Project) => `A-3${p.index}`;
 
 /** Title strip across the top of each plate. */
@@ -86,7 +87,7 @@ function Title({ p, children }: { p: Project; children?: ReactNode }) {
 export function ProjectsA() {
   return (
     <section id="systems" aria-label="Projects" className="relative px-5 py-28 md:px-10 md:py-40">
-      <SheetHead sheet="A-301 — A-306" title="Selected systems" note="Projects · 6 plates · 2025 — 2026" />
+      <SheetHead sheet="A-301 — A-307" title="Selected systems" note="Projects · 7 plates · 2025 — 2026" />
 
       {/* A-301 AgriNovaIQ: drawing left, outcomes schedule right, spec below */}
       <article className="mt-20 md:mt-28" aria-label={agri.title}>
@@ -252,6 +253,40 @@ export function ProjectsA() {
           <Reveal className="col-span-12 lg:col-span-5 lg:col-start-8">
             <Spec p={worth} />
           </Reveal>
+        </div>
+      </article>
+
+      {/* A-307 Small Model, Right Tools: mirrors A-306, spec left, figure + outcomes right */}
+      <article className="mt-32 md:mt-44" aria-label={tools.title}>
+        <Strip p={tools} />
+        <h3 className="arch-display mt-8 text-[clamp(2.6rem,7.5vw,7.5rem)]">
+          <Lines lines={[<ScrollFill key="a">Small Model,</ScrollFill>, <ScrollFill key="b">Right Tools</ScrollFill>]} />
+        </h3>
+        <Reveal>
+          <p className="mt-6 max-w-xl font-serif text-2xl leading-tight tracking-tight italic text-graphite">
+            Giving a small model well-defined tools instead of a bigger brain.
+          </p>
+        </Reveal>
+        <div className="mt-12 grid grid-cols-12 gap-x-4 gap-y-12">
+          <Reveal className="col-span-12 lg:col-span-5">
+            <Spec p={tools} />
+          </Reveal>
+          <div className="col-span-12 space-y-12 lg:col-span-6 lg:col-start-7">
+            <Reveal>
+              <Frame label="fig. A-307">
+                <ToolsGap />
+              </Frame>
+            </Reveal>
+            <Reveal>
+              <Outcomes items={tools.outcomes} />
+            </Reveal>
+            <Reveal>
+              <p className="label leading-6 text-graphite">
+                The tools made each step reliable, not the chain of steps. Questions that need several steps stayed the
+                small model&apos;s weak spot, at 46% against Haiku&apos;s 92%.
+              </p>
+            </Reveal>
+          </div>
         </div>
       </article>
     </section>
