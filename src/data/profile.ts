@@ -104,8 +104,8 @@ export const leadRole: Role = {
 export const leadDecisions = [
   { k: "Honest validation", v: "Models train on older posts and are tested on the most recent 30 days, never on shuffled folds that let a model see the future." },
   { k: "Uncertainty", v: "Engagement predictions come with an 80% conformal interval (MAPIE) instead of a falsely precise single number." },
-  { k: "Explanations", v: "Every prediction keeps its top SHAP drivers, so the dashboard can say why a post is expected to perform." },
-  { k: "Calibration", v: "Performance-tier probabilities are isotonic-calibrated, so “80% likely” actually means 80%." },
+  { k: "Explanations", v: "Every prediction keeps the main reasons behind it (SHAP), so the dashboard can say why a post is expected to perform." },
+  { k: "Calibration", v: "Performance-tier probabilities are corrected against real outcomes (isotonic calibration), so “80% likely” actually means 80%." },
   { k: "Local seasonality", v: "Prophet forecasts per platform and series, with a Tunisian holiday calendar that includes Ramadan." },
   { k: "Actionable anomalies", v: "Anomalies come from model residuals and are labelled viral, underperforming or data quality, so each flag says what to do next." },
   { k: "Grounded AI", v: "The Gemini assistant answers data questions by running read-only SQL against the warehouse instead of guessing." },
