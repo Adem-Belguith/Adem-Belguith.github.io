@@ -78,7 +78,10 @@ export const crew: { id: string; role: RoleId; label: string; scope: string }[] 
   .map((a) => ({ id: a.id, role: a.role, label: labelOf(a.id, a.role), scope: a.scope }));
 export const agentLabel = (id: string) => crew.find((c) => c.id === id)?.label ?? id;
 
-export const brief = "Check every sheet against my CV and the house rules, then fix what holds up.";
+/** The run's brief: the lead's scope line, without its "Run NN:" prefix. */
+const leadScope = agentRecords.find((a) => a.role === "lead")?.scope ?? "";
+const briefText = leadScope.replace(/^Run d+:s*/, "");
+export const brief = briefText ? `${briefText.charAt(0).toUpperCase()}${briefText.slice(1).replace(/.$/, "")}.` : "";
 
 /** What the lead planned, in order. */
 export const plan = steps.filter((s) => s.agent === "lead" && s.kind === "plan").map((s) => s.text);
@@ -125,11 +128,23 @@ export const mine = [
   "Set the house rules the agents check against",
   "Get the final word on anything the lead holds back",
 ];
+const numberWords = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"];
+const say = (n: number) => numberWords[n] ?? String(n);
+const sheetsOf = (role: RoleId) => {
+  const codes = sheets.map((sh) => sh.code).filter((c) => steps.some((s) => s.role === role && s.sheet === c));
+  return codes.length === sheets.length ? "every sheet" : codes.length === 1 ? `sheet ${codes[0]}` : `sheets ${codes.slice(0, -1).join(", ")} and ${codes[codes.length - 1]}`;
+};
+const has = (role: RoleId) => crew.some((c) => c.role === role);
+const fixedBy = (lead: boolean) => findings.filter((f) => f.commit && (f.fixedBy === "lead") === lead).length;
+/** What the agents did in this run, read from the run record. */
 export const theirs = [
-  "The lead planned the run and started six agents at once",
-  "Research mapped every fact on the site to the CV",
-  "Design rendered the page at three widths and measured it",
-  "Copy read every line against the house rules",
-  "Review checked every figure, date and tool against the CV",
-  "Build fixed four accepted findings, then hit a usage limit, so the lead fixed the last three",
-];
+  `The lead planned the run and started ${say(crew.filter((c) => c.role !== "lead" && c.role !== "build").length)} agents at once`,
+  has("research") && `Research mapped the facts on ${sheetsOf("research")} to their sources`,
+  has("design") && `Design rendered ${sheetsOf("design")} at three widths and measured the layout`,
+  has("copy") && `Copy read the wording on ${sheetsOf("copy")} against the house rules`,
+  has("review") && `Review checked the figures on ${sheetsOf("review")} against their sources`,
+  has("build") &&
+    (fixedBy(true)
+      ? `Build fixed ${say(fixedBy(false))} accepted findings and the lead fixed the other ${say(fixedBy(true))}, one commit each`
+      : `Build fixed ${say(fixedBy(false))} accepted findings, one commit each`),
+].filter((t): t is string => Boolean(t));

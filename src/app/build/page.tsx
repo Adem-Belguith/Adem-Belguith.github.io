@@ -118,6 +118,7 @@ export default function BuildPage() {
                       <span className="text-signal">{sh.code}</span> {sh.name}
                     </a>
                     <span className="col-span-8 flex flex-wrap items-center gap-1.5 md:col-span-10">
+                      {!runSheets.includes(sh) && <span className="label text-[0.62rem] text-graphite/70">Not in this run</span>}
                       {steps
                         .filter((s) => s.sheet === sh.code && (s.kind === "check" || s.kind === "found" || s.kind === "fixed"))
                         .map((s, i) => (
@@ -233,7 +234,7 @@ export default function BuildPage() {
             note={`${checks.length} checks · ${findings.length} findings · ${rejected.length} rejected · ${held.length} held`}
           />
           <div className="mt-10 space-y-14">
-            {sheets.map((sh) => {
+            {runSheets.map((sh) => {
               const own = checks.filter((s) => s.sheet === sh.code);
               const found = findings.filter((f) => f.sheet === sh.code);
               return (
@@ -261,6 +262,15 @@ export default function BuildPage() {
                 </div>
               );
             })}
+            {runSheets.length < sheets.length && (
+              <p className="label text-graphite">
+                Not in run {runNo}:{" "}
+                {sheets
+                  .filter((sh) => !runSheets.includes(sh))
+                  .map((sh) => `${sh.code} ${sh.name}`)
+                  .join(" · ")}
+              </p>
+            )}
           </div>
         </section>
 
