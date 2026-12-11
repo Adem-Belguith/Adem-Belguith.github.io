@@ -283,7 +283,7 @@ export function ProjectsA() {
             <Reveal>
               <p className="label leading-6 text-graphite">
                 The tools made each step reliable, not the chain of steps. Questions that need several steps stayed the
-                small model&apos;s weak spot, 46% right against 92% for Haiku.
+                small model&apos;s weak spot, at half Haiku&apos;s score.
               </p>
             </Reveal>
           </div>
