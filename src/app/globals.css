@@ -649,10 +649,6 @@ html.building [data-b].built {
 .tnote.out {
   opacity: 0;
 }
-/* The cut-off name, replayed until review catches it. */
-html.building #hero-name.tour-bug {
-  clip-path: inset(-20% 0.95em -20% 0);
-}
 html.tour-pre .sheet-map {
   visibility: hidden;
 }

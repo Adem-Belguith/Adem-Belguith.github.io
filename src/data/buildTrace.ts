@@ -1,23 +1,27 @@
 /**
- * The build replay: how this site was made with Claude Code, condensed into
- * the steps an agent took on each sheet. The roles are kinds of work inside
- * one Claude Code session (research, design, build, copy, review) directed by
- * a lead "orchestrator" agent. The steps are real; the cursor paths drawn on
- * screen are a visualisation of them.
+ * The crew run behind the homepage replay and the /build page.
+ *
+ * Everything here comes from a real run of Claude Code agents on this site
+ * (crew/runs/<run>/*.json, one record per agent, plus the builder's git
+ * commits), merged by `node scripts/crew-record.mjs <run>` into
+ * crewRun.json. The agents are defined in .claude/agents/, the rules they
+ * follow in crew/PROTOCOL.md. The cursor paths drawn on screen are a
+ * visualisation; the steps, findings and fixes are what the agents did.
  */
+import run from "./crewRun.json";
 
 export type RoleId = "lead" | "research" | "design" | "build" | "copy" | "review";
 
-export const roles: Record<RoleId, { name: string; color: string; does: string }> = {
-  lead: { name: "Orchestrator", color: "#ece7dc", does: "splits the brief, hands out sheets" },
-  research: { name: "Research", color: "#7cb7ff", does: "reads the CV and project repos" },
-  design: { name: "Design", color: "#c59bff", does: "lays out each sheet" },
-  build: { name: "Build", color: "#7fd49b", does: "writes the components" },
-  copy: { name: "Copy", color: "#ff8fb1", does: "keeps the wording plain" },
-  review: { name: "Review", color: "#ff7b6b", does: "checks facts against the CV" },
+export const roles: Record<RoleId, { name: string; color: string; does: string; agentFile: string }> = {
+  lead: { name: "Lead", color: "#ece7dc", does: "plans the run, starts the agents, accepts or rejects what they find", agentFile: "the main session (/crew)" },
+  research: { name: "Research", color: "#7cb7ff", does: "reads the CV and maps every fact to its sheet", agentFile: "site-research" },
+  design: { name: "Design", color: "#c59bff", does: "renders the page at three widths and measures the layout", agentFile: "site-design" },
+  build: { name: "Build", color: "#7fd49b", does: "fixes accepted findings, one commit per fix", agentFile: "site-build" },
+  copy: { name: "Copy", color: "#ff8fb1", does: "checks the wording against the house rules", agentFile: "site-copy" },
+  review: { name: "Review", color: "#ff7b6b", does: "checks every figure and fact against the CV", agentFile: "site-review" },
 };
 
-export const roleOrder: RoleId[] = ["lead", "research", "design", "build", "copy", "review"];
+export const roleOrder: RoleId[] = ["lead", "research", "design", "copy", "review", "build"];
 
 /** Sheet code for each section of the page, in reading order. */
 export const sheets: { id: string; code: string; name: string }[] = [
@@ -29,156 +33,103 @@ export const sheets: { id: string; code: string; name: string }[] = [
   { id: "training", code: "A-501", name: "Qualifications" },
   { id: "deploy", code: "A-601", name: "Handover" },
 ];
+const secOf = (code: string | null | undefined) => sheets.find((s) => s.code === code)?.id ?? null;
 
-export type TraceStep = {
-  /** Section id the step works on. */
-  sec: string;
+export type RunStep = {
+  agent: string;
   role: RoleId;
+  sheet?: string | null;
+  kind: "plan" | "check" | "found" | "fixed" | "accepted" | "rejected" | "held" | "skipped";
   text: string;
-  /** How many of the section's blocks this step builds ("rest" = all left). */
-  take?: number | "rest";
-  /** Build every block of one top-level part of the section (e.g. one project plate). */
-  grp?: number;
-  /** Runs at the same time as the step before it. */
-  with?: boolean;
-  /** Review stamps the sheet once it is checked. */
-  stamp?: boolean;
+  id?: string;
+  finding?: string | string[];
+  commit?: string;
+  selector?: string;
+};
+export type Finding = {
+  id: string;
+  agent: string;
+  role: RoleId;
+  sheet: string;
+  text: string;
+  where?: string;
+  selector?: string;
+  fix?: string;
+  decision: "accepted" | "rejected" | "held";
+  reason?: string;
+  fixedBy?: string;
+  fixed?: string;
+  commit?: string;
 };
 
-export const brief = "Draw my portfolio as a set of architectural sheets. Facts come from my CV only.";
+export const runNo: string = run.run;
+export const runDate: string = run.date;
+export const steps = run.steps as RunStep[];
+export const findings = run.findings as Finding[];
+export const commits = run.commits as { short: string; subject: string; findings: string[] }[];
+export const agentRecords = run.agents as { id: string; role: RoleId; scope: string; checks: number; found: number; fixed: number }[];
 
-export const trace: TraceStep[] = [
-  // A-000 Cover
-  { sec: "top", role: "lead", text: "Split the brief into seven sheets, A-000 to A-601" },
-  { sec: "top", role: "research", text: "Read the CV: name, role, Tunis, most recent post", with: true },
-  { sec: "top", role: "design", text: "Rule the cover sheet and its coordinates", take: 1 },
-  { sec: "top", role: "build", text: "Set the name at drawing scale", take: 1, with: true },
-  { sec: "top", role: "build", text: "Draw the axonometric stack: data, model, serve, use", take: 1 },
-  { sec: "top", role: "design", text: "Add the title block: drawn by, discipline, revision", take: "rest", with: true },
-  { sec: "top", role: "review", text: "Cover checked against the CV", stamp: true },
+const labelOf = (id: string, role: RoleId) => (role === "lead" ? "Lead" : `${roles[role].name} ${id.split("-")[1] ?? ""}`.trim());
 
-  // A-101 Principles
-  { sec: "principles", role: "lead", text: "Open sheet A-101 · Principles" },
-  { sec: "principles", role: "copy", text: "Write the principle in plain words", take: 2 },
-  { sec: "principles", role: "design", text: "Frame the portrait with crop marks and dimensions", take: 1, with: true },
-  { sec: "principles", role: "copy", text: "Set the governing note: trust over cleverness", take: "rest" },
-  { sec: "principles", role: "review", text: "Read aloud: no jargon, no filler", stamp: true },
+/** The agents that ran, in role order. */
+export const crew: { id: string; role: RoleId; label: string; scope: string }[] = agentRecords
+  .slice()
+  .sort((a, b) => roleOrder.indexOf(a.role) - roleOrder.indexOf(b.role) || a.id.localeCompare(b.id))
+  .map((a) => ({ id: a.id, role: a.role, label: labelOf(a.id, a.role), scope: a.scope }));
+export const agentLabel = (id: string) => crew.find((c) => c.id === id)?.label ?? id;
 
-  // A-201 Production record
-  { sec: "production", role: "lead", text: "Open sheet A-201 · Production record" },
-  { sec: "production", role: "research", text: "Pull the EY role from the CV, client name withheld", take: 2 },
-  { sec: "production", role: "build", text: "Draw the platform plan: six rooms, data in motion", take: 1 },
-  { sec: "production", role: "build", text: "Schedule the outcomes: 12h → <1h, 2M+ posts", take: 1 },
-  { sec: "production", role: "design", text: "Note the decisions that make the numbers trustworthy", take: 1 },
-  { sec: "production", role: "copy", text: "List the earlier roles with their results", take: "rest" },
-  { sec: "production", role: "review", text: "Every number traced to the CV · no client name", stamp: true },
+export const brief = "Check every sheet against my CV and the house rules, then fix what holds up.";
 
-  // A-301 — A-306 Projects
-  { sec: "systems", role: "lead", text: "Open sheets A-301 — A-306 · six project plates" },
-  { sec: "systems", role: "research", text: "Read each project's repo and notebook results", grp: 0 },
-  { sec: "systems", role: "build", text: "A-301 AgriNovaIQ: scanned forms become one table", grp: 1 },
-  { sec: "systems", role: "build", text: "A-302 LegisSearch: a graph of laws you can explore", grp: 2 },
-  { sec: "systems", role: "design", text: "A-303 DeepEmotion: mirrored plate, fusion diagram", grp: 3 },
-  { sec: "systems", role: "build", text: "A-304 Cause or Coincidence: naive gap vs real effect", grp: 4 },
-  { sec: "systems", role: "build", text: "A-305 The Power of the Picture: a picture per viewer", grp: 5 },
-  { sec: "systems", role: "design", text: "A-306 What a Listing Is Worth: value, step by step", grp: 6 },
-  { sec: "systems", role: "review", text: "Each figure checked against its notebook", stamp: true },
+/** What the lead planned, in order. */
+export const plan = steps.filter((s) => s.agent === "lead" && s.kind === "plan").map((s) => s.text);
 
-  // A-401 Evidence matrix
-  { sec: "toolkit", role: "lead", text: "Open sheet A-401 · Evidence matrix" },
-  { sec: "toolkit", role: "research", text: "Cross-reference every tool with where it was used", take: 2 },
-  { sec: "toolkit", role: "build", text: "Build the matrix: pick a column to trace it", take: 1 },
-  { sec: "toolkit", role: "copy", text: "Keep CV-only tools apart, said plainly", take: "rest", with: true },
-  { sec: "toolkit", role: "review", text: "A dot only where there is evidence", stamp: true },
-
-  // A-501 Qualifications
-  { sec: "training", role: "design", text: "Sheet A-501: degree, certifications, languages", take: "rest" },
-  { sec: "training", role: "review", text: "Dates and names match the CV", stamp: true },
-
-  // A-601 Handover
-  { sec: "deploy", role: "copy", text: "Sheet A-601 · Handover: if you want it finished", take: 3 },
-  { sec: "deploy", role: "build", text: "Contact links, CV in English and French", take: "rest" },
-  { sec: "deploy", role: "review", text: "Links open, both PDFs download", stamp: true },
-];
-
-/** The crew on screen: one lead, and several agents for each kind of work. */
-export const crew: { id: string; role: RoleId; label: string }[] = (
-  [
-    ["lead", 1],
-    ["research", 2],
-    ["design", 2],
-    ["build", 4],
-    ["copy", 2],
-    ["review", 2],
-  ] as [RoleId, number][]
-).flatMap(([role, n]) =>
-  Array.from({ length: n }, (_, i) => ({
-    id: `${role}-${i + 1}`,
-    role,
-    label: role === "lead" ? roles.lead.name : `${roles[role].name} ${String(i + 1).padStart(2, "0")}`,
-  })),
-);
+/** One step of the replay: an agent's recorded check on a sheet. */
+export type TraceStep = { sec: string; agent: string; role: RoleId; text: string; stamp?: boolean };
 
 /**
- * Real problems review caught while this site was built, and how each was
- * fixed (from the project history). During the replay a reviewer flags
- * each one as its block is inked, and a builder fixes it on the spot.
- * `target` is a CSS selector inside the block where the problem was.
+ * The replay, sheet by sheet: every agent's recorded check on that sheet.
+ * The review check closes the sheet with a stamp.
  */
-export type Fix = { sec: string; target: string; found: string; fixed: string; when: string; replay?: "clip-name" };
+export const trace: TraceStep[] = sheets.flatMap((sh) => {
+  const own = steps.filter((s) => s.kind === "check" && secOf(s.sheet) === sh.id);
+  const work = own.filter((s) => s.role !== "review");
+  const rev = own.filter((s) => s.role === "review");
+  return [
+    ...work.map((s) => ({ sec: sh.id, agent: s.agent, role: s.role, text: s.text })),
+    ...rev.map((s, i) => ({ sec: sh.id, agent: s.agent, role: s.role, text: s.text, stamp: i === 0 })),
+  ];
+});
 
-export const fixes: Fix[] = [
-  {
-    sec: "top",
-    target: "#hero-name",
-    found: "The last letter of the name is cut off at the right edge",
-    fixed: "Name sized to its column, and the slide-in mask now clips only top and bottom",
-    when: "11 Dec 2026",
-    replay: "clip-name",
-  },
-  {
-    sec: "production",
-    target: "#lead-role-a",
-    found: "Menu numbers (A-102, A-103…) don't match the sheet codes (A-201, A-301…)",
-    fixed: "Menu now reads each sheet's own code",
-    when: "3 Dec 2026",
-  },
-  {
-    sec: "systems",
-    target: "#systems article:nth-of-type(4) figure",
-    found: "A figure on plate A-304 is numbered “fig. 04”",
-    fixed: "Renumbered fig. 03d, in step with the other plates",
-    when: "3 Dec 2026",
-  },
-  {
-    sec: "toolkit",
-    target: "#toolkit .font-serif",
-    found: "A semicolon in the CV-only note, against the plain-wording rule",
-    fixed: "Rewritten as one plain sentence",
-    when: "3 Dec 2026",
-  },
-  {
-    sec: "deploy",
-    target: "#deploy ul",
-    found: "After the replay ends, the page won't scroll",
-    fixed: "Scrolling is handed back the moment the replay ends or is skipped",
-    when: "11 Dec 2026",
-  },
-];
+/** A finding that was accepted and fixed, as the replay shows it. */
+export type Fix = { id: string; sec: string; target: string; found: string; fixed: string; finder: string; fixer: string; commit: string };
+
+export const fixes: Fix[] = findings
+  .filter((f) => f.commit && f.fixed)
+  // Merged duplicates (two agents, one problem) are shown once, by the first finder.
+  .filter((f, i, all) => all.findIndex((g) => g.commit === f.commit) === i)
+  .map((f) => ({
+    id: f.id,
+    sec: secOf(f.sheet) ?? "top",
+    target: f.selector ?? `#${secOf(f.sheet) ?? "top"}`,
+    found: f.text.replace(/\.$/, ""),
+    fixed: (f.fixed ?? "").replace(/\.$/, ""),
+    finder: f.agent,
+    fixer: f.fixedBy ?? "build-01",
+    commit: f.commit!,
+  }));
 
 /** What I decided, as opposed to what the agents did. */
 export const mine = [
-  "Chose the Digital Architect design and kept it",
-  "Asked for the build replay on top of the existing design",
-  "Spotted the cut-off name and the stuck scrolling",
-  "Asked for a bigger crew working at once",
-  "Picked which improvements to build next",
+  "Chose the Digital Architect design and asked for the build replay",
+  "Asked for real agents, defined in the repo, doing real work",
+  "Set the house rules the agents check against",
+  "Get the final word on anything the lead holds back",
 ];
 export const theirs = [
-  "Split the brief into seven sheets and handed them out",
-  "Read the CV and each project's repo and notebook",
-  "Laid out the sheets and wrote every component",
-  "Kept the wording plain, with no semicolons",
-  "Checked every number against the CV and notebooks",
-  "Tested the replay end to end in a headless browser",
+  "The lead planned the run and started six agents at once",
+  "Research mapped every fact on the site to the CV",
+  "Design rendered the page at three widths and measured it",
+  "Copy read every line against the house rules",
+  "Review checked every figure, date and tool against the CV",
+  "Build fixed four accepted findings, then hit a usage limit, so the lead fixed the last three",
 ];

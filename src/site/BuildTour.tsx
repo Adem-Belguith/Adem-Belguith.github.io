@@ -4,17 +4,17 @@ import { useEffect, useRef, useState } from "react";
 import { TOUR_EVENT } from "@/animations/gate";
 import { toolName, toolSvg, toolTip } from "./tools";
 import Link from "next/link";
-import { brief, crew, fixes, roleOrder, roles, sheets, trace, type Fix, type RoleId, type TraceStep } from "@/data/buildTrace";
+import { brief, crew, findings, fixes, plan, roleOrder, roles, runNo, sheets, trace, type Fix, type RoleId, type TraceStep } from "@/data/buildTrace";
 
 /**
- * Build replay. On a first visit (wide screens, motion allowed) the page
- * starts as a set of empty, hatched sheets and a crew of thirteen agents
- * draws it in front of the viewer: the lead fans work out, every block on
- * screen gets its own agent, they ink in together, and review stamps each
- * sheet once checked. Review also replays the real problems it caught
- * while the site was built (src/data/buildTrace.ts `fixes`): a reviewer
- * flags each one, a builder fixes it on the spot. The finale gathers the
- * crew and issues the set.
+ * Crew replay. On a first visit (wide screens, motion allowed) the page
+ * starts as a set of empty, hatched sheets, and the real crew run recorded
+ * in src/data/crewRun.json plays over it: the lead starts the agents, each
+ * agent's tool passes over the blocks of the sheets it checked (with its
+ * recorded note), every finding that was fixed is flagged by the agent that
+ * found it and fixed by the agent that fixed it (with its commit), and the
+ * reviewer stamps each sheet. The cursor paths are drawn; the notes,
+ * findings and fixes are what the agents recorded.
  *
  * The decision to run is taken by a tiny inline script in layout.tsx before
  * first paint (it adds `building` to <html>), so nothing flashes. This
@@ -139,18 +139,19 @@ export function BuildTour() {
     const notify = () => window.dispatchEvent(new Event(TOUR_EVENT));
     let builtCount = 0;
 
-    // Which step of the trace builds which block (in trace order).
+    // Each agent's recorded check on a sheet takes an even, in-order share
+    // of that sheet's blocks: the agent's tool passes over them as it fills.
     const stepOf = new Map<HTMLElement, TraceStep>();
-    for (const s of trace) {
-      if (s.role === "lead" || s.stamp) continue;
-      const left = (blocks[s.sec] ?? []).filter((b) => !stepOf.has(b.el));
-      let out: Block[] = [];
-      if (s.grp !== undefined) out = left.filter((b) => b.grp === s.grp);
-      else if (s.take === "rest") out = left;
-      else if (s.take) out = left.slice(0, s.take);
-      out.forEach((b) => stepOf.set(b.el, s));
+    for (const sh of sheets) {
+      const list = blocks[sh.id] ?? [];
+      const work = trace.filter((s) => s.sec === sh.id && !s.stamp);
+      const pool = work.length ? work : trace.filter((s) => s.sec === sh.id);
+      list.forEach((b, i) => {
+        const s = pool[Math.min(pool.length - 1, Math.floor((i * pool.length) / list.length))];
+        if (s) stepOf.set(b.el, s);
+      });
     }
-    const fallback = (sec: string): TraceStep => ({ sec, role: "build", text: `Sheet ${codeOf(sec)}` });
+    const fallback = (sec: string): TraceStep => ({ sec, agent: "lead", role: "lead", text: `Sheet ${codeOf(sec)}` });
 
     // ---------- the crew ----------
     const layer = layerRef.current!;
@@ -168,15 +169,9 @@ export function BuildTour() {
       el.style.transform = `translate(${x - t.x}px, ${y - t.y}px)`;
       return { ...c, el, x, y, slot: i };
     });
-    const lead = agents[0];
+    const lead = agents.find((a) => a.role === "lead") ?? agents[0];
     const byRole = (role: RoleId) => agents.filter((a) => a.role === role);
-    const turn: Partial<Record<RoleId, number>> = {};
-    const nextOf = (role: RoleId) => {
-      const pool = byRole(role);
-      const k = turn[role] ?? 0;
-      turn[role] = k + 1;
-      return pool[k % pool.length];
-    };
+    const agentById = (id: string) => agents.find((a) => a.id === id) ?? lead;
     const working = new Set<string>();
     const syncBusy = () => setBusy([...working]);
 
@@ -304,19 +299,27 @@ export function BuildTour() {
       layer.appendChild(nb);
       return nb;
     };
-    const repair = async (f: Fix, b: Block) => {
-      const el = (document.querySelector(f.target) as HTMLElement | null) ?? b.el;
-      const rv = nextOf("review");
-      const bd = nextOf("build");
+    const find = (sel: string) => {
+      try {
+        return document.querySelector(sel) as HTMLElement | null;
+      } catch {
+        return null;
+      }
+    };
+    // The agent that recorded the finding flags it, the one that fixed it fixes it.
+    const repair = async (f: Fix, fallbackEl: HTMLElement) => {
+      const el = find(f.target) ?? fallbackEl;
+      const rv = agentById(f.finder);
+      const bd = agentById(f.fixer);
       working.add(rv.id);
       working.add(bd.id);
       syncBusy();
       try {
         const p = spot(el, rv, 1);
         await moveAgent(rv, p.x, p.y, 420);
-        const box = select(el, "review", `${rv.label} · issue`);
+        const box = select(el, "review", `${rv.label} · finding`);
         box.classList.add("bad");
-        const nb = note(box, "review", `Found · ${f.found}`);
+        const nb = note(box, "review", `${rv.label} found · ${f.found}`);
         say(rv, `Found: ${f.found}`);
         found += 1;
         setIssues({ found, fixed: fixedN });
@@ -324,18 +327,15 @@ export function BuildTour() {
         const q = spot(el, bd, 2);
         wire({ x: rv.x + 6, y: rv.y + 8 }, q, "build");
         await moveAgent(bd, q.x, q.y, 420);
-        await ride(bd, el, () => {
-          if (f.replay === "clip-name") document.getElementById("hero-name")?.classList.remove("tour-bug");
-          sweep(el, "build");
-        });
+        await ride(bd, el, () => sweep(el, "build"));
         box.classList.remove("bad");
         box.classList.add("good");
         box.style.setProperty("--c", roles.build.color);
         const tag = box.querySelector(".tsel-tag");
-        if (tag) tag.textContent = `${bd.label} · fixed`;
+        if (tag) tag.textContent = `${bd.label} · fixed · ${f.commit}`;
         nb.style.setProperty("--c", roles.build.color);
-        nb.textContent = `Fixed · ${f.fixed}`;
-        say(bd, `Fixed: ${f.fixed}`);
+        nb.textContent = `Fixed · ${f.fixed} · commit ${f.commit}`;
+        say(bd, `Fixed: ${f.fixed} (${f.commit})`);
         fixedN += 1;
         setIssues({ found, fixed: fixedN });
         await tick(1200);
@@ -350,11 +350,23 @@ export function BuildTour() {
     const checkFixes = async (b: Block) => {
       for (const f of fixes) {
         if (shownFix.has(f) || f.sec !== b.sec) continue;
-        const t = document.querySelector(f.target);
+        const t = find(f.target);
         if (t && b.el.contains(t)) {
           shownFix.add(f);
-          await repair(f, b);
+          await repair(f, b.el);
         }
+      }
+    };
+    // Findings outside any block of their sheet (the top bar, say) are shown
+    // once the sheet is drawn.
+    const leftoverFixes = async (sec: string, at: HTMLElement) => {
+      for (const f of fixes) {
+        if (shownFix.has(f) || f.sec !== sec) continue;
+        shownFix.add(f);
+        const t = find(f.target);
+        const r = t?.getBoundingClientRect();
+        const inView = r && r.height > 0 && r.bottom > 0 && r.top < innerHeight;
+        await repair(f, inView ? t! : at);
       }
     };
 
@@ -413,12 +425,12 @@ export function BuildTour() {
       const hr = rectOf(head);
       if (hr.top < 70 || hr.top > innerHeight * 0.45) await scrollToY(scrollY + hr.top - 110);
       if (!live()) throw ABORT;
-      const opener = trace.find((s) => s.sec === sec && s.role === "lead");
+      const sh = sheets.find((s) => s.id === sec);
       const hp = spot(head, lead, 0);
       await moveAgent(lead, hp.x, hp.y, 480);
       lead.el.classList.add("working");
       later(1400, () => lead.el.classList.remove("working"));
-      say(lead, opener?.text ?? `Open sheet ${codeOf(sec)}`);
+      say(lead, `Open sheet ${sh?.code} · ${sh?.name}`);
 
       // Work in screens: every block in view gets an agent, all at once.
       for (;;) {
@@ -433,7 +445,7 @@ export function BuildTour() {
         }
         const shares = new Map<Agent, Block[]>();
         for (const b of onScreen) {
-          const a = nextOf((stepOf.get(b.el) ?? fallback(sec)).role);
+          const a = agentById((stepOf.get(b.el) ?? fallback(sec)).agent);
           shares.set(a, [...(shares.get(a) ?? []), b]);
         }
         // Agents with nothing to build this screen read ahead: research
@@ -454,34 +466,29 @@ export function BuildTour() {
         }
       }
 
-      // Two reviewers check the sheet: one stamps it, one re-reads the head.
-      const checker = trace.find((s) => s.sec === sec && s.stamp);
       const last = lastOf(sec)!;
-      const [r1, r2] = byRole("review");
       const lr = rectOf(last);
       if (lr.bottom > innerHeight - 20 || lr.top < 60) await scrollToY(scrollY + lr.top - innerHeight * 0.35);
       if (!live()) throw ABORT;
+      await leftoverFixes(sec, last);
+
+      // The reviewer whose scope holds this sheet stamps it with its recorded check.
+      const checker = trace.find((s) => s.sec === sec && s.stamp);
+      if (!checker) return;
+      const r1 = agentById(checker.agent);
       working.add(r1.id);
-      working.add(r2.id);
       syncBusy();
       const p1 = spot(last, r1, 1);
-      const reread = list.find((b) => b !== list[list.length - 1] && visible(b));
-      await Promise.all([
-        moveAgent(r1, p1.x, p1.y),
-        reread ? moveAgent(r2, spot(reread.el, r2, 2).x, spot(reread.el, r2, 2).y) : Promise.resolve(),
-      ]);
-      say(r1, checker?.text ?? `Sheet ${codeOf(sec)} checked`);
+      await moveAgent(r1, p1.x, p1.y);
+      say(r1, checker.text);
       const box = select(last, "review", `${r1.label} · ${codeOf(sec)}`);
-      const box2 = reread ? select(reread.el, "review", `${r2.label} · re-read`) : null;
       r1.el.classList.add("working");
       await tick(380);
       stamp(last, sec);
-      await tick(480);
+      await tick(680);
       r1.el.classList.remove("working");
       drop(box);
-      if (box2) drop(box2);
       working.delete(r1.id);
-      working.delete(r2.id);
       syncBusy();
     };
 
@@ -502,9 +509,9 @@ export function BuildTour() {
       ring.forEach((a) => wire({ x: lead.x + 6, y: lead.y + 8 }, { x: a.x + 6, y: a.y + 8 }, a.role));
       const s = document.createElement("div");
       s.className = "tissued";
-      s.innerHTML = `<b>Issued</b><i>Sheet set A-000 — A-601 · ${agents.length} agents · ${all.length} blocks</i>`;
+      s.innerHTML = `<b>Checked</b><i>Run ${runNo} · ${agents.length} agents · ${trace.length} checks · ${fixes.length} fixes</i>`;
       layer.appendChild(s);
-      say(lead, "Sheet set issued");
+      say(lead, `Run ${runNo} done: ${findings.length} findings, ${fixes.length} fixes`);
       await tick(1500);
     };
 
@@ -528,7 +535,6 @@ export function BuildTour() {
         sessionStorage.setItem(SEEN_KEY, "1");
       } catch {}
       root.classList.remove("tour-pre");
-      document.getElementById("hero-name")?.classList.remove("tour-bug");
       setPhase("done");
       setProgress({ built: all.length, total: all.length });
       working.clear();
@@ -565,21 +571,24 @@ export function BuildTour() {
       notify();
       setProgress({ built: 0, total: all.length });
       setIssues({ found: 0, fixed: 0 });
-      // The cut-off name is replayed for real, then fixed in front of the viewer.
-      if (fixes.some((f) => f.replay === "clip-name")) document.getElementById("hero-name")?.classList.add("tour-bug");
       setPhase("intro");
       await tick(3400);
       setPhase("run");
-      // The lead wakes the crew: every agent comes on, wired from the lead.
+      // The lead reads out its plan and starts the agents, all at once.
       await moveAgent(lead, 120, 140, 400);
-      say(lead, trace[0].text);
+      say(lead, plan[0] ?? "Plan the run");
+      const others = agents.filter((a) => a !== lead);
       await Promise.all(
-        agents.slice(1).map(async (a, i) => {
-          await tick(i * 45);
+        others.map(async (a, i) => {
+          await tick(i * 60);
           wire({ x: lead.x + 6, y: lead.y + 8 }, { x: a.x + 6, y: a.y + 8 }, a.role);
-          await moveAgent(a, 180 + (i % 4) * 120, 220 + Math.floor(i / 4) * 70, 600);
+          await moveAgent(a, 180 + (i % 4) * 130, 220 + Math.floor(i / 4) * 70, 600);
         }),
       );
+      for (const p of plan.slice(1, 3)) {
+        say(lead, p);
+        await tick(500);
+      }
       for (const s of sheets) await runSheet(s.id);
       await finale();
       finish(false);
@@ -612,7 +621,7 @@ export function BuildTour() {
       {(phase === "intro" || (phase === "run" && log.length === 0)) && <Intro leaving={phase === "run"} />}
       <aside className={`thud ${phase === "done" ? "thud-done" : ""}`} aria-live="polite" aria-label="Build replay">
         <div className="flex items-center justify-between gap-3">
-          <p className="label text-signal">Build replay</p>
+          <p className="label text-signal">Crew run {runNo}</p>
           <p className="label tabular-nums text-graphite">
             {progress.built} / {progress.total} blocks · {pct}%
           </p>
@@ -638,17 +647,17 @@ export function BuildTour() {
         </p>
         <p className="label mt-1 flex justify-between text-[0.6rem] tabular-nums text-graphite">
           <span>
-            issues found <span style={{ color: roles.review.color }}>{issues.found}</span>
+            findings shown <span style={{ color: roles.review.color }}>{issues.found}</span>
           </span>
           <span>
-            fixed <span style={{ color: roles.build.color }}>{issues.fixed}</span> / {fixes.length}
+            fixes <span style={{ color: roles.build.color }}>{issues.fixed}</span> / {fixes.length}
           </span>
         </p>
         {phase === "done" ? (
           <div className="mt-3">
-            <p className="arch-display text-3xl">Sheet set issued.</p>
+            <p className="arch-display text-3xl">Run {runNo} checked.</p>
             <p className="label mt-2 leading-5 text-graphite">
-              {crew.length} agents · {progress.total} blocks · {fixes.length} real issues caught and fixed.
+              {crew.length} real agents · {trace.length} checks · {findings.length} findings · {fixes.length} fixes, each its own commit.
             </p>
             <div className="mt-3 flex gap-5">
               <button type="button" className="label link-underline text-signal" onClick={replayBuild}>
@@ -673,7 +682,7 @@ export function BuildTour() {
                   </span>
                 </>
               ) : (
-                <span className="text-graphite">Handing out the brief…</span>
+                <span className="text-graphite">Starting the agents…</span>
               )}
             </p>
             <div className="mt-3 h-px w-full bg-ink/15">
@@ -708,8 +717,8 @@ export function BuildTour() {
               </button>
             </div>
             <p className="mt-3 text-[0.7rem] leading-4 text-graphite">
-              A replay of how this site was built with Claude Code. The steps are real, while the crew and its cursor paths are drawn to show
-              them.
+              A replay of crew run {runNo}: real Claude Code agents checking this site. The notes, findings and fixes are what they
+              recorded, while the cursor paths are drawn.
             </p>
           </>
         )}
@@ -743,19 +752,19 @@ function Intro({ leaving }: { leaving: boolean }) {
     <div className={`tintro ${leaving ? "out" : ""}`} role="presentation">
       <div className="mx-auto flex h-full max-w-[1600px] flex-col px-5 py-6 md:px-10">
         <div className="grid grid-cols-12 gap-x-4 border-b border-ink/40 pb-3">
-          <p className="label col-span-4 text-signal">Sheet set A-000 — A-601</p>
-          <p className="label col-span-4 text-graphite">Build replay</p>
-          <p className="label col-span-4 text-right text-graphite">Built with Claude Code</p>
+          <p className="label col-span-4 text-signal">Crew run {runNo} · A-000 — A-601</p>
+          <p className="label col-span-4 text-graphite">Replay of a real run</p>
+          <p className="label col-span-4 text-right text-graphite">Agents defined in .claude/agents</p>
         </div>
         <div className="grid flex-1 grid-cols-12 items-center gap-x-4">
           <div className="col-span-5">
             <p className="arch-display text-[clamp(3rem,7vw,7.5rem)]">
               <span className="block [overflow-x:visible] [overflow-y:clip]">
-                <span className="rise block">Drafting</span>
+                <span className="rise block">Checking</span>
               </span>
               <span className="block [overflow-x:visible] [overflow-y:clip]">
                 <span className="rise block" style={{ animationDelay: "0.1s" }}>
-                  the site<span className="text-signal">.</span>
+                  the set<span className="text-signal">.</span>
                 </span>
               </span>
             </p>
@@ -763,13 +772,13 @@ function Intro({ leaving }: { leaving: boolean }) {
               “{brief}”
             </p>
             <p className="label fade-up mt-4 text-graphite" style={{ animationDelay: "0.6s" }}>
-              The brief, handed to a crew of {crew.length} agents
+              The brief, handed to {crew.length} real agents
             </p>
           </div>
           <svg viewBox={`0 0 ${W} ${H}`} className="col-span-7 h-auto w-full overflow-visible" aria-hidden>
             <rect x={node.x - 118} y={node.y - 26} width={150} height={52} fill="none" stroke="var(--color-ink)" pathLength={1} className="draw" />
             <text x={node.x - 106} y={node.y - 6} className="label" fontSize="10" fill="var(--color-graphite)">
-              lead agent
+              main session
             </text>
             <g transform={`translate(${node.x - 118} ${node.y - 64})`} dangerouslySetInnerHTML={{ __html: toolSvg("lead", roles.lead.color) }} />
             <text x={node.x - 106} y={node.y + 13} fontSize="16" fontWeight={600} fill="var(--color-ink)" style={{ fontFamily: "var(--font-sans)", textTransform: "uppercase" }}>
@@ -792,7 +801,7 @@ function Intro({ leaving }: { leaving: boolean }) {
                       {roles[r].name}
                     </text>
                     <text x={x + 8} y={y + 19} className="label" fontSize="10" fill="var(--color-graphite)">
-                      {toolName[r]} · {roles[r].does}
+                      {toolName[r]} · {roles[r].agentFile}.md
                     </text>
                   </g>
                   {/* The agents of this kind, spawned one by one. */}
@@ -811,7 +820,7 @@ function Intro({ leaving }: { leaving: boolean }) {
         </div>
         <div className="fade-up flex justify-between border-t border-ink/40 pt-3" style={{ animationDelay: "1.2s" }}>
           <p className="label text-graphite">
-            {crew.length} agents · {sheets.length} sheets · {trace.length} steps
+            {crew.length} agents · {sheets.length} sheets · {trace.length} checks · {findings.length} findings
           </p>
           <p className="label text-graphite">Esc to skip</p>
         </div>
