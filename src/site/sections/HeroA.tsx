@@ -41,7 +41,7 @@ export function HeroA() {
 
       <div className="fade-up grid grid-cols-12 items-end gap-x-4 gap-y-4" style={{ animationDelay: "0.5s" }}>
         <TitleBlock
-          className="col-span-12 lg:col-span-8"
+          className="col-span-12 xl:col-span-8"
           cells={[
             { k: "Drawn by", v: `${person.firstName} ${person.lastName}` },
             { k: "Discipline", v: "Data & AI engineering" },
@@ -50,7 +50,7 @@ export function HeroA() {
             { k: "Rev.", v: "2026" },
           ]}
         />
-        <div className="col-span-12 flex flex-wrap gap-x-5 gap-y-3 lg:col-span-4 lg:justify-end">
+        <div className="col-span-12 flex flex-wrap gap-x-5 gap-y-3 xl:col-span-4 xl:justify-end">
           <a href="#systems" className="label group inline-flex items-center gap-2 bg-ink px-4 py-3 text-paper transition-colors hover:bg-signal">
             Selected work <ArrowDown className="size-3.5 transition-transform group-hover:translate-y-0.5" aria-hidden />
           </a>
