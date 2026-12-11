@@ -325,7 +325,7 @@ export const projects: Project[] = [
     approach: [
       "Loaded the SEC's own filing data for 56 large US companies, 350,000 reported values, and wrote 85 questions whose answers I checked against the published reports.",
       "Reviewed the table definitions that NVIDIA Auto Ontology drafted, fixed what it got wrong, and turned the certified definitions into business tools the agent calls over MCP: one company's revenue for a period, rankings, breakdowns by segment.",
-      "Ran Qwen 3.5 4B on a free Colab GPU and Claude Haiku on 75 questions kept aside for testing, 3 times each, with the second set of tools locked before any test.",
+      "Ran Qwen 3.5 4B on a free Colab GPU and Claude Haiku on 75 questions kept aside for testing, 3 times each, with the improved tools locked before any test.",
     ],
     outcomes: [
       { value: "+15 pts", label: "more right answers for the small model with better tools (61% to 76%)" },
