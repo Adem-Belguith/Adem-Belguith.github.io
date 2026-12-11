@@ -168,7 +168,7 @@ export const otherRoles: Role[] = [
       { value: "35%", label: "faster load time" },
       { value: "10+ / 6", label: "pages / REST API integrations" },
     ],
-    tools: ["React", "JavaScript", "HTML5", "Tailwind CSS", "Node.js", "REST API", "Git", "GitHub", "Agile/Scrum"],
+    tools: ["React", "JavaScript", "Tailwind CSS", "Node.js", "REST API", "Git", "GitHub", "Agile/Scrum"],
   },
 ];
 
