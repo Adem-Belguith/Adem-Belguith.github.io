@@ -1,0 +1,33 @@
+{
+  "agent": "research-01",
+  "role": "research",
+  "scope": "All seven sheets, A-000 to A-601: every fact mapped to the CV or, for four projects, to their own repositories",
+  "steps": [
+    { "sheet": "A-000", "kind": "check", "text": "Mapped 8 cover facts (name, role line, city, latest job, discipline, contact links) to the CV, all agree" },
+    { "sheet": "A-101", "kind": "check", "text": "Mapped the 2 factual claims (computer science engineer in data and AI, Tunis) to the CV, the rest is opinion" },
+    { "sheet": "A-201", "kind": "check", "text": "Mapped 47 role facts (titles, dates, 11 figures, tools) to the CV and found no mismatch" },
+    { "sheet": "A-201", "kind": "check", "text": "Found 19 platform details such as Prometheus and the holiday calendar, none in the CV but all in the project's own repository" },
+    { "sheet": "A-301", "kind": "check", "text": "Mapped AgriNovaIQ and LegisSearch (11 figures and tools) to the CV and the four newer projects (46 figures) to their READMEs, all agree" },
+    {
+      "sheet": "A-301",
+      "kind": "found",
+      "id": "research-01#1",
+      "text": "The DeepEmotion plate (87% accuracy, +9 points, 7 emotions) is not in the CV or in any repository I was given.",
+      "where": "src/data/profile.ts lines 232-250, src/components/projects/FusionDiagram.tsx",
+      "selector": "#systems article:nth-of-type(3)",
+      "fix": "Confirm the figures from the project's source, add DeepEmotion to the CV, or remove the plate and its matrix column"
+    },
+    {
+      "sheet": "A-301",
+      "kind": "found",
+      "id": "research-01#2",
+      "text": "The LegisSearch figure says the real system used a 0.65 similarity threshold, but the CV does not give that number.",
+      "where": "src/data/profile.ts line 222, src/components/projects/SimilarityGraph.tsx lines 15 and 115",
+      "selector": "#systems article:nth-of-type(2)",
+      "fix": "Confirm the 0.65 threshold from the project code, or drop the number from the copy and caption"
+    },
+    { "sheet": "A-401", "kind": "check", "text": "Matched all 44 listed skills in 6 groups to the CV skills section, none added and none missing" },
+    { "sheet": "A-501", "kind": "check", "text": "Mapped 12 facts (degree, track, school, years, 5 certificates, 3 languages) to the CV, all agree" },
+    { "sheet": "A-601", "kind": "check", "text": "Mapped 7 contact details (email, phone, LinkedIn, GitHub, city, two CV files) to the CV, all agree" }
+  ]
+}

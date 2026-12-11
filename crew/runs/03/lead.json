@@ -1,0 +1,98 @@
+{
+  "agent": "lead",
+  "role": "lead",
+  "scope": "Run 03: a full check of every sheet, the new plate A-307 included, then fix what holds up",
+  "steps": [
+    {
+      "sheet": null,
+      "kind": "plan",
+      "text": "Split the brief into seven sheets, A-000 to A-601, with A-307 now on A-301"
+    },
+    {
+      "sheet": null,
+      "kind": "plan",
+      "text": "Research reads the CV and the project results and maps every fact to its sheet"
+    },
+    {
+      "sheet": null,
+      "kind": "plan",
+      "text": "Two design agents measure the layout at three widths"
+    },
+    {
+      "sheet": null,
+      "kind": "plan",
+      "text": "Copy checks the wording against the house rules"
+    },
+    {
+      "sheet": null,
+      "kind": "plan",
+      "text": "Two reviewers check every figure against the CV and the project results"
+    },
+    {
+      "sheet": null,
+      "kind": "plan",
+      "text": "Build fixes the accepted findings, one commit each"
+    },
+    {
+      "sheet": "A-201",
+      "kind": "accepted",
+      "finding": "copy-01#1",
+      "text": "Screen-reader text is site copy too, so the no-semicolons rule applies"
+    },
+    {
+      "sheet": "A-201",
+      "kind": "accepted",
+      "finding": "copy-01#2",
+      "text": "The CV writes 200 ms with a space, so the site should match it everywhere"
+    },
+    {
+      "sheet": "A-201",
+      "kind": "accepted",
+      "finding": "copy-01#3",
+      "text": "Plain words first and the method in brackets, as the house rules ask"
+    },
+    {
+      "sheet": "A-301",
+      "kind": "accepted",
+      "finding": "copy-01#4",
+      "text": "The two 46% and 92% figures measure different things and read as one. The note can say half Haiku's score instead"
+    },
+    {
+      "sheet": "A-301",
+      "kind": "accepted",
+      "finding": "copy-01#5",
+      "text": "Same as without the tools, which is what the project measured"
+    },
+    {
+      "sheet": "A-301",
+      "kind": "accepted",
+      "finding": "copy-01#6",
+      "text": "A reader never meets a first set of tools on this line, so improved tools says it better"
+    },
+    {
+      "sheet": "A-301",
+      "kind": "rejected",
+      "finding": "copy-01#7",
+      "text": "Settled in run 01. The value next to it is ~1, so fewer skipped song is right as it stands"
+    },
+    {
+      "sheet": "A-301",
+      "kind": "rejected",
+      "finding": [
+        "research-01#1",
+        "review-02#1",
+        "review-02#3"
+      ],
+      "text": "Adem keeps it. The CV is one page and cannot list every project, and these numbers are on his earlier CV"
+    },
+    {
+      "sheet": "A-301",
+      "kind": "rejected",
+      "finding": [
+        "research-01#2",
+        "review-02#2"
+      ],
+      "text": "Adem keeps it. The threshold is on his earlier CV, left off the one-page version for space"
+    }
+  ]
+}

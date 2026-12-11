@@ -1,0 +1,10 @@
+{
+  "agent": "review-01",
+  "role": "review",
+  "scope": "Facts and figures on sheets A-000, A-101 and A-201 against the CV",
+  "steps": [
+    { "sheet": "A-000", "kind": "check", "text": "Checked 6 facts on the cover (role, employer, city, discipline, year, EY mention) against the CV and found no mismatch" },
+    { "sheet": "A-101", "kind": "check", "text": "Checked 4 facts on the principles sheet (city, degree track, role, no client named) against the CV and found no mismatch" },
+    { "sheet": "A-201", "kind": "check", "text": "Checked 31 titles, dates, employers and figures on the production record against the CV and found no mismatch, and the EY client is never named" }
+  ]
+}

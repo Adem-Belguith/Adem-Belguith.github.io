@@ -1,0 +1,77 @@
+{
+  "agent": "copy-01",
+  "role": "copy",
+  "scope": "Visible wording on sheets A-000 to A-601 (A-301 to A-307 plates)",
+  "steps": [
+    { "sheet": "A-000", "kind": "check", "text": "Read the cover wording and found no semicolons, no client name and no jargon." },
+    { "sheet": "A-101", "kind": "check", "text": "Read the principles wording and found nothing to fix." },
+    { "sheet": "A-201", "kind": "check", "text": "Read the EY role, its figures and design notes for the house rules." },
+    {
+      "sheet": "A-201",
+      "kind": "found",
+      "id": "copy-01#1",
+      "text": "The drawing's screen-reader description uses semicolons.",
+      "where": "src/site/SectionDrawing.tsx lines 93-94: join(\"; then \") and join(\"; \")",
+      "selector": "#production figure svg title",
+      "fix": "Join with \". Then \" for the main line and \", \" or \". \" for the three outputs, so the description has no semicolons."
+    },
+    {
+      "sheet": "A-201",
+      "kind": "found",
+      "id": "copy-01#2",
+      "text": "The serving speed is written two ways, 200ms and 200 ms.",
+      "where": "src/data/profile.ts line 77 \"<200ms\" and line 130 \"in under 200 ms\"",
+      "selector": "#production table tbody tr:nth-of-type(4)",
+      "fix": "Write it the same way in both places, for example \"<200 ms\"."
+    },
+    {
+      "sheet": "A-201",
+      "kind": "found",
+      "id": "copy-01#3",
+      "text": "Two design notes lead with jargon a recruiter may not know.",
+      "where": "src/data/profile.ts line 107 \"top SHAP drivers\" and line 108 \"isotonic-calibrated\"",
+      "selector": "#production ol li:nth-of-type(3)",
+      "fix": "Say \"Every prediction keeps the main reasons behind it (SHAP), so the dashboard can say why a post is expected to perform\" and \"Performance-tier probabilities are corrected against real outcomes (isotonic calibration), so 80% likely actually means 80%\"."
+    },
+    { "sheet": "A-301", "kind": "check", "text": "Read all seven plates, their briefs, specifications, outcomes and notes." },
+    {
+      "sheet": "A-301",
+      "kind": "found",
+      "id": "copy-01#4",
+      "text": "The plate A-307 note says 46% against 92% for Haiku, but the outcomes say the small model went from 46% to 92%.",
+      "where": "src/site/sections/ProjectsA.tsx line 285-286 \"46% right against 92% for Haiku\" and src/data/profile.ts line 332",
+      "selector": "#systems article:nth-of-type(7) p.label",
+      "fix": "Check the numbers against the study repository, then reword the note so it matches, for example \"stayed the small model's weak spot, 46% right before the tools and X% after\" using the true figures."
+    },
+    {
+      "sheet": "A-301",
+      "kind": "found",
+      "id": "copy-01#5",
+      "text": "Plate A-307 says \"at the same 96% accuracy\" without saying the same as what.",
+      "where": "src/data/profile.ts line 333 \"the cost for Claude Haiku with the tools, at the same 96% accuracy\"",
+      "selector": "#systems article:nth-of-type(7) dl div:nth-of-type(3)",
+      "fix": "Say what it matches, for example \"half the cost for Claude Haiku with the tools, at the same 96% accuracy as without them\" if that is what the study shows."
+    },
+    {
+      "sheet": "A-301",
+      "kind": "found",
+      "id": "copy-01#6",
+      "text": "Plate A-307 mentions \"the second set of tools\" that the reader has never met.",
+      "where": "src/data/profile.ts line 328 \"with the second set of tools locked before any test\"",
+      "selector": "#systems article:nth-of-type(7) ol li:nth-of-type(3)",
+      "fix": "Say \"with the improved version of the tools locked before any test\"."
+    },
+    {
+      "sheet": "A-301",
+      "kind": "found",
+      "id": "copy-01#7",
+      "text": "Plate A-304 has a grammar slip: \"fewer skipped song\".",
+      "where": "src/data/profile.ts line 266 \"~1\" / \"fewer skipped song per session\"",
+      "selector": "#systems article:nth-of-type(4) dl div:nth-of-type(2)",
+      "fix": "Change to \"fewer skipped songs per session\"."
+    },
+    { "sheet": "A-401", "kind": "check", "text": "Read the evidence matrix legend, labels and notes and found nothing to fix." },
+    { "sheet": "A-501", "kind": "check", "text": "Read the education, certification and language wording and found nothing to fix." },
+    { "sheet": "A-601", "kind": "check", "text": "Read the handover wording, contact labels and footer and found nothing to fix." }
+  ]
+}

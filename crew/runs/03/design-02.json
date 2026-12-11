@@ -1,0 +1,10 @@
+{
+  "agent": "design-02",
+  "role": "design",
+  "scope": "Layout of sheets A-401, A-501 and A-601 at 1100, 1568 and 1920 px",
+  "steps": [
+    { "sheet": "A-401", "kind": "check", "text": "Measured the nine-column evidence matrix and legend at three widths and found no overflow or clipped type" },
+    { "sheet": "A-501", "kind": "check", "text": "Measured the degree block, certifications and language row at three widths and found nothing out of place" },
+    { "sheet": "A-601", "kind": "check", "text": "Measured the headline, contact rows and title block at three widths and found nothing out of place" }
+  ]
+}

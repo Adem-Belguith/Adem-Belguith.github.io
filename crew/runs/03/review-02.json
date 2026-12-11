@@ -1,0 +1,54 @@
+{
+  "agent": "review-02",
+  "role": "review",
+  "scope": "Figures, dates, tools and contact details on sheets A-301, A-401, A-501 and A-601",
+  "steps": [
+    {
+      "sheet": "A-301",
+      "kind": "check",
+      "text": "Checked 38 figures across the seven plates against the CV and the four project repositories"
+    },
+    {
+      "sheet": "A-301",
+      "kind": "found",
+      "id": "review-02#1",
+      "text": "The DeepEmotion plate shows 87% accuracy, 7 emotions and +9 points, but the CV does not list this project.",
+      "where": "src/data/profile.ts line 233 (DeepEmotion, plate A-303) and src/components/projects/FusionDiagram.tsx",
+      "selector": "#systems article:nth-of-type(3)",
+      "fix": "The CV lists only AgriNovaIQ, LegisSearch, Cause or Coincidence and What a Listing Is Worth as projects, so no CV wording supports this plate. Confirm the figures with the owner or remove the plate."
+    },
+    {
+      "sheet": "A-301",
+      "kind": "found",
+      "id": "review-02#2",
+      "text": "The LegisSearch plate states a 0.65 similarity threshold that the CV does not mention.",
+      "where": "src/data/profile.ts line 222 and src/components/projects/SimilarityGraph.tsx",
+      "selector": "#systems article:nth-of-type(2)",
+      "fix": "CV wording: \"indexing 5,000+ legal articles with BERT embeddings, a similarity graph (Graph-RAG) and FAISS: 88% Recall@5 and under 1 second per search.\" Drop the 0.65 figure unless the owner confirms it."
+    },
+    {
+      "sheet": "A-401",
+      "kind": "check",
+      "text": "Checked 45 tool rows across the ten columns E1 to P7 against each role and project tool list"
+    },
+    {
+      "sheet": "A-401",
+      "kind": "found",
+      "id": "review-02#3",
+      "text": "The P3 column marks both TensorFlow and PyTorch as used in DeepEmotion, though the project lists one or the other.",
+      "where": "src/data/profile.ts lines 249 and 388-389",
+      "selector": "#toolkit table",
+      "fix": "The project tool list reads \"TensorFlow / PyTorch\", and the CV does not cover DeepEmotion at all. Mark only the framework the owner confirms."
+    },
+    {
+      "sheet": "A-501",
+      "kind": "check",
+      "text": "Checked 10 items, the degree, track, school, 2021 to 2026, five certifications and three language levels, against the CV"
+    },
+    {
+      "sheet": "A-601",
+      "kind": "check",
+      "text": "Checked 6 contact details, email, phone, LinkedIn, GitHub and both CV links, against the CV"
+    }
+  ]
+}

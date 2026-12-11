@@ -1,11 +1,11 @@
 {
-  "run": "02",
+  "run": "03",
   "date": "2026-12-11",
   "agents": [
     {
       "id": "lead",
       "role": "lead",
-      "scope": "Run 02: check the new plate A-307 and the sheets it changed, A-301 and A-401",
+      "scope": "Run 03: a full check of every sheet, the new plate A-307 included, then fix what holds up",
       "checks": 0,
       "found": 0,
       "fixed": 0
@@ -13,42 +13,58 @@
     {
       "id": "research-01",
       "role": "research",
-      "scope": "Plate A-307 on sheet A-301 and column P7 on sheet A-401, against the project's own repository",
-      "checks": 6,
-      "found": 1,
+      "scope": "All seven sheets, A-000 to A-601: every fact mapped to the CV or, for four projects, to their own repositories",
+      "checks": 8,
+      "found": 2,
       "fixed": 0
     },
     {
       "id": "design-01",
       "role": "design",
-      "scope": "Plate A-307 with its figure and outcome boxes, and the evidence matrix A-401 with column P7, at 1440, 1024 and 390 px",
-      "checks": 5,
+      "scope": "Layout of sheets A-000, A-101, A-201 and A-301 at 1100, 1568 and 1920 px",
+      "checks": 4,
+      "found": 0,
+      "fixed": 0
+    },
+    {
+      "id": "design-02",
+      "role": "design",
+      "scope": "Layout of sheets A-401, A-501 and A-601 at 1100, 1568 and 1920 px",
+      "checks": 3,
       "found": 0,
       "fixed": 0
     },
     {
       "id": "copy-01",
       "role": "copy",
-      "scope": "Wording of plate A-307 Small Model, Right Tools: profile entry, tagline and note in ProjectsA, ToolsGap labels and caption, legend entry P7",
-      "checks": 3,
-      "found": 3,
+      "scope": "Visible wording on sheets A-000 to A-601 (A-301 to A-307 plates)",
+      "checks": 7,
+      "found": 7,
       "fixed": 0
     },
     {
       "id": "review-01",
       "role": "review",
-      "scope": "Figures and claims on plate A-307 (sheet A-301) and the P7 column of the evidence matrix (sheet A-401)",
-      "checks": 6,
-      "found": 1,
+      "scope": "Facts and figures on sheets A-000, A-101 and A-201 against the CV",
+      "checks": 3,
+      "found": 0,
+      "fixed": 0
+    },
+    {
+      "id": "review-02",
+      "role": "review",
+      "scope": "Figures, dates, tools and contact details on sheets A-301, A-401, A-501 and A-601",
+      "checks": 4,
+      "found": 3,
       "fixed": 0
     },
     {
       "id": "build-01",
       "role": "build",
-      "scope": "Fix the three accepted wording findings on plate A-307",
+      "scope": "Six wording findings accepted from copy-01",
       "checks": 0,
       "found": 0,
-      "fixed": 3
+      "fixed": 6
     }
   ],
   "steps": [
@@ -57,35 +73,35 @@
       "role": "lead",
       "sheet": null,
       "kind": "plan",
-      "text": "Plate A-307 is new, so this run checks the two sheets it touched"
+      "text": "Split the brief into seven sheets, A-000 to A-601, with A-307 now on A-301"
     },
     {
       "agent": "lead",
       "role": "lead",
-      "sheet": "A-301",
+      "sheet": null,
       "kind": "plan",
-      "text": "Research maps every fact on A-307 to its source in the project"
+      "text": "Research reads the CV and the project results and maps every fact to its sheet"
     },
     {
       "agent": "lead",
       "role": "lead",
-      "sheet": "A-301",
+      "sheet": null,
       "kind": "plan",
-      "text": "Design measures the new plate and the matrix at three widths"
+      "text": "Two design agents measure the layout at three widths"
     },
     {
       "agent": "lead",
       "role": "lead",
-      "sheet": "A-301",
+      "sheet": null,
       "kind": "plan",
-      "text": "Copy checks the new wording against the house rules"
+      "text": "Copy checks the wording against the house rules"
     },
     {
       "agent": "lead",
       "role": "lead",
-      "sheet": "A-301",
+      "sheet": null,
       "kind": "plan",
-      "text": "Review checks every A-307 number against the project's results"
+      "text": "Two reviewers check every figure against the CV and the project results"
     },
     {
       "agent": "lead",
@@ -97,79 +113,116 @@
     {
       "agent": "lead",
       "role": "lead",
-      "sheet": "A-301",
+      "sheet": "A-201",
       "kind": "accepted",
       "finding": "copy-01#1",
-      "text": "The spec counts all 75 test questions while the figure shows the 62 both tool sets answered. Each should say which set it means"
+      "text": "Screen-reader text is site copy too, so the no-semicolons rule applies"
     },
     {
       "agent": "lead",
       "role": "lead",
-      "sheet": "A-301",
+      "sheet": "A-201",
       "kind": "accepted",
       "finding": "copy-01#2",
-      "text": "92% and 46% appear twice for different things. Each sentence should name the model and the kind of question"
+      "text": "The CV writes 200 ms with a space, so the site should match it everywhere"
+    },
+    {
+      "agent": "lead",
+      "role": "lead",
+      "sheet": "A-201",
+      "kind": "accepted",
+      "finding": "copy-01#3",
+      "text": "Plain words first and the method in brackets, as the house rules ask"
     },
     {
       "agent": "lead",
       "role": "lead",
       "sheet": "A-301",
       "kind": "accepted",
-      "finding": "copy-01#3",
-      "text": "Held-out and frozen are lab words. Plain words say the same thing"
+      "finding": "copy-01#4",
+      "text": "The two 46% and 92% figures measure different things and read as one. The note can say half Haiku's score instead"
     },
     {
       "agent": "lead",
       "role": "lead",
-      "sheet": "A-401",
+      "sheet": "A-301",
+      "kind": "accepted",
+      "finding": "copy-01#5",
+      "text": "Same as without the tools, which is what the project measured"
+    },
+    {
+      "agent": "lead",
+      "role": "lead",
+      "sheet": "A-301",
+      "kind": "accepted",
+      "finding": "copy-01#6",
+      "text": "A reader never meets a first set of tools on this line, so improved tools says it better"
+    },
+    {
+      "agent": "lead",
+      "role": "lead",
+      "sheet": "A-301",
+      "kind": "rejected",
+      "finding": "copy-01#7",
+      "text": "Settled in run 01. The value next to it is ~1, so fewer skipped song is right as it stands"
+    },
+    {
+      "agent": "lead",
+      "role": "lead",
+      "sheet": "A-301",
       "kind": "rejected",
       "finding": [
-        "review-01#1",
-        "research-01#1"
+        "research-01#1",
+        "review-02#1",
+        "review-02#3"
       ],
-      "text": "Docker did run Auto Ontology and its Postgres database. The project README now says so (commit 20f0dcf)"
+      "text": "Adem keeps it. The CV is one page and cannot list every project, and these numbers are on his earlier CV"
+    },
+    {
+      "agent": "lead",
+      "role": "lead",
+      "sheet": "A-301",
+      "kind": "rejected",
+      "finding": [
+        "research-01#2",
+        "review-02#2"
+      ],
+      "text": "Adem keeps it. The threshold is on his earlier CV, left off the one-page version for space"
+    },
+    {
+      "agent": "research-01",
+      "role": "research",
+      "sheet": "A-000",
+      "kind": "check",
+      "text": "Mapped 8 cover facts (name, role line, city, latest job, discipline, contact links) to the CV, all agree"
+    },
+    {
+      "agent": "research-01",
+      "role": "research",
+      "sheet": "A-101",
+      "kind": "check",
+      "text": "Mapped the 2 factual claims (computer science engineer in data and AI, Tunis) to the CV, the rest is opinion"
+    },
+    {
+      "agent": "research-01",
+      "role": "research",
+      "sheet": "A-201",
+      "kind": "check",
+      "text": "Mapped 47 role facts (titles, dates, 11 figures, tools) to the CV and found no mismatch"
+    },
+    {
+      "agent": "research-01",
+      "role": "research",
+      "sheet": "A-201",
+      "kind": "check",
+      "text": "Found 19 platform details such as Prometheus and the holiday calendar, none in the CV but all in the project's own repository"
     },
     {
       "agent": "research-01",
       "role": "research",
       "sheet": "A-301",
       "kind": "check",
-      "text": "Traced the problem, approach and 85 questions, 56 companies and 350,000 values to the project README."
-    },
-    {
-      "agent": "research-01",
-      "role": "research",
-      "sheet": "A-301",
-      "kind": "check",
-      "text": "Matched the four outcome figures to the README and docs/results.md (61% to 76%, 46% to 92%, 90% on 13 new questions)."
-    },
-    {
-      "agent": "research-01",
-      "role": "research",
-      "sheet": "A-301",
-      "kind": "check",
-      "text": "Checked the half-cost claim against the Haiku run files, where the tools cost 0.33 dollars against 0.69 without them."
-    },
-    {
-      "agent": "research-01",
-      "role": "research",
-      "sheet": "A-301",
-      "kind": "check",
-      "text": "Checked the four bars and the 35 to 20 point gap in the figure against the 62-question column of results.md."
-    },
-    {
-      "agent": "research-01",
-      "role": "research",
-      "sheet": "A-301",
-      "kind": "check",
-      "text": "Matched the 46% against Haiku's 92% note to the multi-step row of results.md."
-    },
-    {
-      "agent": "research-01",
-      "role": "research",
-      "sheet": "A-401",
-      "kind": "check",
-      "text": "Read usedIn() for column P7 and found it lights Python, SQL, PostgreSQL, Ollama and Docker from the tool list."
+      "text": "Mapped AgriNovaIQ and LegisSearch (11 figures and tools) to the CV and the four newer projects (46 figures) to their READMEs, all agree"
     },
     {
       "agent": "research-01",
@@ -177,173 +230,331 @@
       "sheet": "A-301",
       "kind": "found",
       "id": "research-01#1",
-      "text": "Docker is listed as a tool on this project but nothing in the project repository uses it.",
-      "where": "src/data/profile.ts line 335 (tools list of Small Model, Right Tools)",
-      "selector": "#systems article[aria-label='Small Model, Right Tools']",
-      "fix": "Remove Docker from the tools list, which also stops it lighting up in column P7 of sheet A-401."
+      "text": "The DeepEmotion plate (87% accuracy, +9 points, 7 emotions) is not in the CV or in any repository I was given.",
+      "where": "src/data/profile.ts lines 232-250, src/components/projects/FusionDiagram.tsx",
+      "selector": "#systems article:nth-of-type(3)",
+      "fix": "Confirm the figures from the project's source, add DeepEmotion to the CV, or remove the plate and its matrix column"
+    },
+    {
+      "agent": "research-01",
+      "role": "research",
+      "sheet": "A-301",
+      "kind": "found",
+      "id": "research-01#2",
+      "text": "The LegisSearch figure says the real system used a 0.65 similarity threshold, but the CV does not give that number.",
+      "where": "src/data/profile.ts line 222, src/components/projects/SimilarityGraph.tsx lines 15 and 115",
+      "selector": "#systems article:nth-of-type(2)",
+      "fix": "Confirm the 0.65 threshold from the project code, or drop the number from the copy and caption"
+    },
+    {
+      "agent": "research-01",
+      "role": "research",
+      "sheet": "A-401",
+      "kind": "check",
+      "text": "Matched all 44 listed skills in 6 groups to the CV skills section, none added and none missing"
+    },
+    {
+      "agent": "research-01",
+      "role": "research",
+      "sheet": "A-501",
+      "kind": "check",
+      "text": "Mapped 12 facts (degree, track, school, years, 5 certificates, 3 languages) to the CV, all agree"
+    },
+    {
+      "agent": "research-01",
+      "role": "research",
+      "sheet": "A-601",
+      "kind": "check",
+      "text": "Mapped 7 contact details (email, phone, LinkedIn, GitHub, city, two CV files) to the CV, all agree"
+    },
+    {
+      "agent": "design-01",
+      "role": "design",
+      "sheet": "A-000",
+      "kind": "check",
+      "text": "Measured the cover at three widths and found no text outside its box or the page"
+    },
+    {
+      "agent": "design-01",
+      "role": "design",
+      "sheet": "A-101",
+      "kind": "check",
+      "text": "Measured every text box on the principles sheet at three widths and found no overflow"
+    },
+    {
+      "agent": "design-01",
+      "role": "design",
+      "sheet": "A-201",
+      "kind": "check",
+      "text": "Measured the production record at three widths and found no clipped or overlapping type"
     },
     {
       "agent": "design-01",
       "role": "design",
       "sheet": "A-301",
       "kind": "check",
-      "text": "Measured the A-307 plate at 1440, 1024 and 390 px and found no text overflowing its box or line."
+      "text": "Measured all seven project plates at three widths and found no text overflow or sideways scroll"
     },
     {
-      "agent": "design-01",
-      "role": "design",
-      "sheet": "A-301",
-      "kind": "check",
-      "text": "Checked the fig. A-307 bars, labels and caption at all three widths and nothing is clipped or overlapping."
-    },
-    {
-      "agent": "design-01",
-      "role": "design",
-      "sheet": "A-301",
-      "kind": "check",
-      "text": "Checked the four outcome boxes at all three widths and the figures and captions fit their cells."
-    },
-    {
-      "agent": "design-01",
+      "agent": "design-02",
       "role": "design",
       "sheet": "A-401",
       "kind": "check",
-      "text": "Measured the evidence matrix with the new P7 column at all three widths and the page never scrolls sideways."
+      "text": "Measured the nine-column evidence matrix and legend at three widths and found no overflow or clipped type"
     },
     {
-      "agent": "design-01",
+      "agent": "design-02",
       "role": "design",
-      "sheet": "A-401",
+      "sheet": "A-501",
       "kind": "check",
-      "text": "Checked the P7 header, legend row and dots at 390 px and they fit beside the other columns."
+      "text": "Measured the degree block, certifications and language row at three widths and found nothing out of place"
+    },
+    {
+      "agent": "design-02",
+      "role": "design",
+      "sheet": "A-601",
+      "kind": "check",
+      "text": "Measured the headline, contact rows and title block at three widths and found nothing out of place"
     },
     {
       "agent": "copy-01",
       "role": "copy",
-      "sheet": "A-301",
+      "sheet": "A-000",
       "kind": "check",
-      "text": "Read the A-307 entry, tagline, note under the outcomes and the figure labels and caption"
+      "text": "Read the cover wording and found no semicolons, no client name and no jargon."
     },
     {
       "agent": "copy-01",
       "role": "copy",
-      "sheet": "A-401",
+      "sheet": "A-101",
       "kind": "check",
-      "text": "Checked the P7 legend entry: name matches the plate title and code follows P6"
+      "text": "Read the principles wording and found nothing to fix."
     },
     {
       "agent": "copy-01",
       "role": "copy",
-      "sheet": "A-301",
+      "sheet": "A-201",
       "kind": "check",
-      "text": "Checked A-307 for semicolons, the EY client name and style against the other six plates: none found"
+      "text": "Read the EY role, its figures and design notes for the house rules."
     },
     {
       "agent": "copy-01",
       "role": "copy",
-      "sheet": "A-301",
+      "sheet": "A-201",
       "kind": "found",
       "id": "copy-01#1",
-      "text": "The approach says 75 held-out questions but the figure and caption say 62.",
-      "where": "src/data/profile.ts line 328: \"on 75 held-out questions, 3 times each\" vs ToolsGap.tsx caption \"62 held-out questions\"",
-      "selector": "#systems article:nth-of-type(7)",
-      "fix": "Say \"on 62 questions the models had not seen, 3 times each, then on 13 new ones\" if 62 + 13 = 75 is the real split, otherwise make the numbers match."
+      "text": "The drawing's screen-reader description uses semicolons.",
+      "where": "src/site/SectionDrawing.tsx lines 93-94: join(\"; then \") and join(\"; \")",
+      "selector": "#production figure svg title",
+      "fix": "Join with \". Then \" for the main line and \", \" or \". \" for the three outputs, so the description has no semicolons."
     },
     {
       "agent": "copy-01",
       "role": "copy",
-      "sheet": "A-301",
+      "sheet": "A-201",
       "kind": "found",
       "id": "copy-01#2",
-      "text": "The 92% and 46% figures are worded one way in the outcome and the opposite way in the note.",
-      "where": "src/data/profile.ts line 332 \"92% of comparisons across companies right, up from 46%\" vs ProjectsA.tsx line 285 \"small model's weak spot, at 46% against Haiku's 92%\"",
-      "selector": "#systems article:nth-of-type(7)",
-      "fix": "Make the outcome name who scored what, for example \"Haiku gets 92% of multi-step comparisons right, the 4B model 46%\", or drop the \"up from\" if 46% is the small model."
+      "text": "The serving speed is written two ways, 200ms and 200 ms.",
+      "where": "src/data/profile.ts line 77 \"<200ms\" and line 130 \"in under 200 ms\"",
+      "selector": "#production table tbody tr:nth-of-type(4)",
+      "fix": "Write it the same way in both places, for example \"<200 ms\"."
+    },
+    {
+      "agent": "copy-01",
+      "role": "copy",
+      "sheet": "A-201",
+      "kind": "found",
+      "id": "copy-01#3",
+      "text": "Two design notes lead with jargon a recruiter may not know.",
+      "where": "src/data/profile.ts line 107 \"top SHAP drivers\" and line 108 \"isotonic-calibrated\"",
+      "selector": "#production ol li:nth-of-type(3)",
+      "fix": "Say \"Every prediction keeps the main reasons behind it (SHAP), so the dashboard can say why a post is expected to perform\" and \"Performance-tier probabilities are corrected against real outcomes (isotonic calibration), so 80% likely actually means 80%\"."
+    },
+    {
+      "agent": "copy-01",
+      "role": "copy",
+      "sheet": "A-301",
+      "kind": "check",
+      "text": "Read all seven plates, their briefs, specifications, outcomes and notes."
     },
     {
       "agent": "copy-01",
       "role": "copy",
       "sheet": "A-301",
       "kind": "found",
-      "id": "copy-01#3",
-      "text": "Words like held-out, frozen and 4B are jargon a recruiter may not follow.",
-      "where": "ToolsGap.tsx caption \"62 held-out questions\", profile.ts line 328 \"frozen before any test\", note \"the 4B model\" label",
-      "selector": "#systems article:nth-of-type(7) figcaption",
-      "fix": "Use \"62 questions the models had not seen\" and \"locked in before any test\", and say \"small model (Qwen 3.5 4B)\" once so the 4B labels read clearly."
+      "id": "copy-01#4",
+      "text": "The plate A-307 note says 46% against 92% for Haiku, but the outcomes say the small model went from 46% to 92%.",
+      "where": "src/site/sections/ProjectsA.tsx line 285-286 \"46% right against 92% for Haiku\" and src/data/profile.ts line 332",
+      "selector": "#systems article:nth-of-type(7) p.label",
+      "fix": "Check the numbers against the study repository, then reword the note so it matches, for example \"stayed the small model's weak spot, 46% right before the tools and X% after\" using the true figures."
+    },
+    {
+      "agent": "copy-01",
+      "role": "copy",
+      "sheet": "A-301",
+      "kind": "found",
+      "id": "copy-01#5",
+      "text": "Plate A-307 says \"at the same 96% accuracy\" without saying the same as what.",
+      "where": "src/data/profile.ts line 333 \"the cost for Claude Haiku with the tools, at the same 96% accuracy\"",
+      "selector": "#systems article:nth-of-type(7) dl div:nth-of-type(3)",
+      "fix": "Say what it matches, for example \"half the cost for Claude Haiku with the tools, at the same 96% accuracy as without them\" if that is what the study shows."
+    },
+    {
+      "agent": "copy-01",
+      "role": "copy",
+      "sheet": "A-301",
+      "kind": "found",
+      "id": "copy-01#6",
+      "text": "Plate A-307 mentions \"the second set of tools\" that the reader has never met.",
+      "where": "src/data/profile.ts line 328 \"with the second set of tools locked before any test\"",
+      "selector": "#systems article:nth-of-type(7) ol li:nth-of-type(3)",
+      "fix": "Say \"with the improved version of the tools locked before any test\"."
+    },
+    {
+      "agent": "copy-01",
+      "role": "copy",
+      "sheet": "A-301",
+      "kind": "found",
+      "id": "copy-01#7",
+      "text": "Plate A-304 has a grammar slip: \"fewer skipped song\".",
+      "where": "src/data/profile.ts line 266 \"~1\" / \"fewer skipped song per session\"",
+      "selector": "#systems article:nth-of-type(4) dl div:nth-of-type(2)",
+      "fix": "Change to \"fewer skipped songs per session\"."
+    },
+    {
+      "agent": "copy-01",
+      "role": "copy",
+      "sheet": "A-401",
+      "kind": "check",
+      "text": "Read the evidence matrix legend, labels and notes and found nothing to fix."
+    },
+    {
+      "agent": "copy-01",
+      "role": "copy",
+      "sheet": "A-501",
+      "kind": "check",
+      "text": "Read the education, certification and language wording and found nothing to fix."
+    },
+    {
+      "agent": "copy-01",
+      "role": "copy",
+      "sheet": "A-601",
+      "kind": "check",
+      "text": "Read the handover wording, contact labels and footer and found nothing to fix."
     },
     {
       "agent": "review-01",
       "role": "review",
-      "sheet": "A-301",
+      "sheet": "A-000",
       "kind": "check",
-      "text": "Checked the 4 outcome figures on A-307 against the project's results table and found them correct"
+      "text": "Checked 6 facts on the cover (role, employer, city, discipline, year, EY mention) against the CV and found no mismatch"
     },
     {
       "agent": "review-01",
       "role": "review",
-      "sheet": "A-301",
+      "sheet": "A-101",
       "kind": "check",
-      "text": "Checked the 4 bars and the 35 to 20 point gap in the figure against the first 62 questions and found them correct"
+      "text": "Checked 4 facts on the principles sheet (city, degree track, role, no client named) against the CV and found no mismatch"
     },
     {
       "agent": "review-01",
       "role": "review",
-      "sheet": "A-301",
+      "sheet": "A-201",
       "kind": "check",
-      "text": "Checked the 56 companies, 350,000 values, 85 questions and 75 test questions against the project README and found them correct"
+      "text": "Checked 31 titles, dates, employers and figures on the production record against the CV and found no mismatch, and the EY client is never named"
     },
     {
-      "agent": "review-01",
+      "agent": "review-02",
       "role": "review",
       "sheet": "A-301",
       "kind": "check",
-      "text": "Checked the note under the outcomes, 46% against Haiku's 92%, and found it matches the project and the site's own figures"
+      "text": "Checked 38 figures across the seven plates against the CV and the four project repositories"
     },
     {
-      "agent": "review-01",
+      "agent": "review-02",
       "role": "review",
       "sheet": "A-301",
-      "kind": "check",
-      "text": "Checked A-307 for the EY client name and found none"
+      "kind": "found",
+      "id": "review-02#1",
+      "text": "The DeepEmotion plate shows 87% accuracy, 7 emotions and +9 points, but the CV does not list this project.",
+      "where": "src/data/profile.ts line 233 (DeepEmotion, plate A-303) and src/components/projects/FusionDiagram.tsx",
+      "selector": "#systems article:nth-of-type(3)",
+      "fix": "The CV lists only AgriNovaIQ, LegisSearch, Cause or Coincidence and What a Listing Is Worth as projects, so no CV wording supports this plate. Confirm the figures with the owner or remove the plate."
     },
     {
-      "agent": "review-01",
+      "agent": "review-02",
+      "role": "review",
+      "sheet": "A-301",
+      "kind": "found",
+      "id": "review-02#2",
+      "text": "The LegisSearch plate states a 0.65 similarity threshold that the CV does not mention.",
+      "where": "src/data/profile.ts line 222 and src/components/projects/SimilarityGraph.tsx",
+      "selector": "#systems article:nth-of-type(2)",
+      "fix": "CV wording: \"indexing 5,000+ legal articles with BERT embeddings, a similarity graph (Graph-RAG) and FAISS: 88% Recall@5 and under 1 second per search.\" Drop the 0.65 figure unless the owner confirms it."
+    },
+    {
+      "agent": "review-02",
+      "role": "review",
+      "sheet": "A-401",
+      "kind": "check",
+      "text": "Checked 45 tool rows across the ten columns E1 to P7 against each role and project tool list"
+    },
+    {
+      "agent": "review-02",
       "role": "review",
       "sheet": "A-401",
       "kind": "found",
-      "id": "review-01#1",
-      "text": "The matrix marks Docker as used in Small Model, Right Tools but the project does not use it",
-      "where": "src/data/profile.ts line 336 (tools list of the last project)",
-      "selector": "#toolkit",
-      "fix": "Remove \"Docker\" from the tools list of the small-model-right-tools project. The README says to run with Python 3.13, Postgres and Ollama, and the repository has no Docker file or mention."
+      "id": "review-02#3",
+      "text": "The P3 column marks both TensorFlow and PyTorch as used in DeepEmotion, though the project lists one or the other.",
+      "where": "src/data/profile.ts lines 249 and 388-389",
+      "selector": "#toolkit table",
+      "fix": "The project tool list reads \"TensorFlow / PyTorch\", and the CV does not cover DeepEmotion at all. Mark only the framework the owner confirms."
     },
     {
-      "agent": "review-01",
+      "agent": "review-02",
       "role": "review",
-      "sheet": "A-401",
+      "sheet": "A-501",
       "kind": "check",
-      "text": "Checked the other 9 tools in column P7 and found each one used in the project"
+      "text": "Checked 10 items, the degree, track, school, 2021 to 2026, five certifications and three language levels, against the CV"
+    },
+    {
+      "agent": "review-02",
+      "role": "review",
+      "sheet": "A-601",
+      "kind": "check",
+      "text": "Checked 6 contact details, email, phone, LinkedIn, GitHub and both CV links, against the CV"
     },
     {
       "agent": "build-01",
       "role": "build",
-      "sheet": "A-301",
+      "sheet": "A-201",
       "kind": "fixed",
-      "text": "The figure caption now names its set: the 62 questions both sets of tools answered",
+      "text": "Removed the semicolons from the drawing's screen-reader description.",
       "finding": "copy-01#1",
-      "commit": "bdfeafa",
-      "subject": "build-01: name the question set in the A-307 figure caption",
+      "commit": "8184659",
+      "subject": "build-01: remove semicolons from the drawing's screen-reader text",
       "date": "2026-12-11"
     },
     {
       "agent": "build-01",
       "role": "build",
-      "sheet": "A-301",
+      "sheet": "A-201",
       "kind": "fixed",
-      "text": "The 46% and 92% figures now say which model and which kind of question",
+      "text": "Wrote the serving speed as 200 ms in both places.",
       "finding": "copy-01#2",
-      "commit": "3a17d01",
-      "subject": "build-01: say who scored 46% and 92% in A-307",
+      "commit": "4ab5c73",
+      "subject": "build-01: write the serving speed as 200 ms everywhere",
+      "date": "2026-12-11"
+    },
+    {
+      "agent": "build-01",
+      "role": "build",
+      "sheet": "A-201",
+      "kind": "fixed",
+      "text": "Put plain words before SHAP and isotonic calibration in the two design notes.",
+      "finding": "copy-01#3",
+      "commit": "303f06b",
+      "subject": "build-01: put plain words before jargon in two design notes",
       "date": "2026-12-11"
     },
     {
@@ -351,10 +562,32 @@
       "role": "build",
       "sheet": "A-301",
       "kind": "fixed",
-      "text": "Lab words replaced with plain ones: kept aside for testing, locked, small model",
-      "finding": "copy-01#3",
-      "commit": "3ed62d8",
-      "subject": "build-01: replace lab words on A-307 with plain ones",
+      "text": "Reworded the A-307 note so it no longer repeats the outcome percentages.",
+      "finding": "copy-01#4",
+      "commit": "ea5a917",
+      "subject": "build-01: stop the A-307 note repeating the outcome percentages",
+      "date": "2026-12-11"
+    },
+    {
+      "agent": "build-01",
+      "role": "build",
+      "sheet": "A-301",
+      "kind": "fixed",
+      "text": "Said that the 96% accuracy is the same as without the tools.",
+      "finding": "copy-01#5",
+      "commit": "3603987",
+      "subject": "build-01: say what the A-307 accuracy is the same as",
+      "date": "2026-12-11"
+    },
+    {
+      "agent": "build-01",
+      "role": "build",
+      "sheet": "A-301",
+      "kind": "fixed",
+      "text": "Changed the second set of tools to the improved tools in the A-307 approach.",
+      "finding": "copy-01#6",
+      "commit": "3e830cb",
+      "subject": "build-01: name the A-307 tools as the improved tools",
       "date": "2026-12-11"
     }
   ],
@@ -363,100 +596,224 @@
       "sheet": "A-301",
       "kind": "found",
       "id": "research-01#1",
-      "text": "Docker is listed as a tool on this project but nothing in the project repository uses it.",
-      "where": "src/data/profile.ts line 335 (tools list of Small Model, Right Tools)",
-      "selector": "#systems article[aria-label='Small Model, Right Tools']",
-      "fix": "Remove Docker from the tools list, which also stops it lighting up in column P7 of sheet A-401.",
+      "text": "The DeepEmotion plate (87% accuracy, +9 points, 7 emotions) is not in the CV or in any repository I was given.",
+      "where": "src/data/profile.ts lines 232-250, src/components/projects/FusionDiagram.tsx",
+      "selector": "#systems article:nth-of-type(3)",
+      "fix": "Confirm the figures from the project's source, add DeepEmotion to the CV, or remove the plate and its matrix column",
       "agent": "research-01",
       "role": "research",
       "decision": "rejected",
-      "reason": "Docker did run Auto Ontology and its Postgres database. The project README now says so (commit 20f0dcf)"
+      "reason": "Adem keeps it. The CV is one page and cannot list every project, and these numbers are on his earlier CV"
     },
     {
       "sheet": "A-301",
+      "kind": "found",
+      "id": "research-01#2",
+      "text": "The LegisSearch figure says the real system used a 0.65 similarity threshold, but the CV does not give that number.",
+      "where": "src/data/profile.ts line 222, src/components/projects/SimilarityGraph.tsx lines 15 and 115",
+      "selector": "#systems article:nth-of-type(2)",
+      "fix": "Confirm the 0.65 threshold from the project code, or drop the number from the copy and caption",
+      "agent": "research-01",
+      "role": "research",
+      "decision": "rejected",
+      "reason": "Adem keeps it. The threshold is on his earlier CV, left off the one-page version for space"
+    },
+    {
+      "sheet": "A-201",
       "kind": "found",
       "id": "copy-01#1",
-      "text": "The approach says 75 held-out questions but the figure and caption say 62.",
-      "where": "src/data/profile.ts line 328: \"on 75 held-out questions, 3 times each\" vs ToolsGap.tsx caption \"62 held-out questions\"",
-      "selector": "#systems article:nth-of-type(7)",
-      "fix": "Say \"on 62 questions the models had not seen, 3 times each, then on 13 new ones\" if 62 + 13 = 75 is the real split, otherwise make the numbers match.",
+      "text": "The drawing's screen-reader description uses semicolons.",
+      "where": "src/site/SectionDrawing.tsx lines 93-94: join(\"; then \") and join(\"; \")",
+      "selector": "#production figure svg title",
+      "fix": "Join with \". Then \" for the main line and \", \" or \". \" for the three outputs, so the description has no semicolons.",
       "agent": "copy-01",
       "role": "copy",
       "decision": "accepted",
-      "reason": "The spec counts all 75 test questions while the figure shows the 62 both tool sets answered. Each should say which set it means",
+      "reason": "Screen-reader text is site copy too, so the no-semicolons rule applies",
       "fixedBy": "build-01",
-      "fixed": "The figure caption now names its set: the 62 questions both sets of tools answered",
-      "commit": "bdfeafa",
-      "subject": "build-01: name the question set in the A-307 figure caption"
+      "fixed": "Removed the semicolons from the drawing's screen-reader description.",
+      "commit": "8184659",
+      "subject": "build-01: remove semicolons from the drawing's screen-reader text"
     },
     {
-      "sheet": "A-301",
+      "sheet": "A-201",
       "kind": "found",
       "id": "copy-01#2",
-      "text": "The 92% and 46% figures are worded one way in the outcome and the opposite way in the note.",
-      "where": "src/data/profile.ts line 332 \"92% of comparisons across companies right, up from 46%\" vs ProjectsA.tsx line 285 \"small model's weak spot, at 46% against Haiku's 92%\"",
-      "selector": "#systems article:nth-of-type(7)",
-      "fix": "Make the outcome name who scored what, for example \"Haiku gets 92% of multi-step comparisons right, the 4B model 46%\", or drop the \"up from\" if 46% is the small model.",
+      "text": "The serving speed is written two ways, 200ms and 200 ms.",
+      "where": "src/data/profile.ts line 77 \"<200ms\" and line 130 \"in under 200 ms\"",
+      "selector": "#production table tbody tr:nth-of-type(4)",
+      "fix": "Write it the same way in both places, for example \"<200 ms\".",
       "agent": "copy-01",
       "role": "copy",
       "decision": "accepted",
-      "reason": "92% and 46% appear twice for different things. Each sentence should name the model and the kind of question",
+      "reason": "The CV writes 200 ms with a space, so the site should match it everywhere",
       "fixedBy": "build-01",
-      "fixed": "The 46% and 92% figures now say which model and which kind of question",
-      "commit": "3a17d01",
-      "subject": "build-01: say who scored 46% and 92% in A-307"
+      "fixed": "Wrote the serving speed as 200 ms in both places.",
+      "commit": "4ab5c73",
+      "subject": "build-01: write the serving speed as 200 ms everywhere"
+    },
+    {
+      "sheet": "A-201",
+      "kind": "found",
+      "id": "copy-01#3",
+      "text": "Two design notes lead with jargon a recruiter may not know.",
+      "where": "src/data/profile.ts line 107 \"top SHAP drivers\" and line 108 \"isotonic-calibrated\"",
+      "selector": "#production ol li:nth-of-type(3)",
+      "fix": "Say \"Every prediction keeps the main reasons behind it (SHAP), so the dashboard can say why a post is expected to perform\" and \"Performance-tier probabilities are corrected against real outcomes (isotonic calibration), so 80% likely actually means 80%\".",
+      "agent": "copy-01",
+      "role": "copy",
+      "decision": "accepted",
+      "reason": "Plain words first and the method in brackets, as the house rules ask",
+      "fixedBy": "build-01",
+      "fixed": "Put plain words before SHAP and isotonic calibration in the two design notes.",
+      "commit": "303f06b",
+      "subject": "build-01: put plain words before jargon in two design notes"
     },
     {
       "sheet": "A-301",
       "kind": "found",
-      "id": "copy-01#3",
-      "text": "Words like held-out, frozen and 4B are jargon a recruiter may not follow.",
-      "where": "ToolsGap.tsx caption \"62 held-out questions\", profile.ts line 328 \"frozen before any test\", note \"the 4B model\" label",
-      "selector": "#systems article:nth-of-type(7) figcaption",
-      "fix": "Use \"62 questions the models had not seen\" and \"locked in before any test\", and say \"small model (Qwen 3.5 4B)\" once so the 4B labels read clearly.",
+      "id": "copy-01#4",
+      "text": "The plate A-307 note says 46% against 92% for Haiku, but the outcomes say the small model went from 46% to 92%.",
+      "where": "src/site/sections/ProjectsA.tsx line 285-286 \"46% right against 92% for Haiku\" and src/data/profile.ts line 332",
+      "selector": "#systems article:nth-of-type(7) p.label",
+      "fix": "Check the numbers against the study repository, then reword the note so it matches, for example \"stayed the small model's weak spot, 46% right before the tools and X% after\" using the true figures.",
       "agent": "copy-01",
       "role": "copy",
       "decision": "accepted",
-      "reason": "Held-out and frozen are lab words. Plain words say the same thing",
+      "reason": "The two 46% and 92% figures measure different things and read as one. The note can say half Haiku's score instead",
       "fixedBy": "build-01",
-      "fixed": "Lab words replaced with plain ones: kept aside for testing, locked, small model",
-      "commit": "3ed62d8",
-      "subject": "build-01: replace lab words on A-307 with plain ones"
+      "fixed": "Reworded the A-307 note so it no longer repeats the outcome percentages.",
+      "commit": "ea5a917",
+      "subject": "build-01: stop the A-307 note repeating the outcome percentages"
+    },
+    {
+      "sheet": "A-301",
+      "kind": "found",
+      "id": "copy-01#5",
+      "text": "Plate A-307 says \"at the same 96% accuracy\" without saying the same as what.",
+      "where": "src/data/profile.ts line 333 \"the cost for Claude Haiku with the tools, at the same 96% accuracy\"",
+      "selector": "#systems article:nth-of-type(7) dl div:nth-of-type(3)",
+      "fix": "Say what it matches, for example \"half the cost for Claude Haiku with the tools, at the same 96% accuracy as without them\" if that is what the study shows.",
+      "agent": "copy-01",
+      "role": "copy",
+      "decision": "accepted",
+      "reason": "Same as without the tools, which is what the project measured",
+      "fixedBy": "build-01",
+      "fixed": "Said that the 96% accuracy is the same as without the tools.",
+      "commit": "3603987",
+      "subject": "build-01: say what the A-307 accuracy is the same as"
+    },
+    {
+      "sheet": "A-301",
+      "kind": "found",
+      "id": "copy-01#6",
+      "text": "Plate A-307 mentions \"the second set of tools\" that the reader has never met.",
+      "where": "src/data/profile.ts line 328 \"with the second set of tools locked before any test\"",
+      "selector": "#systems article:nth-of-type(7) ol li:nth-of-type(3)",
+      "fix": "Say \"with the improved version of the tools locked before any test\".",
+      "agent": "copy-01",
+      "role": "copy",
+      "decision": "accepted",
+      "reason": "A reader never meets a first set of tools on this line, so improved tools says it better",
+      "fixedBy": "build-01",
+      "fixed": "Changed the second set of tools to the improved tools in the A-307 approach.",
+      "commit": "3e830cb",
+      "subject": "build-01: name the A-307 tools as the improved tools"
+    },
+    {
+      "sheet": "A-301",
+      "kind": "found",
+      "id": "copy-01#7",
+      "text": "Plate A-304 has a grammar slip: \"fewer skipped song\".",
+      "where": "src/data/profile.ts line 266 \"~1\" / \"fewer skipped song per session\"",
+      "selector": "#systems article:nth-of-type(4) dl div:nth-of-type(2)",
+      "fix": "Change to \"fewer skipped songs per session\".",
+      "agent": "copy-01",
+      "role": "copy",
+      "decision": "rejected",
+      "reason": "Settled in run 01. The value next to it is ~1, so fewer skipped song is right as it stands"
+    },
+    {
+      "sheet": "A-301",
+      "kind": "found",
+      "id": "review-02#1",
+      "text": "The DeepEmotion plate shows 87% accuracy, 7 emotions and +9 points, but the CV does not list this project.",
+      "where": "src/data/profile.ts line 233 (DeepEmotion, plate A-303) and src/components/projects/FusionDiagram.tsx",
+      "selector": "#systems article:nth-of-type(3)",
+      "fix": "The CV lists only AgriNovaIQ, LegisSearch, Cause or Coincidence and What a Listing Is Worth as projects, so no CV wording supports this plate. Confirm the figures with the owner or remove the plate.",
+      "agent": "review-02",
+      "role": "review",
+      "decision": "rejected",
+      "reason": "Adem keeps it. The CV is one page and cannot list every project, and these numbers are on his earlier CV"
+    },
+    {
+      "sheet": "A-301",
+      "kind": "found",
+      "id": "review-02#2",
+      "text": "The LegisSearch plate states a 0.65 similarity threshold that the CV does not mention.",
+      "where": "src/data/profile.ts line 222 and src/components/projects/SimilarityGraph.tsx",
+      "selector": "#systems article:nth-of-type(2)",
+      "fix": "CV wording: \"indexing 5,000+ legal articles with BERT embeddings, a similarity graph (Graph-RAG) and FAISS: 88% Recall@5 and under 1 second per search.\" Drop the 0.65 figure unless the owner confirms it.",
+      "agent": "review-02",
+      "role": "review",
+      "decision": "rejected",
+      "reason": "Adem keeps it. The threshold is on his earlier CV, left off the one-page version for space"
     },
     {
       "sheet": "A-401",
       "kind": "found",
-      "id": "review-01#1",
-      "text": "The matrix marks Docker as used in Small Model, Right Tools but the project does not use it",
-      "where": "src/data/profile.ts line 336 (tools list of the last project)",
-      "selector": "#toolkit",
-      "fix": "Remove \"Docker\" from the tools list of the small-model-right-tools project. The README says to run with Python 3.13, Postgres and Ollama, and the repository has no Docker file or mention.",
-      "agent": "review-01",
+      "id": "review-02#3",
+      "text": "The P3 column marks both TensorFlow and PyTorch as used in DeepEmotion, though the project lists one or the other.",
+      "where": "src/data/profile.ts lines 249 and 388-389",
+      "selector": "#toolkit table",
+      "fix": "The project tool list reads \"TensorFlow / PyTorch\", and the CV does not cover DeepEmotion at all. Mark only the framework the owner confirms.",
+      "agent": "review-02",
       "role": "review",
       "decision": "rejected",
-      "reason": "Docker did run Auto Ontology and its Postgres database. The project README now says so (commit 20f0dcf)"
+      "reason": "Adem keeps it. The CV is one page and cannot list every project, and these numbers are on his earlier CV"
     }
   ],
   "commits": [
     {
-      "short": "bdfeafa",
-      "subject": "build-01: name the question set in the A-307 figure caption",
+      "short": "8184659",
+      "subject": "build-01: remove semicolons from the drawing's screen-reader text",
       "findings": [
         "copy-01#1"
       ]
     },
     {
-      "short": "3a17d01",
-      "subject": "build-01: say who scored 46% and 92% in A-307",
+      "short": "4ab5c73",
+      "subject": "build-01: write the serving speed as 200 ms everywhere",
       "findings": [
         "copy-01#2"
       ]
     },
     {
-      "short": "3ed62d8",
-      "subject": "build-01: replace lab words on A-307 with plain ones",
+      "short": "303f06b",
+      "subject": "build-01: put plain words before jargon in two design notes",
       "findings": [
         "copy-01#3"
+      ]
+    },
+    {
+      "short": "ea5a917",
+      "subject": "build-01: stop the A-307 note repeating the outcome percentages",
+      "findings": [
+        "copy-01#4"
+      ]
+    },
+    {
+      "short": "3603987",
+      "subject": "build-01: say what the A-307 accuracy is the same as",
+      "findings": [
+        "copy-01#5"
+      ]
+    },
+    {
+      "short": "3e830cb",
+      "subject": "build-01: name the A-307 tools as the improved tools",
+      "findings": [
+        "copy-01#6"
       ]
     }
   ]

@@ -1,0 +1,11 @@
+{
+  "agent": "design-01",
+  "role": "design",
+  "scope": "Layout of sheets A-000, A-101, A-201 and A-301 at 1100, 1568 and 1920 px",
+  "steps": [
+    { "sheet": "A-000", "kind": "check", "text": "Measured the cover at three widths and found no text outside its box or the page" },
+    { "sheet": "A-101", "kind": "check", "text": "Measured every text box on the principles sheet at three widths and found no overflow" },
+    { "sheet": "A-201", "kind": "check", "text": "Measured the production record at three widths and found no clipped or overlapping type" },
+    { "sheet": "A-301", "kind": "check", "text": "Measured all seven project plates at three widths and found no text overflow or sideways scroll" }
+  ]
+}
