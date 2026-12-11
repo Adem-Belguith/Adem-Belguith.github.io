@@ -16,6 +16,21 @@ const red = roles.review.color;
 const green = roles.build.color;
 const fmtDate = (d: string) => new Date(`${d}T12:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
 const checks = steps.filter((s) => s.kind === "check");
+const words = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"];
+const auditorsWord = words[crew.filter((a) => a.role !== "lead" && a.role !== "build").length] ?? "several";
+const auditors = crew.filter((a) => a.role !== "lead" && a.role !== "build");
+const auditorParts = roleOrder
+  .map((r) => [r, auditors.filter((a) => a.role === r).length] as const)
+  .filter(([, n]) => n > 0)
+  .map(([r, n]) => (n > 1 ? `${words[n] ?? n} ${r}` : r));
+const auditorList = auditorParts.length > 1 ? `${auditorParts.slice(0, -1).join(", ")} and ${auditorParts[auditorParts.length - 1]}` : auditorParts.join("");
+const byBuild = findings.filter((f) => f.commit && f.fixedBy !== "lead").length;
+const byLead = findings.filter((f) => f.commit && f.fixedBy === "lead").length;
+const fixPhrase = byLead
+  ? `The build agent fixed ${words[byBuild] ?? byBuild} of the accepted ones and the lead fixed the other ${words[byLead] ?? byLead}.`
+  : `The build agent fixed all ${words[byBuild] ?? byBuild} of the accepted ones.`;
+const runSheets = sheets.filter((sh) => steps.some((s) => s.sheet === sh.code));
+const sheetsPhrase = runSheets.length === sheets.length ? "every sheet" : `sheets ${runSheets.map((sh) => sh.code).join(" and ")}`;
 const fixedCount = new Set(findings.filter((f) => f.commit).map((f) => f.commit)).size;
 const held = findings.filter((f) => f.decision === "held");
 const rejected = findings.filter((f) => f.decision === "rejected");
@@ -73,8 +88,8 @@ export default function BuildPage() {
         </h1>
         <Reveal className="mt-10 grid grid-cols-12 gap-x-4">
           <p className="col-span-12 font-serif text-[clamp(1.4rem,2.4vw,2.2rem)] leading-[1.15] tracking-tight md:col-span-8">
-            This site is checked by a crew of real Claude Code agents, defined in its own repo. In run {runNo}, six of them went over
-            every sheet at the same time. The lead decided on every finding, and the accepted ones were fixed, one commit per fix.
+            This site is checked by a crew of real Claude Code agents, defined in its own repo. In run {runNo}, {auditorsWord} of them went over{" "}
+            {sheetsPhrase} at the same time. The lead decided on every finding, and the accepted ones were fixed, one commit per fix.
           </p>
         </Reveal>
 
@@ -256,12 +271,11 @@ export default function BuildPage() {
             <div className="col-span-12 space-y-4 text-lg leading-relaxed text-ink/85 md:col-span-8">
               <p>
                 The crew is real. Each agent is a Claude Code subagent defined in this site&apos;s repo, and they all follow one written
-                protocol. In run {runNo}, the lead started research, two design, copy and two review agents at the same time, each with
+                protocol. In run {runNo}, the lead started {auditorList} agents at the same time, each with
                 its own sheets to check, and each wrote down what it checked and what it found.
               </p>
               <p>
-                The lead read those records and accepted, rejected or held every finding. The build agent fixed four of the accepted
-                ones before it hit a usage limit, and the lead fixed the last three. Each fix is its own git commit, tagged with the
+                The lead read those records and accepted, rejected or held every finding. {fixPhrase} Each fix is its own git commit, tagged with the
                 finding it closes. A script merges the records and the commits into the
                 data behind this page and the homepage replay, so nothing here is written by hand.
               </p>
