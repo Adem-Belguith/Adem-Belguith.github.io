@@ -331,7 +331,7 @@ export const projects: Project[] = [
       { value: "+15 pts", label: "more right answers for the 4B model with better tools (61% to 76%)" },
       { value: "92%", label: "of comparisons across companies right, up from 46%" },
       { value: "½", label: "the cost for Claude Haiku with the tools, at the same 96% accuracy" },
-      { value: "350K", label: "real values from SEC filings, 56 companies" },
+      { value: "90%", label: "right on 13 new questions written after the tools were frozen" },
     ],
     tools: ["Python", "SQL", "PostgreSQL", "MCP", "NVIDIA Auto Ontology", "Ollama", "Qwen", "Claude", "Docker", "Google Colab"],
     link: { href: "https://github.com/Adem-Belguith/sec-filings-agent", label: "Code & full study on GitHub" },
