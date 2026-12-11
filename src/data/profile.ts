@@ -210,6 +210,10 @@ export const projects: Project[] = [
       { value: "12%", label: "potential emission savings flagged" },
     ],
     tools: ["Python", "Power BI", "Talend", "Tesseract", "Scikit-learn", "XGBoost", "LightGBM", "PyTorch"],
+    link: {
+      href: "https://www.linkedin.com/feed/update/urn:li:activity:7330622088484958208/",
+      label: "Demo video on LinkedIn",
+    },
   },
   {
     id: "legissearch",
