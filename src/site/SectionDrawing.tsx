@@ -90,8 +90,8 @@ export function SectionDrawing() {
     <figure>
       <svg viewBox={`0 0 ${W} ${H}`} className="h-auto w-full" role="img" aria-labelledby="sec-title">
         <title id="sec-title">
-          {`Architecture of the platform. Main line: ${leadArchitecture.map(describe).join("; then ")}. ` +
-            `Used three ways: ${leadOutputs.map(describe).join("; ")}. ` +
+          {`Architecture of the platform. Main line: ${leadArchitecture.map(describe).join(". Then ")}. ` +
+            `Used three ways: ${leadOutputs.map(describe).join(". ")}. ` +
             `${leadWrappers.orchestration}. ${leadWrappers.governance}.`}
         </title>
 
