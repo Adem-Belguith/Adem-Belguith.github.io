@@ -329,7 +329,7 @@ export const projects: Project[] = [
     ],
     outcomes: [
       { value: "+15 pts", label: "more right answers for the 4B model with better tools (61% to 76%)" },
-      { value: "92%", label: "of comparisons across companies right, up from 46%" },
+      { value: "92%", label: "of comparisons across companies right for the small model, up from 46%" },
       { value: "½", label: "the cost for Claude Haiku with the tools, at the same 96% accuracy" },
       { value: "90%", label: "right on 13 new questions written after the tools were frozen" },
     ],
