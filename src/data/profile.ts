@@ -74,7 +74,7 @@ export const leadRole: Role = {
     { value: "12h → <1h", label: "weekly reporting time" },
     { value: "2M+", label: "posts unified from 5 platforms" },
     { value: "9%", label: "MAPE on engagement forecasts" },
-    { value: "<200ms", label: "model serving via FastAPI" },
+    { value: "<200 ms", label: "model serving via FastAPI" },
     { value: "~15h", label: "saved per week by automation", note: "team estimate" },
   ],
   tools: [
