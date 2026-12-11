@@ -1,0 +1,29 @@
+{
+  "agent": "design-01",
+  "role": "design",
+  "scope": "Layout of sheets A-000, A-101, A-201 and A-301 at 1100, 1568 and 1920 px",
+  "steps": [
+    { "sheet": "A-000", "kind": "check", "text": "Measured the cover title, axonometric drawing labels and the title block at 1100, 1568 and 1920 px" },
+    {
+      "sheet": "A-000",
+      "kind": "found",
+      "id": "design-01#1",
+      "text": "At 1100 px the Discipline cell in the cover title block is too narrow, so DATA & AI ENGINEERING runs into the cell border and the sheet range wraps as A-000 — A- / 601.",
+      "where": "src/site/sections/HeroA.tsx (title block at the bottom of the cover)",
+      "selector": "#top dl dd.label",
+      "fix": "Let the title block cells share the width evenly below xl (grid-cols with minmax(0,1fr)) and drop the label size or add whitespace-nowrap to the sheet range so no value is wider than its cell."
+    },
+    { "sheet": "A-101", "kind": "check", "text": "Measured the headline, portrait figure, notes and governing quote against their containers at three widths, no overflow" },
+    { "sheet": "A-201", "kind": "check", "text": "Measured the platform drawing text against its svg box, the outcomes table and the scope list at three widths, nothing clipped" },
+    { "sheet": "A-301", "kind": "check", "text": "Measured the six project figures, headlines and figure-number tiles at three widths, nothing clipped or overlapping" },
+    {
+      "sheet": "A-000",
+      "kind": "found",
+      "id": "design-01#2",
+      "text": "At 1100 px the top navigation is cramped, the sheet numbers break as A- / 101, the brand wraps onto three lines and CV and its arrow split.",
+      "where": "site header navigation",
+      "selector": "header nav",
+      "fix": "Below xl hide the A-nnn prefixes or the DIGITAL ARCHITECT text, and add whitespace-nowrap to each link and the CV link."
+    }
+  ]
+}

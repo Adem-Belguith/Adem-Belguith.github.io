@@ -1,0 +1,14 @@
+{
+  "agent": "research-01",
+  "role": "research",
+  "scope": "All seven sheets, A-000 to A-601",
+  "steps": [
+    { "sheet": "A-000", "kind": "check", "text": "Matched the cover line (data science and AI engineer, most recently Data & AI Consultant at EY, Tunis) and the 2026 revision to the CV" },
+    { "sheet": "A-101", "kind": "check", "text": "Read the principles text and found no dates, employers or figures that need the CV, only the stated outlook" },
+    { "sheet": "A-201", "kind": "check", "text": "Mapped the 5 outcome figures and 2 earlier roles (EY NLP & CRM, VARJAK) to the CV, with matching titles, dates and tools" },
+    { "sheet": "A-301", "kind": "check", "text": "Mapped AgriNovaIQ, LegisSearch, Cause or Coincidence and What a Listing Is Worth to the CV, and found every figure matches" },
+    { "sheet": "A-401", "kind": "check", "text": "Compared the 6 skill groups to the CV skills list and found the same items, with the evidence matrix built from the role and project tool lists" },
+    { "sheet": "A-501", "kind": "check", "text": "Matched the ESPRIT degree (2021 to 2026), 5 certifications and 3 languages with levels to the CV" },
+    { "sheet": "A-601", "kind": "check", "text": "Matched the email, phone, Tunis location, LinkedIn and GitHub links to the CV header" }
+  ]
+}

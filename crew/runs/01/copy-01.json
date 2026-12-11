@@ -1,0 +1,41 @@
+{
+  "agent": "copy-01",
+  "role": "copy",
+  "scope": "Wording on all seven homepage sheets, A-000 to A-601",
+  "steps": [
+    { "sheet": "A-000", "kind": "check", "text": "Read the cover wording and title block for rules, spelling and numbering" },
+    { "sheet": "A-101", "kind": "check", "text": "Read the principles sheet and the about text for plain wording" },
+    { "sheet": "A-201", "kind": "check", "text": "Read the production record, outcomes and design notes, and looked for the client name" },
+    { "sheet": "A-301", "kind": "check", "text": "Read all six project plates, outcome labels and figure captions" },
+    {
+      "sheet": "A-301",
+      "kind": "found",
+      "id": "copy-01#1",
+      "text": "One outcome label has a grammar slip: 'fewer skipped song' should be plural.",
+      "where": "src/data/profile.ts line 265: label: \"fewer skipped song per session\"",
+      "selector": "#systems article:nth-of-type(4) dl > div:nth-of-type(2)",
+      "fix": "fewer skipped songs per session"
+    },
+    {
+      "sheet": "A-301",
+      "kind": "found",
+      "id": "copy-01#2",
+      "text": "The six project figure captions use a different numbering (03a to 03f) from the sheet labels above them (A-301 to A-306).",
+      "where": "fig. 03a in DocsToTable.tsx line 80, 03b in SimilarityGraph.tsx line 115, 03c in FusionDiagram.tsx line 74, 03d in EffectGap.tsx line 85, 03e in PicturePicks.tsx line 112, 03f in ValueSteps.tsx line 118",
+      "selector": "#systems figure figcaption",
+      "fix": "Use the sheet numbering: fig. A-301, A-302, A-303, A-304, A-305 and A-306 respectively"
+    },
+    {
+      "sheet": "A-301",
+      "kind": "found",
+      "id": "copy-01#3",
+      "text": "The worked example says the asking price is 29% above value, but 299 against 235 is about 27%.",
+      "where": "src/components/projects/ValueSteps.tsx line 98: \"Asking price · 29% above value\"",
+      "selector": "#systems article:nth-of-type(6) figure",
+      "fix": "Asking price · 27% above value (or confirm the unrounded values behind the 29% and keep it)"
+    },
+    { "sheet": "A-401", "kind": "check", "text": "Read the evidence matrix legend, notes and skill group names" },
+    { "sheet": "A-501", "kind": "check", "text": "Read qualifications, certifications and languages" },
+    { "sheet": "A-601", "kind": "check", "text": "Read the handover wording, contact rows and title block" }
+  ]
+}

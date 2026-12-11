@@ -79,7 +79,10 @@ nothing else (only the builder edits site files):
 
 ## Commits
 
-Only the builder commits, one fix per commit:
+Only the builder commits, one fix per commit. If the builder stops before it is
+done (a usage limit, an error), the lead may finish the accepted fixes itself:
+same format with `Agent: lead`, and a `fixed` step in lead.json for each.
+
 
 ```
 build-01: <what changed, plain words>

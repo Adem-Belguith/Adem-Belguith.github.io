@@ -1,0 +1,27 @@
+{
+  "agent": "review-01",
+  "role": "review",
+  "scope": "Facts and figures on sheets A-000, A-101 and A-201 against the CV",
+  "steps": [
+    { "sheet": "A-000", "kind": "check", "text": "Checked 7 cover facts (name, title, Tunis, EY consultant role, 2026, degree field) against the CV, and that the EY client is not named" },
+    { "sheet": "A-101", "kind": "check", "text": "Checked the 4 factual claims on the principles sheet (computer science engineer, data science and AI, Tunis, name) against the CV, and that the EY client is not named" },
+    { "sheet": "A-201", "kind": "check", "text": "Checked about 60 items on the production record against the CV: 3 job titles, 3 employers, 3 date ranges, 5 outcome figures, 4 scope points, 8 n8n workflows, under 200 ms, 50K+ records, 35% load time, 10+ pages and 6 integrations, and the tool lists. The EY client is not named anywhere." },
+    {
+      "sheet": "A-201",
+      "kind": "found",
+      "id": "review-01#1",
+      "text": "The Data & AI Consultant tool list shows Scikit-learn, which the CV does not list for this role",
+      "where": "src/data/profile.ts line 90 (leadRole.tools)",
+      "selector": "#production article > div:nth-of-type(2) p.label",
+      "fix": "Remove Scikit-learn from leadRole.tools. The CV's tools for this role are: \"Python, SQL, PostgreSQL, Airflow, Power BI, LightGBM, MLflow, FastAPI, Next.js, Docker, n8n, Google Gemini.\""
+    },
+    {
+      "sheet": "A-201",
+      "kind": "found",
+      "id": "review-01#2",
+      "text": "The VARJAK web developer role lists HTML5, which the CV does not mention",
+      "where": "src/data/profile.ts line 172 (otherRoles varjak-web tools)",
+      "fix": "Remove HTML5 from the tools. The CV says: \"Tools & methods: React, JavaScript, Tailwind CSS, Node.js, REST APIs, Git/GitHub, Agile/Scrum.\""
+    }
+  ]
+}

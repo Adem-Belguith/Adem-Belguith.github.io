@@ -3,11 +3,122 @@
   "role": "lead",
   "scope": "Run 01: a full check of every sheet, then fix what holds up",
   "steps": [
-    { "sheet": null, "kind": "plan", "text": "Split the brief into seven sheets, A-000 to A-601" },
-    { "sheet": null, "kind": "plan", "text": "Research reads the CV and maps every fact to its sheet" },
-    { "sheet": null, "kind": "plan", "text": "Two design agents measure the layout at three widths" },
-    { "sheet": null, "kind": "plan", "text": "Copy checks the wording against the house rules" },
-    { "sheet": null, "kind": "plan", "text": "Two reviewers check every figure against the CV" },
-    { "sheet": null, "kind": "plan", "text": "Build fixes the accepted findings, one commit each" }
+    {
+      "sheet": null,
+      "kind": "plan",
+      "text": "Split the brief into seven sheets, A-000 to A-601"
+    },
+    {
+      "sheet": null,
+      "kind": "plan",
+      "text": "Research reads the CV and maps every fact to its sheet"
+    },
+    {
+      "sheet": null,
+      "kind": "plan",
+      "text": "Two design agents measure the layout at three widths"
+    },
+    {
+      "sheet": null,
+      "kind": "plan",
+      "text": "Copy checks the wording against the house rules"
+    },
+    {
+      "sheet": null,
+      "kind": "plan",
+      "text": "Two reviewers check every figure against the CV"
+    },
+    {
+      "sheet": null,
+      "kind": "plan",
+      "text": "Build fixes the accepted findings, one commit each"
+    },
+    {
+      "sheet": "A-301",
+      "kind": "rejected",
+      "finding": "copy-01#1",
+      "text": "The value next to it is ~1, so 'one fewer skipped song' is right as it stands"
+    },
+    {
+      "sheet": "A-301",
+      "kind": "accepted",
+      "finding": "copy-01#2",
+      "text": "Each figure should carry one number, the plate's own"
+    },
+    {
+      "sheet": "A-301",
+      "kind": "accepted",
+      "finding": [
+        "review-02#1",
+        "copy-01#3"
+      ],
+      "text": "Two agents found it. The project's own results give 299.33 against 234.61, which is 28% above, not 29% (and not 27%)"
+    },
+    {
+      "sheet": "A-301",
+      "kind": "held",
+      "finding": "review-02#2",
+      "text": "Not a contradiction. The figures come from the project repo, so Adem decides whether the plate stays or goes on the CV"
+    },
+    {
+      "sheet": "A-201",
+      "kind": "accepted",
+      "finding": [
+        "review-01#1",
+        "review-02#3"
+      ],
+      "text": "Two reviewers found it. The CV wins, so Scikit-learn comes off the EY role and its matrix dot goes with it"
+    },
+    {
+      "sheet": "A-201",
+      "kind": "accepted",
+      "finding": "review-01#2",
+      "text": "The CV wins: HTML5 comes off the web developer role"
+    },
+    {
+      "sheet": "A-000",
+      "kind": "accepted",
+      "finding": "design-01#1",
+      "text": "Real overflow at 1100 px"
+    },
+    {
+      "sheet": "A-000",
+      "kind": "accepted",
+      "finding": [
+        "design-01#2",
+        "design-02#2"
+      ],
+      "text": "Both design agents saw the top bar wrap at 1100 px"
+    },
+    {
+      "sheet": "A-601",
+      "kind": "accepted",
+      "finding": "design-02#1",
+      "text": "The sheet map should never touch content, so make its marks shorter"
+    },
+    {
+      "sheet": "A-000",
+      "kind": "fixed",
+      "finding": "design-01#1",
+      "commit": "9aed747",
+      "text": "Gave the cover title block the full width below xl, so every value fits its cell"
+    },
+    {
+      "sheet": "A-000",
+      "kind": "fixed",
+      "finding": [
+        "design-01#2",
+        "design-02#2"
+      ],
+      "commit": "8b2498a",
+      "text": "Kept the top bar on one line at 1100 px by hiding the sheet numbers and tagline below xl"
+    },
+    {
+      "sheet": "A-601",
+      "kind": "fixed",
+      "finding": "design-02#1",
+      "commit": "7d65486",
+      "text": "Shortened the sheet map marks so they stay clear of the content"
+    }
   ]
 }

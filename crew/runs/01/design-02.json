@@ -1,0 +1,28 @@
+{
+  "agent": "design-02",
+  "role": "design",
+  "scope": "Layout of sheets A-401, A-501 and A-601 at 1100, 1568 and 1920 px",
+  "steps": [
+    { "sheet": "A-401", "kind": "check", "text": "Measured the evidence matrix rows, legend and column headers at three widths: no text overflow, no clipping, no sideways scroll" },
+    { "sheet": "A-501", "kind": "check", "text": "Measured the degree heading, info boxes, certification list and language row at three widths: nothing overflows or overlaps" },
+    { "sheet": "A-601", "kind": "check", "text": "Measured the contact rows and the footer title block at three widths: text fits its cells" },
+    {
+      "sheet": "A-601",
+      "kind": "found",
+      "id": "design-02#1",
+      "text": "At 1100 and 1568 px the active mark on the sheet map at the right edge touches the arrow of the contact row beside it",
+      "where": "sheet map (fixed, right edge) and contact row arrows in ClosingA.tsx",
+      "selector": "#deploy a:nth-of-type(5) svg",
+      "fix": "Give the page container a little more right padding on lg screens (about 40 px) so content ends before the map, or make the active map mark shorter"
+    },
+    {
+      "sheet": "A-601",
+      "kind": "found",
+      "id": "design-02#2",
+      "text": "At 1100 px the top bar wraps: the sheet codes break as A- over 101, the brand name takes three lines and CV with its arrow splits in two",
+      "where": "top navigation bar",
+      "selector": "header nav",
+      "fix": "Keep each link on one line (whitespace-nowrap), hide the DIGITAL ARCHITECT part of the brand below xl, or tighten the gaps between links at lg"
+    }
+  ]
+}

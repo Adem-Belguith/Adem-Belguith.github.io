@@ -1,0 +1,38 @@
+{
+  "agent": "review-02",
+  "role": "review",
+  "scope": "Figures, dates, tools and contact details on sheets A-301, A-401, A-501 and A-601",
+  "steps": [
+    { "sheet": "A-301", "kind": "check", "text": "Checked 28 project figures: the CV-listed results for AgriNovaIQ, LegisSearch, Cause or Coincidence and What a Listing Is Worth match the CV, and the other results agree with the spec text and the figure bars" },
+    {
+      "sheet": "A-301",
+      "kind": "found",
+      "id": "review-02#1",
+      "text": "The Marais listing figure says the asking price is 29% above value, but 299 against 235 euros is 27% above",
+      "where": "src/components/projects/ValueSteps.tsx line 98",
+      "selector": "#systems article:nth-of-type(6) figure",
+      "fix": "Change the label to 27% above value, or show the unrounded value if the notebook gives 29%"
+    },
+    {
+      "sheet": "A-301",
+      "kind": "found",
+      "id": "review-02#2",
+      "text": "DeepEmotion (87% accuracy, +9 points over one signal) is not in the current CV, so its figures have no source on the CV",
+      "where": "src/data/profile.ts line 232 and src/components/projects/FusionDiagram.tsx line 9",
+      "selector": "#systems article:nth-of-type(3)",
+      "fix": "Confirm the figures with Adem and add the project to the CV, or remove the plate. The CV lists AgriNovaIQ, LegisSearch, Cause or Coincidence and What a Listing Is Worth only"
+    },
+    { "sheet": "A-401", "kind": "check", "text": "Checked 43 tools across the 9 columns, and every dot is backed by that role or project's tools list or its description" },
+    {
+      "sheet": "A-401",
+      "kind": "found",
+      "id": "review-02#3",
+      "text": "Scikit-learn is marked as used at EY Data & AI, but the CV does not list it for that role",
+      "where": "src/data/profile.ts line 90",
+      "selector": "#toolkit table tbody",
+      "fix": "Remove Scikit-learn from the EY Data & AI tools. The CV lists Python, SQL, PostgreSQL, Airflow, Power BI, LightGBM, MLflow, FastAPI, Next.js, Docker, n8n and Google Gemini there"
+    },
+    { "sheet": "A-501", "kind": "check", "text": "Checked 10 items against the CV: the degree, track, school, 2021 to 2026 dates, 5 certifications with issuers, and 3 languages with levels all match" },
+    { "sheet": "A-601", "kind": "check", "text": "Checked 5 contact details against the CV: email, phone, LinkedIn, GitHub and Tunis location all match, and both CV files exist" }
+  ]
+}

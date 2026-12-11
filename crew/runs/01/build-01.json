@@ -1,0 +1,12 @@
+{
+  "agent": "build-01",
+  "role": "build",
+  "scope": "The 7 fixes the lead accepted in run 01",
+  "steps": [
+    { "sheet": "A-301", "kind": "fixed", "finding": "copy-01#2", "commit": "b83271d", "text": "Numbered the six figures by their plate, fig. A-301 to A-306" },
+    { "sheet": "A-301", "kind": "fixed", "finding": ["review-02#1", "copy-01#3"], "commit": "fc47b01", "text": "Changed the label to 28% above value" },
+    { "sheet": "A-201", "kind": "fixed", "finding": ["review-01#1", "review-02#3"], "commit": "9cb0f6a", "text": "Took Scikit-learn off the EY role, it stays in the matrix through the projects that use it" },
+    { "sheet": "A-201", "kind": "fixed", "finding": "review-01#2", "commit": "c82a86e", "text": "Took HTML5 off the web developer role" },
+    { "sheet": "A-000", "kind": "skipped", "text": "Stopped by a usage limit halfway through the cover title block fix, so the lead finished the last three" }
+  ]
+}
