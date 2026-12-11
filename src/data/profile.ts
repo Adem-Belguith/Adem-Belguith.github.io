@@ -87,7 +87,6 @@ export const leadRole: Role = {
     "Docker",
     "Google Gemini",
     "n8n",
-    "Scikit-learn",
   ],
   link: {
     href: "https://github.com/Adem-Belguith/PFE_Social_Media_BI_Project",
