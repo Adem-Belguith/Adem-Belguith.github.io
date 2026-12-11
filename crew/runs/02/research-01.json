@@ -1,0 +1,22 @@
+{
+  "agent": "research-01",
+  "role": "research",
+  "scope": "Plate A-307 on sheet A-301 and column P7 on sheet A-401, against the project's own repository",
+  "steps": [
+    { "sheet": "A-301", "kind": "check", "text": "Traced the problem, approach and 85 questions, 56 companies and 350,000 values to the project README." },
+    { "sheet": "A-301", "kind": "check", "text": "Matched the four outcome figures to the README and docs/results.md (61% to 76%, 46% to 92%, 90% on 13 new questions)." },
+    { "sheet": "A-301", "kind": "check", "text": "Checked the half-cost claim against the Haiku run files, where the tools cost 0.33 dollars against 0.69 without them." },
+    { "sheet": "A-301", "kind": "check", "text": "Checked the four bars and the 35 to 20 point gap in the figure against the 62-question column of results.md." },
+    { "sheet": "A-301", "kind": "check", "text": "Matched the 46% against Haiku's 92% note to the multi-step row of results.md." },
+    { "sheet": "A-401", "kind": "check", "text": "Read usedIn() for column P7 and found it lights Python, SQL, PostgreSQL, Ollama and Docker from the tool list." },
+    {
+      "sheet": "A-301",
+      "kind": "found",
+      "id": "research-01#1",
+      "text": "Docker is listed as a tool on this project but nothing in the project repository uses it.",
+      "where": "src/data/profile.ts line 335 (tools list of Small Model, Right Tools)",
+      "selector": "#systems article[aria-label='Small Model, Right Tools']",
+      "fix": "Remove Docker from the tools list, which also stops it lighting up in column P7 of sheet A-401."
+    }
+  ]
+}

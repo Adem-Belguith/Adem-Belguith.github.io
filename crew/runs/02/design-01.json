@@ -1,0 +1,12 @@
+{
+  "agent": "design-01",
+  "role": "design",
+  "scope": "Plate A-307 with its figure and outcome boxes, and the evidence matrix A-401 with column P7, at 1440, 1024 and 390 px",
+  "steps": [
+    { "sheet": "A-301", "kind": "check", "text": "Measured the A-307 plate at 1440, 1024 and 390 px and found no text overflowing its box or line." },
+    { "sheet": "A-301", "kind": "check", "text": "Checked the fig. A-307 bars, labels and caption at all three widths and nothing is clipped or overlapping." },
+    { "sheet": "A-301", "kind": "check", "text": "Checked the four outcome boxes at all three widths and the figures and captions fit their cells." },
+    { "sheet": "A-401", "kind": "check", "text": "Measured the evidence matrix with the new P7 column at all three widths and the page never scrolls sideways." },
+    { "sheet": "A-401", "kind": "check", "text": "Checked the P7 header, legend row and dots at 390 px and they fit beside the other columns." }
+  ]
+}

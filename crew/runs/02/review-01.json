@@ -1,0 +1,22 @@
+{
+  "agent": "review-01",
+  "role": "review",
+  "scope": "Figures and claims on plate A-307 (sheet A-301) and the P7 column of the evidence matrix (sheet A-401)",
+  "steps": [
+    { "sheet": "A-301", "kind": "check", "text": "Checked the 4 outcome figures on A-307 against the project's results table and found them correct" },
+    { "sheet": "A-301", "kind": "check", "text": "Checked the 4 bars and the 35 to 20 point gap in the figure against the first 62 questions and found them correct" },
+    { "sheet": "A-301", "kind": "check", "text": "Checked the 56 companies, 350,000 values, 85 questions and 75 test questions against the project README and found them correct" },
+    { "sheet": "A-301", "kind": "check", "text": "Checked the note under the outcomes, 46% against Haiku's 92%, and found it matches the project and the site's own figures" },
+    { "sheet": "A-301", "kind": "check", "text": "Checked A-307 for the EY client name and found none" },
+    {
+      "sheet": "A-401",
+      "kind": "found",
+      "id": "review-01#1",
+      "text": "The matrix marks Docker as used in Small Model, Right Tools but the project does not use it",
+      "where": "src/data/profile.ts line 336 (tools list of the last project)",
+      "selector": "#toolkit",
+      "fix": "Remove \"Docker\" from the tools list of the small-model-right-tools project. The README says to run with Python 3.13, Postgres and Ollama, and the repository has no Docker file or mention."
+    },
+    { "sheet": "A-401", "kind": "check", "text": "Checked the other 9 tools in column P7 and found each one used in the project" }
+  ]
+}

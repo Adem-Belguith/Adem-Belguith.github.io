@@ -1,0 +1,64 @@
+{
+  "agent": "lead",
+  "role": "lead",
+  "scope": "Run 02: check the new plate A-307 and the sheets it changed, A-301 and A-401",
+  "steps": [
+    {
+      "sheet": null,
+      "kind": "plan",
+      "text": "Plate A-307 is new, so this run checks the two sheets it touched"
+    },
+    {
+      "sheet": "A-301",
+      "kind": "plan",
+      "text": "Research maps every fact on A-307 to its source in the project"
+    },
+    {
+      "sheet": "A-301",
+      "kind": "plan",
+      "text": "Design measures the new plate and the matrix at three widths"
+    },
+    {
+      "sheet": "A-301",
+      "kind": "plan",
+      "text": "Copy checks the new wording against the house rules"
+    },
+    {
+      "sheet": "A-301",
+      "kind": "plan",
+      "text": "Review checks every A-307 number against the project's results"
+    },
+    {
+      "sheet": null,
+      "kind": "plan",
+      "text": "Build fixes the accepted findings, one commit each"
+    },
+    {
+      "sheet": "A-301",
+      "kind": "accepted",
+      "finding": "copy-01#1",
+      "text": "The spec counts all 75 test questions while the figure shows the 62 both tool sets answered. Each should say which set it means"
+    },
+    {
+      "sheet": "A-301",
+      "kind": "accepted",
+      "finding": "copy-01#2",
+      "text": "92% and 46% appear twice for different things. Each sentence should name the model and the kind of question"
+    },
+    {
+      "sheet": "A-301",
+      "kind": "accepted",
+      "finding": "copy-01#3",
+      "text": "Held-out and frozen are lab words. Plain words say the same thing"
+    },
+    {
+      "sheet": "A-401",
+      "kind": "rejected",
+      "finding": [
+        "review-01#1",
+        "research-01#1"
+      ],
+      "text": "Docker did run Auto Ontology and its Postgres database. The project README now says so (commit 20f0dcf)"
+    }
+  ]
+}

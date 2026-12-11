@@ -1,70 +1,54 @@
 {
-  "run": "01",
+  "run": "02",
   "date": "2026-12-11",
   "agents": [
     {
       "id": "lead",
       "role": "lead",
-      "scope": "Run 01: a full check of every sheet, then fix what holds up",
+      "scope": "Run 02: check the new plate A-307 and the sheets it changed, A-301 and A-401",
       "checks": 0,
       "found": 0,
-      "fixed": 3
+      "fixed": 0
     },
     {
       "id": "research-01",
       "role": "research",
-      "scope": "All seven sheets, A-000 to A-601",
-      "checks": 7,
-      "found": 0,
+      "scope": "Plate A-307 on sheet A-301 and column P7 on sheet A-401, against the project's own repository",
+      "checks": 6,
+      "found": 1,
       "fixed": 0
     },
     {
       "id": "design-01",
       "role": "design",
-      "scope": "Layout of sheets A-000, A-101, A-201 and A-301 at 1100, 1568 and 1920 px",
-      "checks": 4,
-      "found": 2,
-      "fixed": 0
-    },
-    {
-      "id": "design-02",
-      "role": "design",
-      "scope": "Layout of sheets A-401, A-501 and A-601 at 1100, 1568 and 1920 px",
-      "checks": 3,
-      "found": 2,
+      "scope": "Plate A-307 with its figure and outcome boxes, and the evidence matrix A-401 with column P7, at 1440, 1024 and 390 px",
+      "checks": 5,
+      "found": 0,
       "fixed": 0
     },
     {
       "id": "copy-01",
       "role": "copy",
-      "scope": "Wording on all seven homepage sheets, A-000 to A-601",
-      "checks": 7,
+      "scope": "Wording of plate A-307 Small Model, Right Tools: profile entry, tagline and note in ProjectsA, ToolsGap labels and caption, legend entry P7",
+      "checks": 3,
       "found": 3,
       "fixed": 0
     },
     {
       "id": "review-01",
       "role": "review",
-      "scope": "Facts and figures on sheets A-000, A-101 and A-201 against the CV",
-      "checks": 3,
-      "found": 2,
-      "fixed": 0
-    },
-    {
-      "id": "review-02",
-      "role": "review",
-      "scope": "Figures, dates, tools and contact details on sheets A-301, A-401, A-501 and A-601",
-      "checks": 4,
-      "found": 3,
+      "scope": "Figures and claims on plate A-307 (sheet A-301) and the P7 column of the evidence matrix (sheet A-401)",
+      "checks": 6,
+      "found": 1,
       "fixed": 0
     },
     {
       "id": "build-01",
       "role": "build",
-      "scope": "The 7 fixes the lead accepted in run 01",
+      "scope": "Fix the three accepted wording findings on plate A-307",
       "checks": 0,
       "found": 0,
-      "fixed": 4
+      "fixed": 3
     }
   ],
   "steps": [
@@ -73,35 +57,35 @@
       "role": "lead",
       "sheet": null,
       "kind": "plan",
-      "text": "Split the brief into seven sheets, A-000 to A-601"
+      "text": "Plate A-307 is new, so this run checks the two sheets it touched"
     },
     {
       "agent": "lead",
       "role": "lead",
-      "sheet": null,
+      "sheet": "A-301",
       "kind": "plan",
-      "text": "Research reads the CV and maps every fact to its sheet"
+      "text": "Research maps every fact on A-307 to its source in the project"
     },
     {
       "agent": "lead",
       "role": "lead",
-      "sheet": null,
+      "sheet": "A-301",
       "kind": "plan",
-      "text": "Two design agents measure the layout at three widths"
+      "text": "Design measures the new plate and the matrix at three widths"
     },
     {
       "agent": "lead",
       "role": "lead",
-      "sheet": null,
+      "sheet": "A-301",
       "kind": "plan",
-      "text": "Copy checks the wording against the house rules"
+      "text": "Copy checks the new wording against the house rules"
     },
     {
       "agent": "lead",
       "role": "lead",
-      "sheet": null,
+      "sheet": "A-301",
       "kind": "plan",
-      "text": "Two reviewers check every figure against the CV"
+      "text": "Review checks every A-307 number against the project's results"
     },
     {
       "agent": "lead",
@@ -114,9 +98,9 @@
       "agent": "lead",
       "role": "lead",
       "sheet": "A-301",
-      "kind": "rejected",
+      "kind": "accepted",
       "finding": "copy-01#1",
-      "text": "The value next to it is ~1, so 'one fewer skipped song' is right as it stands"
+      "text": "The spec counts all 75 test questions while the figure shows the 62 both tool sets answered. Each should say which set it means"
     },
     {
       "agent": "lead",
@@ -124,278 +108,135 @@
       "sheet": "A-301",
       "kind": "accepted",
       "finding": "copy-01#2",
-      "text": "Each figure should carry one number, the plate's own"
+      "text": "92% and 46% appear twice for different things. Each sentence should name the model and the kind of question"
     },
     {
       "agent": "lead",
       "role": "lead",
       "sheet": "A-301",
       "kind": "accepted",
-      "finding": [
-        "review-02#1",
-        "copy-01#3"
-      ],
-      "text": "Two agents found it. The project's own results give 299.33 against 234.61, which is 28% above, not 29% (and not 27%)"
+      "finding": "copy-01#3",
+      "text": "Held-out and frozen are lab words. Plain words say the same thing"
     },
     {
       "agent": "lead",
       "role": "lead",
-      "sheet": "A-301",
-      "kind": "held",
-      "finding": "review-02#2",
-      "text": "Not a contradiction. The figures come from the project repo, so Adem decides whether the plate stays or goes on the CV"
-    },
-    {
-      "agent": "lead",
-      "role": "lead",
-      "sheet": "A-201",
-      "kind": "accepted",
+      "sheet": "A-401",
+      "kind": "rejected",
       "finding": [
         "review-01#1",
-        "review-02#3"
+        "research-01#1"
       ],
-      "text": "Two reviewers found it. The CV wins, so Scikit-learn comes off the EY role and its matrix dot goes with it"
-    },
-    {
-      "agent": "lead",
-      "role": "lead",
-      "sheet": "A-201",
-      "kind": "accepted",
-      "finding": "review-01#2",
-      "text": "The CV wins: HTML5 comes off the web developer role"
-    },
-    {
-      "agent": "lead",
-      "role": "lead",
-      "sheet": "A-000",
-      "kind": "accepted",
-      "finding": "design-01#1",
-      "text": "Real overflow at 1100 px"
-    },
-    {
-      "agent": "lead",
-      "role": "lead",
-      "sheet": "A-000",
-      "kind": "accepted",
-      "finding": [
-        "design-01#2",
-        "design-02#2"
-      ],
-      "text": "Both design agents saw the top bar wrap at 1100 px"
-    },
-    {
-      "agent": "lead",
-      "role": "lead",
-      "sheet": "A-601",
-      "kind": "accepted",
-      "finding": "design-02#1",
-      "text": "The sheet map should never touch content, so make its marks shorter"
-    },
-    {
-      "agent": "lead",
-      "role": "lead",
-      "sheet": "A-000",
-      "kind": "fixed",
-      "finding": "design-01#1",
-      "commit": "9aed747",
-      "text": "Gave the cover title block the full width below xl, so every value fits its cell",
-      "subject": "lead: give the cover title block the full width below xl",
-      "date": "2026-12-11"
-    },
-    {
-      "agent": "lead",
-      "role": "lead",
-      "sheet": "A-000",
-      "kind": "fixed",
-      "finding": [
-        "design-01#2",
-        "design-02#2"
-      ],
-      "commit": "8b2498a",
-      "text": "Kept the top bar on one line at 1100 px by hiding the sheet numbers and tagline below xl",
-      "subject": "lead: keep the top bar on one line at 1100 px",
-      "date": "2026-12-11"
-    },
-    {
-      "agent": "lead",
-      "role": "lead",
-      "sheet": "A-601",
-      "kind": "fixed",
-      "finding": "design-02#1",
-      "commit": "7d65486",
-      "text": "Shortened the sheet map marks so they stay clear of the content",
-      "subject": "lead: shorten the sheet map marks so they clear the content",
-      "date": "2026-12-11"
-    },
-    {
-      "agent": "research-01",
-      "role": "research",
-      "sheet": "A-000",
-      "kind": "check",
-      "text": "Matched the cover line (data science and AI engineer, most recently Data & AI Consultant at EY, Tunis) and the 2026 revision to the CV"
-    },
-    {
-      "agent": "research-01",
-      "role": "research",
-      "sheet": "A-101",
-      "kind": "check",
-      "text": "Read the principles text and found no dates, employers or figures that need the CV, only the stated outlook"
-    },
-    {
-      "agent": "research-01",
-      "role": "research",
-      "sheet": "A-201",
-      "kind": "check",
-      "text": "Mapped the 5 outcome figures and 2 earlier roles (EY NLP & CRM, VARJAK) to the CV, with matching titles, dates and tools"
+      "text": "Docker did run Auto Ontology and its Postgres database. The project README now says so (commit 20f0dcf)"
     },
     {
       "agent": "research-01",
       "role": "research",
       "sheet": "A-301",
       "kind": "check",
-      "text": "Mapped AgriNovaIQ, LegisSearch, Cause or Coincidence and What a Listing Is Worth to the CV, and found every figure matches"
+      "text": "Traced the problem, approach and 85 questions, 56 companies and 350,000 values to the project README."
+    },
+    {
+      "agent": "research-01",
+      "role": "research",
+      "sheet": "A-301",
+      "kind": "check",
+      "text": "Matched the four outcome figures to the README and docs/results.md (61% to 76%, 46% to 92%, 90% on 13 new questions)."
+    },
+    {
+      "agent": "research-01",
+      "role": "research",
+      "sheet": "A-301",
+      "kind": "check",
+      "text": "Checked the half-cost claim against the Haiku run files, where the tools cost 0.33 dollars against 0.69 without them."
+    },
+    {
+      "agent": "research-01",
+      "role": "research",
+      "sheet": "A-301",
+      "kind": "check",
+      "text": "Checked the four bars and the 35 to 20 point gap in the figure against the 62-question column of results.md."
+    },
+    {
+      "agent": "research-01",
+      "role": "research",
+      "sheet": "A-301",
+      "kind": "check",
+      "text": "Matched the 46% against Haiku's 92% note to the multi-step row of results.md."
     },
     {
       "agent": "research-01",
       "role": "research",
       "sheet": "A-401",
       "kind": "check",
-      "text": "Compared the 6 skill groups to the CV skills list and found the same items, with the evidence matrix built from the role and project tool lists"
+      "text": "Read usedIn() for column P7 and found it lights Python, SQL, PostgreSQL, Ollama and Docker from the tool list."
     },
     {
       "agent": "research-01",
       "role": "research",
-      "sheet": "A-501",
-      "kind": "check",
-      "text": "Matched the ESPRIT degree (2021 to 2026), 5 certifications and 3 languages with levels to the CV"
-    },
-    {
-      "agent": "research-01",
-      "role": "research",
-      "sheet": "A-601",
-      "kind": "check",
-      "text": "Matched the email, phone, Tunis location, LinkedIn and GitHub links to the CV header"
-    },
-    {
-      "agent": "design-01",
-      "role": "design",
-      "sheet": "A-000",
-      "kind": "check",
-      "text": "Measured the cover title, axonometric drawing labels and the title block at 1100, 1568 and 1920 px"
-    },
-    {
-      "agent": "design-01",
-      "role": "design",
-      "sheet": "A-000",
+      "sheet": "A-301",
       "kind": "found",
-      "id": "design-01#1",
-      "text": "At 1100 px the Discipline cell in the cover title block is too narrow, so DATA & AI ENGINEERING runs into the cell border and the sheet range wraps as A-000 — A- / 601.",
-      "where": "src/site/sections/HeroA.tsx (title block at the bottom of the cover)",
-      "selector": "#top dl dd.label",
-      "fix": "Let the title block cells share the width evenly below xl (grid-cols with minmax(0,1fr)) and drop the label size or add whitespace-nowrap to the sheet range so no value is wider than its cell."
-    },
-    {
-      "agent": "design-01",
-      "role": "design",
-      "sheet": "A-101",
-      "kind": "check",
-      "text": "Measured the headline, portrait figure, notes and governing quote against their containers at three widths, no overflow"
-    },
-    {
-      "agent": "design-01",
-      "role": "design",
-      "sheet": "A-201",
-      "kind": "check",
-      "text": "Measured the platform drawing text against its svg box, the outcomes table and the scope list at three widths, nothing clipped"
+      "id": "research-01#1",
+      "text": "Docker is listed as a tool on this project but nothing in the project repository uses it.",
+      "where": "src/data/profile.ts line 335 (tools list of Small Model, Right Tools)",
+      "selector": "#systems article[aria-label='Small Model, Right Tools']",
+      "fix": "Remove Docker from the tools list, which also stops it lighting up in column P7 of sheet A-401."
     },
     {
       "agent": "design-01",
       "role": "design",
       "sheet": "A-301",
       "kind": "check",
-      "text": "Measured the six project figures, headlines and figure-number tiles at three widths, nothing clipped or overlapping"
+      "text": "Measured the A-307 plate at 1440, 1024 and 390 px and found no text overflowing its box or line."
     },
     {
       "agent": "design-01",
       "role": "design",
-      "sheet": "A-000",
-      "kind": "found",
-      "id": "design-01#2",
-      "text": "At 1100 px the top navigation is cramped, the sheet numbers break as A- / 101, the brand wraps onto three lines and CV and its arrow split.",
-      "where": "site header navigation",
-      "selector": "header nav",
-      "fix": "Below xl hide the A-nnn prefixes or the DIGITAL ARCHITECT text, and add whitespace-nowrap to each link and the CV link."
+      "sheet": "A-301",
+      "kind": "check",
+      "text": "Checked the fig. A-307 bars, labels and caption at all three widths and nothing is clipped or overlapping."
     },
     {
-      "agent": "design-02",
+      "agent": "design-01",
+      "role": "design",
+      "sheet": "A-301",
+      "kind": "check",
+      "text": "Checked the four outcome boxes at all three widths and the figures and captions fit their cells."
+    },
+    {
+      "agent": "design-01",
       "role": "design",
       "sheet": "A-401",
       "kind": "check",
-      "text": "Measured the evidence matrix rows, legend and column headers at three widths: no text overflow, no clipping, no sideways scroll"
+      "text": "Measured the evidence matrix with the new P7 column at all three widths and the page never scrolls sideways."
     },
     {
-      "agent": "design-02",
+      "agent": "design-01",
       "role": "design",
-      "sheet": "A-501",
+      "sheet": "A-401",
       "kind": "check",
-      "text": "Measured the degree heading, info boxes, certification list and language row at three widths: nothing overflows or overlaps"
-    },
-    {
-      "agent": "design-02",
-      "role": "design",
-      "sheet": "A-601",
-      "kind": "check",
-      "text": "Measured the contact rows and the footer title block at three widths: text fits its cells"
-    },
-    {
-      "agent": "design-02",
-      "role": "design",
-      "sheet": "A-601",
-      "kind": "found",
-      "id": "design-02#1",
-      "text": "At 1100 and 1568 px the active mark on the sheet map at the right edge touches the arrow of the contact row beside it",
-      "where": "sheet map (fixed, right edge) and contact row arrows in ClosingA.tsx",
-      "selector": "#deploy a:nth-of-type(5) svg",
-      "fix": "Give the page container a little more right padding on lg screens (about 40 px) so content ends before the map, or make the active map mark shorter"
-    },
-    {
-      "agent": "design-02",
-      "role": "design",
-      "sheet": "A-601",
-      "kind": "found",
-      "id": "design-02#2",
-      "text": "At 1100 px the top bar wraps: the sheet codes break as A- over 101, the brand name takes three lines and CV with its arrow splits in two",
-      "where": "top navigation bar",
-      "selector": "header nav",
-      "fix": "Keep each link on one line (whitespace-nowrap), hide the DIGITAL ARCHITECT part of the brand below xl, or tighten the gaps between links at lg"
-    },
-    {
-      "agent": "copy-01",
-      "role": "copy",
-      "sheet": "A-000",
-      "kind": "check",
-      "text": "Read the cover wording and title block for rules, spelling and numbering"
-    },
-    {
-      "agent": "copy-01",
-      "role": "copy",
-      "sheet": "A-101",
-      "kind": "check",
-      "text": "Read the principles sheet and the about text for plain wording"
-    },
-    {
-      "agent": "copy-01",
-      "role": "copy",
-      "sheet": "A-201",
-      "kind": "check",
-      "text": "Read the production record, outcomes and design notes, and looked for the client name"
+      "text": "Checked the P7 header, legend row and dots at 390 px and they fit beside the other columns."
     },
     {
       "agent": "copy-01",
       "role": "copy",
       "sheet": "A-301",
       "kind": "check",
-      "text": "Read all six project plates, outcome labels and figure captions"
+      "text": "Read the A-307 entry, tagline, note under the outcomes and the figure labels and caption"
+    },
+    {
+      "agent": "copy-01",
+      "role": "copy",
+      "sheet": "A-401",
+      "kind": "check",
+      "text": "Checked the P7 legend entry: name matches the plate title and code follows P6"
+    },
+    {
+      "agent": "copy-01",
+      "role": "copy",
+      "sheet": "A-301",
+      "kind": "check",
+      "text": "Checked A-307 for semicolons, the EY client name and style against the other six plates: none found"
     },
     {
       "agent": "copy-01",
@@ -403,10 +244,10 @@
       "sheet": "A-301",
       "kind": "found",
       "id": "copy-01#1",
-      "text": "One outcome label has a grammar slip: 'fewer skipped song' should be plural.",
-      "where": "src/data/profile.ts line 265: label: \"fewer skipped song per session\"",
-      "selector": "#systems article:nth-of-type(4) dl > div:nth-of-type(2)",
-      "fix": "fewer skipped songs per session"
+      "text": "The approach says 75 held-out questions but the figure and caption say 62.",
+      "where": "src/data/profile.ts line 328: \"on 75 held-out questions, 3 times each\" vs ToolsGap.tsx caption \"62 held-out questions\"",
+      "selector": "#systems article:nth-of-type(7)",
+      "fix": "Say \"on 62 questions the models had not seen, 3 times each, then on 13 new ones\" if 62 + 13 = 75 is the real split, otherwise make the numbers match."
     },
     {
       "agent": "copy-01",
@@ -414,10 +255,10 @@
       "sheet": "A-301",
       "kind": "found",
       "id": "copy-01#2",
-      "text": "The six project figure captions use a different numbering (03a to 03f) from the sheet labels above them (A-301 to A-306).",
-      "where": "fig. 03a in DocsToTable.tsx line 80, 03b in SimilarityGraph.tsx line 115, 03c in FusionDiagram.tsx line 74, 03d in EffectGap.tsx line 85, 03e in PicturePicks.tsx line 112, 03f in ValueSteps.tsx line 118",
-      "selector": "#systems figure figcaption",
-      "fix": "Use the sheet numbering: fig. A-301, A-302, A-303, A-304, A-305 and A-306 respectively"
+      "text": "The 92% and 46% figures are worded one way in the outcome and the opposite way in the note.",
+      "where": "src/data/profile.ts line 332 \"92% of comparisons across companies right, up from 46%\" vs ProjectsA.tsx line 285 \"small model's weak spot, at 46% against Haiku's 92%\"",
+      "selector": "#systems article:nth-of-type(7)",
+      "fix": "Make the outcome name who scored what, for example \"Haiku gets 92% of multi-step comparisons right, the 4B model 46%\", or drop the \"up from\" if 46% is the small model."
     },
     {
       "agent": "copy-01",
@@ -425,144 +266,84 @@
       "sheet": "A-301",
       "kind": "found",
       "id": "copy-01#3",
-      "text": "The worked example says the asking price is 29% above value, but 299 against 235 is about 27%.",
-      "where": "src/components/projects/ValueSteps.tsx line 98: \"Asking price · 29% above value\"",
-      "selector": "#systems article:nth-of-type(6) figure",
-      "fix": "Asking price · 27% above value (or confirm the unrounded values behind the 29% and keep it)"
+      "text": "Words like held-out, frozen and 4B are jargon a recruiter may not follow.",
+      "where": "ToolsGap.tsx caption \"62 held-out questions\", profile.ts line 328 \"frozen before any test\", note \"the 4B model\" label",
+      "selector": "#systems article:nth-of-type(7) figcaption",
+      "fix": "Use \"62 questions the models had not seen\" and \"locked in before any test\", and say \"small model (Qwen 3.5 4B)\" once so the 4B labels read clearly."
     },
     {
-      "agent": "copy-01",
-      "role": "copy",
+      "agent": "review-01",
+      "role": "review",
+      "sheet": "A-301",
+      "kind": "check",
+      "text": "Checked the 4 outcome figures on A-307 against the project's results table and found them correct"
+    },
+    {
+      "agent": "review-01",
+      "role": "review",
+      "sheet": "A-301",
+      "kind": "check",
+      "text": "Checked the 4 bars and the 35 to 20 point gap in the figure against the first 62 questions and found them correct"
+    },
+    {
+      "agent": "review-01",
+      "role": "review",
+      "sheet": "A-301",
+      "kind": "check",
+      "text": "Checked the 56 companies, 350,000 values, 85 questions and 75 test questions against the project README and found them correct"
+    },
+    {
+      "agent": "review-01",
+      "role": "review",
+      "sheet": "A-301",
+      "kind": "check",
+      "text": "Checked the note under the outcomes, 46% against Haiku's 92%, and found it matches the project and the site's own figures"
+    },
+    {
+      "agent": "review-01",
+      "role": "review",
+      "sheet": "A-301",
+      "kind": "check",
+      "text": "Checked A-307 for the EY client name and found none"
+    },
+    {
+      "agent": "review-01",
+      "role": "review",
       "sheet": "A-401",
-      "kind": "check",
-      "text": "Read the evidence matrix legend, notes and skill group names"
-    },
-    {
-      "agent": "copy-01",
-      "role": "copy",
-      "sheet": "A-501",
-      "kind": "check",
-      "text": "Read qualifications, certifications and languages"
-    },
-    {
-      "agent": "copy-01",
-      "role": "copy",
-      "sheet": "A-601",
-      "kind": "check",
-      "text": "Read the handover wording, contact rows and title block"
-    },
-    {
-      "agent": "review-01",
-      "role": "review",
-      "sheet": "A-000",
-      "kind": "check",
-      "text": "Checked 7 cover facts (name, title, Tunis, EY consultant role, 2026, degree field) against the CV, and that the EY client is not named"
-    },
-    {
-      "agent": "review-01",
-      "role": "review",
-      "sheet": "A-101",
-      "kind": "check",
-      "text": "Checked the 4 factual claims on the principles sheet (computer science engineer, data science and AI, Tunis, name) against the CV, and that the EY client is not named"
-    },
-    {
-      "agent": "review-01",
-      "role": "review",
-      "sheet": "A-201",
-      "kind": "check",
-      "text": "Checked about 60 items on the production record against the CV: 3 job titles, 3 employers, 3 date ranges, 5 outcome figures, 4 scope points, 8 n8n workflows, under 200 ms, 50K+ records, 35% load time, 10+ pages and 6 integrations, and the tool lists. The EY client is not named anywhere."
-    },
-    {
-      "agent": "review-01",
-      "role": "review",
-      "sheet": "A-201",
       "kind": "found",
       "id": "review-01#1",
-      "text": "The Data & AI Consultant tool list shows Scikit-learn, which the CV does not list for this role",
-      "where": "src/data/profile.ts line 90 (leadRole.tools)",
-      "selector": "#production article > div:nth-of-type(2) p.label",
-      "fix": "Remove Scikit-learn from leadRole.tools. The CV's tools for this role are: \"Python, SQL, PostgreSQL, Airflow, Power BI, LightGBM, MLflow, FastAPI, Next.js, Docker, n8n, Google Gemini.\""
+      "text": "The matrix marks Docker as used in Small Model, Right Tools but the project does not use it",
+      "where": "src/data/profile.ts line 336 (tools list of the last project)",
+      "selector": "#toolkit",
+      "fix": "Remove \"Docker\" from the tools list of the small-model-right-tools project. The README says to run with Python 3.13, Postgres and Ollama, and the repository has no Docker file or mention."
     },
     {
       "agent": "review-01",
       "role": "review",
-      "sheet": "A-201",
-      "kind": "found",
-      "id": "review-01#2",
-      "text": "The VARJAK web developer role lists HTML5, which the CV does not mention",
-      "where": "src/data/profile.ts line 172 (otherRoles varjak-web tools)",
-      "fix": "Remove HTML5 from the tools. The CV says: \"Tools & methods: React, JavaScript, Tailwind CSS, Node.js, REST APIs, Git/GitHub, Agile/Scrum.\""
-    },
-    {
-      "agent": "review-02",
-      "role": "review",
-      "sheet": "A-301",
-      "kind": "check",
-      "text": "Checked 28 project figures: the CV-listed results for AgriNovaIQ, LegisSearch, Cause or Coincidence and What a Listing Is Worth match the CV, and the other results agree with the spec text and the figure bars"
-    },
-    {
-      "agent": "review-02",
-      "role": "review",
-      "sheet": "A-301",
-      "kind": "found",
-      "id": "review-02#1",
-      "text": "The Marais listing figure says the asking price is 29% above value, but 299 against 235 euros is 27% above",
-      "where": "src/components/projects/ValueSteps.tsx line 98",
-      "selector": "#systems article:nth-of-type(6) figure",
-      "fix": "Change the label to 27% above value, or show the unrounded value if the notebook gives 29%"
-    },
-    {
-      "agent": "review-02",
-      "role": "review",
-      "sheet": "A-301",
-      "kind": "found",
-      "id": "review-02#2",
-      "text": "DeepEmotion (87% accuracy, +9 points over one signal) is not in the current CV, so its figures have no source on the CV",
-      "where": "src/data/profile.ts line 232 and src/components/projects/FusionDiagram.tsx line 9",
-      "selector": "#systems article:nth-of-type(3)",
-      "fix": "Confirm the figures with Adem and add the project to the CV, or remove the plate. The CV lists AgriNovaIQ, LegisSearch, Cause or Coincidence and What a Listing Is Worth only"
-    },
-    {
-      "agent": "review-02",
-      "role": "review",
       "sheet": "A-401",
       "kind": "check",
-      "text": "Checked 43 tools across the 9 columns, and every dot is backed by that role or project's tools list or its description"
-    },
-    {
-      "agent": "review-02",
-      "role": "review",
-      "sheet": "A-401",
-      "kind": "found",
-      "id": "review-02#3",
-      "text": "Scikit-learn is marked as used at EY Data & AI, but the CV does not list it for that role",
-      "where": "src/data/profile.ts line 90",
-      "selector": "#toolkit table tbody",
-      "fix": "Remove Scikit-learn from the EY Data & AI tools. The CV lists Python, SQL, PostgreSQL, Airflow, Power BI, LightGBM, MLflow, FastAPI, Next.js, Docker, n8n and Google Gemini there"
-    },
-    {
-      "agent": "review-02",
-      "role": "review",
-      "sheet": "A-501",
-      "kind": "check",
-      "text": "Checked 10 items against the CV: the degree, track, school, 2021 to 2026 dates, 5 certifications with issuers, and 3 languages with levels all match"
-    },
-    {
-      "agent": "review-02",
-      "role": "review",
-      "sheet": "A-601",
-      "kind": "check",
-      "text": "Checked 5 contact details against the CV: email, phone, LinkedIn, GitHub and Tunis location all match, and both CV files exist"
+      "text": "Checked the other 9 tools in column P7 and found each one used in the project"
     },
     {
       "agent": "build-01",
       "role": "build",
       "sheet": "A-301",
       "kind": "fixed",
+      "text": "The figure caption now names its set: the 62 questions both sets of tools answered",
+      "finding": "copy-01#1",
+      "commit": "bdfeafa",
+      "subject": "build-01: name the question set in the A-307 figure caption",
+      "date": "2026-12-11"
+    },
+    {
+      "agent": "build-01",
+      "role": "build",
+      "sheet": "A-301",
+      "kind": "fixed",
+      "text": "The 46% and 92% figures now say which model and which kind of question",
       "finding": "copy-01#2",
-      "commit": "b83271d",
-      "text": "Numbered the six figures by their plate, fig. A-301 to A-306",
-      "subject": "build-01: number the figure captions by sheet",
+      "commit": "3a17d01",
+      "subject": "build-01: say who scored 46% and 92% in A-307",
       "date": "2026-12-11"
     },
     {
@@ -570,296 +351,112 @@
       "role": "build",
       "sheet": "A-301",
       "kind": "fixed",
-      "finding": [
-        "review-02#1",
-        "copy-01#3"
-      ],
-      "commit": "fc47b01",
-      "text": "Changed the label to 28% above value",
-      "subject": "build-01: correct the asking price label to 28% above value",
+      "text": "Lab words replaced with plain ones: kept aside for testing, locked, small model",
+      "finding": "copy-01#3",
+      "commit": "3ed62d8",
+      "subject": "build-01: replace lab words on A-307 with plain ones",
       "date": "2026-12-11"
-    },
-    {
-      "agent": "build-01",
-      "role": "build",
-      "sheet": "A-201",
-      "kind": "fixed",
-      "finding": [
-        "review-01#1",
-        "review-02#3"
-      ],
-      "commit": "9cb0f6a",
-      "text": "Took Scikit-learn off the EY role, it stays in the matrix through the projects that use it",
-      "subject": "build-01: remove Scikit-learn from the EY Data & AI role",
-      "date": "2026-12-11"
-    },
-    {
-      "agent": "build-01",
-      "role": "build",
-      "sheet": "A-201",
-      "kind": "fixed",
-      "finding": "review-01#2",
-      "commit": "c82a86e",
-      "text": "Took HTML5 off the web developer role",
-      "subject": "build-01: remove HTML5 from the web developer role",
-      "date": "2026-12-11"
-    },
-    {
-      "agent": "build-01",
-      "role": "build",
-      "sheet": "A-000",
-      "kind": "skipped",
-      "text": "Stopped by a usage limit halfway through the cover title block fix, so the lead finished the last three"
     }
   ],
   "findings": [
     {
-      "sheet": "A-000",
+      "sheet": "A-301",
       "kind": "found",
-      "id": "design-01#1",
-      "text": "At 1100 px the Discipline cell in the cover title block is too narrow, so DATA & AI ENGINEERING runs into the cell border and the sheet range wraps as A-000 — A- / 601.",
-      "where": "src/site/sections/HeroA.tsx (title block at the bottom of the cover)",
-      "selector": "#top dl dd.label",
-      "fix": "Let the title block cells share the width evenly below xl (grid-cols with minmax(0,1fr)) and drop the label size or add whitespace-nowrap to the sheet range so no value is wider than its cell.",
-      "agent": "design-01",
-      "role": "design",
-      "decision": "accepted",
-      "reason": "Real overflow at 1100 px",
-      "fixedBy": "lead",
-      "fixed": "Gave the cover title block the full width below xl, so every value fits its cell",
-      "commit": "9aed747",
-      "subject": "lead: give the cover title block the full width below xl"
-    },
-    {
-      "sheet": "A-000",
-      "kind": "found",
-      "id": "design-01#2",
-      "text": "At 1100 px the top navigation is cramped, the sheet numbers break as A- / 101, the brand wraps onto three lines and CV and its arrow split.",
-      "where": "site header navigation",
-      "selector": "header nav",
-      "fix": "Below xl hide the A-nnn prefixes or the DIGITAL ARCHITECT text, and add whitespace-nowrap to each link and the CV link.",
-      "agent": "design-01",
-      "role": "design",
-      "decision": "accepted",
-      "reason": "Both design agents saw the top bar wrap at 1100 px",
-      "fixedBy": "lead",
-      "fixed": "Kept the top bar on one line at 1100 px by hiding the sheet numbers and tagline below xl",
-      "commit": "8b2498a",
-      "subject": "lead: keep the top bar on one line at 1100 px"
-    },
-    {
-      "sheet": "A-601",
-      "kind": "found",
-      "id": "design-02#1",
-      "text": "At 1100 and 1568 px the active mark on the sheet map at the right edge touches the arrow of the contact row beside it",
-      "where": "sheet map (fixed, right edge) and contact row arrows in ClosingA.tsx",
-      "selector": "#deploy a:nth-of-type(5) svg",
-      "fix": "Give the page container a little more right padding on lg screens (about 40 px) so content ends before the map, or make the active map mark shorter",
-      "agent": "design-02",
-      "role": "design",
-      "decision": "accepted",
-      "reason": "The sheet map should never touch content, so make its marks shorter",
-      "fixedBy": "lead",
-      "fixed": "Shortened the sheet map marks so they stay clear of the content",
-      "commit": "7d65486",
-      "subject": "lead: shorten the sheet map marks so they clear the content"
-    },
-    {
-      "sheet": "A-601",
-      "kind": "found",
-      "id": "design-02#2",
-      "text": "At 1100 px the top bar wraps: the sheet codes break as A- over 101, the brand name takes three lines and CV with its arrow splits in two",
-      "where": "top navigation bar",
-      "selector": "header nav",
-      "fix": "Keep each link on one line (whitespace-nowrap), hide the DIGITAL ARCHITECT part of the brand below xl, or tighten the gaps between links at lg",
-      "agent": "design-02",
-      "role": "design",
-      "decision": "accepted",
-      "reason": "Both design agents saw the top bar wrap at 1100 px",
-      "fixedBy": "lead",
-      "fixed": "Kept the top bar on one line at 1100 px by hiding the sheet numbers and tagline below xl",
-      "commit": "8b2498a",
-      "subject": "lead: keep the top bar on one line at 1100 px"
+      "id": "research-01#1",
+      "text": "Docker is listed as a tool on this project but nothing in the project repository uses it.",
+      "where": "src/data/profile.ts line 335 (tools list of Small Model, Right Tools)",
+      "selector": "#systems article[aria-label='Small Model, Right Tools']",
+      "fix": "Remove Docker from the tools list, which also stops it lighting up in column P7 of sheet A-401.",
+      "agent": "research-01",
+      "role": "research",
+      "decision": "rejected",
+      "reason": "Docker did run Auto Ontology and its Postgres database. The project README now says so (commit 20f0dcf)"
     },
     {
       "sheet": "A-301",
       "kind": "found",
       "id": "copy-01#1",
-      "text": "One outcome label has a grammar slip: 'fewer skipped song' should be plural.",
-      "where": "src/data/profile.ts line 265: label: \"fewer skipped song per session\"",
-      "selector": "#systems article:nth-of-type(4) dl > div:nth-of-type(2)",
-      "fix": "fewer skipped songs per session",
+      "text": "The approach says 75 held-out questions but the figure and caption say 62.",
+      "where": "src/data/profile.ts line 328: \"on 75 held-out questions, 3 times each\" vs ToolsGap.tsx caption \"62 held-out questions\"",
+      "selector": "#systems article:nth-of-type(7)",
+      "fix": "Say \"on 62 questions the models had not seen, 3 times each, then on 13 new ones\" if 62 + 13 = 75 is the real split, otherwise make the numbers match.",
       "agent": "copy-01",
       "role": "copy",
-      "decision": "rejected",
-      "reason": "The value next to it is ~1, so 'one fewer skipped song' is right as it stands"
+      "decision": "accepted",
+      "reason": "The spec counts all 75 test questions while the figure shows the 62 both tool sets answered. Each should say which set it means",
+      "fixedBy": "build-01",
+      "fixed": "The figure caption now names its set: the 62 questions both sets of tools answered",
+      "commit": "bdfeafa",
+      "subject": "build-01: name the question set in the A-307 figure caption"
     },
     {
       "sheet": "A-301",
       "kind": "found",
       "id": "copy-01#2",
-      "text": "The six project figure captions use a different numbering (03a to 03f) from the sheet labels above them (A-301 to A-306).",
-      "where": "fig. 03a in DocsToTable.tsx line 80, 03b in SimilarityGraph.tsx line 115, 03c in FusionDiagram.tsx line 74, 03d in EffectGap.tsx line 85, 03e in PicturePicks.tsx line 112, 03f in ValueSteps.tsx line 118",
-      "selector": "#systems figure figcaption",
-      "fix": "Use the sheet numbering: fig. A-301, A-302, A-303, A-304, A-305 and A-306 respectively",
+      "text": "The 92% and 46% figures are worded one way in the outcome and the opposite way in the note.",
+      "where": "src/data/profile.ts line 332 \"92% of comparisons across companies right, up from 46%\" vs ProjectsA.tsx line 285 \"small model's weak spot, at 46% against Haiku's 92%\"",
+      "selector": "#systems article:nth-of-type(7)",
+      "fix": "Make the outcome name who scored what, for example \"Haiku gets 92% of multi-step comparisons right, the 4B model 46%\", or drop the \"up from\" if 46% is the small model.",
       "agent": "copy-01",
       "role": "copy",
       "decision": "accepted",
-      "reason": "Each figure should carry one number, the plate's own",
+      "reason": "92% and 46% appear twice for different things. Each sentence should name the model and the kind of question",
       "fixedBy": "build-01",
-      "fixed": "Numbered the six figures by their plate, fig. A-301 to A-306",
-      "commit": "b83271d",
-      "subject": "build-01: number the figure captions by sheet"
+      "fixed": "The 46% and 92% figures now say which model and which kind of question",
+      "commit": "3a17d01",
+      "subject": "build-01: say who scored 46% and 92% in A-307"
     },
     {
       "sheet": "A-301",
       "kind": "found",
       "id": "copy-01#3",
-      "text": "The worked example says the asking price is 29% above value, but 299 against 235 is about 27%.",
-      "where": "src/components/projects/ValueSteps.tsx line 98: \"Asking price · 29% above value\"",
-      "selector": "#systems article:nth-of-type(6) figure",
-      "fix": "Asking price · 27% above value (or confirm the unrounded values behind the 29% and keep it)",
+      "text": "Words like held-out, frozen and 4B are jargon a recruiter may not follow.",
+      "where": "ToolsGap.tsx caption \"62 held-out questions\", profile.ts line 328 \"frozen before any test\", note \"the 4B model\" label",
+      "selector": "#systems article:nth-of-type(7) figcaption",
+      "fix": "Use \"62 questions the models had not seen\" and \"locked in before any test\", and say \"small model (Qwen 3.5 4B)\" once so the 4B labels read clearly.",
       "agent": "copy-01",
       "role": "copy",
       "decision": "accepted",
-      "reason": "Two agents found it. The project's own results give 299.33 against 234.61, which is 28% above, not 29% (and not 27%)",
+      "reason": "Held-out and frozen are lab words. Plain words say the same thing",
       "fixedBy": "build-01",
-      "fixed": "Changed the label to 28% above value",
-      "commit": "fc47b01",
-      "subject": "build-01: correct the asking price label to 28% above value"
-    },
-    {
-      "sheet": "A-201",
-      "kind": "found",
-      "id": "review-01#1",
-      "text": "The Data & AI Consultant tool list shows Scikit-learn, which the CV does not list for this role",
-      "where": "src/data/profile.ts line 90 (leadRole.tools)",
-      "selector": "#production article > div:nth-of-type(2) p.label",
-      "fix": "Remove Scikit-learn from leadRole.tools. The CV's tools for this role are: \"Python, SQL, PostgreSQL, Airflow, Power BI, LightGBM, MLflow, FastAPI, Next.js, Docker, n8n, Google Gemini.\"",
-      "agent": "review-01",
-      "role": "review",
-      "decision": "accepted",
-      "reason": "Two reviewers found it. The CV wins, so Scikit-learn comes off the EY role and its matrix dot goes with it",
-      "fixedBy": "build-01",
-      "fixed": "Took Scikit-learn off the EY role, it stays in the matrix through the projects that use it",
-      "commit": "9cb0f6a",
-      "subject": "build-01: remove Scikit-learn from the EY Data & AI role"
-    },
-    {
-      "sheet": "A-201",
-      "kind": "found",
-      "id": "review-01#2",
-      "text": "The VARJAK web developer role lists HTML5, which the CV does not mention",
-      "where": "src/data/profile.ts line 172 (otherRoles varjak-web tools)",
-      "fix": "Remove HTML5 from the tools. The CV says: \"Tools & methods: React, JavaScript, Tailwind CSS, Node.js, REST APIs, Git/GitHub, Agile/Scrum.\"",
-      "agent": "review-01",
-      "role": "review",
-      "decision": "accepted",
-      "reason": "The CV wins: HTML5 comes off the web developer role",
-      "fixedBy": "build-01",
-      "fixed": "Took HTML5 off the web developer role",
-      "commit": "c82a86e",
-      "subject": "build-01: remove HTML5 from the web developer role"
-    },
-    {
-      "sheet": "A-301",
-      "kind": "found",
-      "id": "review-02#1",
-      "text": "The Marais listing figure says the asking price is 29% above value, but 299 against 235 euros is 27% above",
-      "where": "src/components/projects/ValueSteps.tsx line 98",
-      "selector": "#systems article:nth-of-type(6) figure",
-      "fix": "Change the label to 27% above value, or show the unrounded value if the notebook gives 29%",
-      "agent": "review-02",
-      "role": "review",
-      "decision": "accepted",
-      "reason": "Two agents found it. The project's own results give 299.33 against 234.61, which is 28% above, not 29% (and not 27%)",
-      "fixedBy": "build-01",
-      "fixed": "Changed the label to 28% above value",
-      "commit": "fc47b01",
-      "subject": "build-01: correct the asking price label to 28% above value"
-    },
-    {
-      "sheet": "A-301",
-      "kind": "found",
-      "id": "review-02#2",
-      "text": "DeepEmotion (87% accuracy, +9 points over one signal) is not in the current CV, so its figures have no source on the CV",
-      "where": "src/data/profile.ts line 232 and src/components/projects/FusionDiagram.tsx line 9",
-      "selector": "#systems article:nth-of-type(3)",
-      "fix": "Confirm the figures with Adem and add the project to the CV, or remove the plate. The CV lists AgriNovaIQ, LegisSearch, Cause or Coincidence and What a Listing Is Worth only",
-      "agent": "review-02",
-      "role": "review",
-      "decision": "held",
-      "reason": "Not a contradiction. The figures come from the project repo, so Adem decides whether the plate stays or goes on the CV"
+      "fixed": "Lab words replaced with plain ones: kept aside for testing, locked, small model",
+      "commit": "3ed62d8",
+      "subject": "build-01: replace lab words on A-307 with plain ones"
     },
     {
       "sheet": "A-401",
       "kind": "found",
-      "id": "review-02#3",
-      "text": "Scikit-learn is marked as used at EY Data & AI, but the CV does not list it for that role",
-      "where": "src/data/profile.ts line 90",
-      "selector": "#toolkit table tbody",
-      "fix": "Remove Scikit-learn from the EY Data & AI tools. The CV lists Python, SQL, PostgreSQL, Airflow, Power BI, LightGBM, MLflow, FastAPI, Next.js, Docker, n8n and Google Gemini there",
-      "agent": "review-02",
+      "id": "review-01#1",
+      "text": "The matrix marks Docker as used in Small Model, Right Tools but the project does not use it",
+      "where": "src/data/profile.ts line 336 (tools list of the last project)",
+      "selector": "#toolkit",
+      "fix": "Remove \"Docker\" from the tools list of the small-model-right-tools project. The README says to run with Python 3.13, Postgres and Ollama, and the repository has no Docker file or mention.",
+      "agent": "review-01",
       "role": "review",
-      "decision": "accepted",
-      "reason": "Two reviewers found it. The CV wins, so Scikit-learn comes off the EY role and its matrix dot goes with it",
-      "fixedBy": "build-01",
-      "fixed": "Took Scikit-learn off the EY role, it stays in the matrix through the projects that use it",
-      "commit": "9cb0f6a",
-      "subject": "build-01: remove Scikit-learn from the EY Data & AI role"
+      "decision": "rejected",
+      "reason": "Docker did run Auto Ontology and its Postgres database. The project README now says so (commit 20f0dcf)"
     }
   ],
   "commits": [
     {
-      "short": "b83271d",
-      "subject": "build-01: number the figure captions by sheet",
+      "short": "bdfeafa",
+      "subject": "build-01: name the question set in the A-307 figure caption",
+      "findings": [
+        "copy-01#1"
+      ]
+    },
+    {
+      "short": "3a17d01",
+      "subject": "build-01: say who scored 46% and 92% in A-307",
       "findings": [
         "copy-01#2"
       ]
     },
     {
-      "short": "fc47b01",
-      "subject": "build-01: correct the asking price label to 28% above value",
+      "short": "3ed62d8",
+      "subject": "build-01: replace lab words on A-307 with plain ones",
       "findings": [
-        "review-02#1",
         "copy-01#3"
-      ]
-    },
-    {
-      "short": "9cb0f6a",
-      "subject": "build-01: remove Scikit-learn from the EY Data & AI role",
-      "findings": [
-        "review-01#1",
-        "review-02#3"
-      ]
-    },
-    {
-      "short": "c82a86e",
-      "subject": "build-01: remove HTML5 from the web developer role",
-      "findings": [
-        "review-01#2"
-      ]
-    },
-    {
-      "short": "9aed747",
-      "subject": "lead: give the cover title block the full width below xl",
-      "findings": [
-        "design-01#1"
-      ]
-    },
-    {
-      "short": "8b2498a",
-      "subject": "lead: keep the top bar on one line at 1100 px",
-      "findings": [
-        "design-01#2",
-        "design-02#2"
-      ]
-    },
-    {
-      "short": "7d65486",
-      "subject": "lead: shorten the sheet map marks so they clear the content",
-      "findings": [
-        "design-02#1"
       ]
     }
   ]

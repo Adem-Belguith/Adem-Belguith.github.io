@@ -1,0 +1,37 @@
+{
+  "agent": "copy-01",
+  "role": "copy",
+  "scope": "Wording of plate A-307 Small Model, Right Tools: profile entry, tagline and note in ProjectsA, ToolsGap labels and caption, legend entry P7",
+  "steps": [
+    { "sheet": "A-301", "kind": "check", "text": "Read the A-307 entry, tagline, note under the outcomes and the figure labels and caption" },
+    { "sheet": "A-401", "kind": "check", "text": "Checked the P7 legend entry: name matches the plate title and code follows P6" },
+    { "sheet": "A-301", "kind": "check", "text": "Checked A-307 for semicolons, the EY client name and style against the other six plates: none found" },
+    {
+      "sheet": "A-301",
+      "kind": "found",
+      "id": "copy-01#1",
+      "text": "The approach says 75 held-out questions but the figure and caption say 62.",
+      "where": "src/data/profile.ts line 328: \"on 75 held-out questions, 3 times each\" vs ToolsGap.tsx caption \"62 held-out questions\"",
+      "selector": "#systems article:nth-of-type(7)",
+      "fix": "Say \"on 62 questions the models had not seen, 3 times each, then on 13 new ones\" if 62 + 13 = 75 is the real split, otherwise make the numbers match."
+    },
+    {
+      "sheet": "A-301",
+      "kind": "found",
+      "id": "copy-01#2",
+      "text": "The 92% and 46% figures are worded one way in the outcome and the opposite way in the note.",
+      "where": "src/data/profile.ts line 332 \"92% of comparisons across companies right, up from 46%\" vs ProjectsA.tsx line 285 \"small model's weak spot, at 46% against Haiku's 92%\"",
+      "selector": "#systems article:nth-of-type(7)",
+      "fix": "Make the outcome name who scored what, for example \"Haiku gets 92% of multi-step comparisons right, the 4B model 46%\", or drop the \"up from\" if 46% is the small model."
+    },
+    {
+      "sheet": "A-301",
+      "kind": "found",
+      "id": "copy-01#3",
+      "text": "Words like held-out, frozen and 4B are jargon a recruiter may not follow.",
+      "where": "ToolsGap.tsx caption \"62 held-out questions\", profile.ts line 328 \"frozen before any test\", note \"the 4B model\" label",
+      "selector": "#systems article:nth-of-type(7) figcaption",
+      "fix": "Use \"62 questions the models had not seen\" and \"locked in before any test\", and say \"small model (Qwen 3.5 4B)\" once so the 4B labels read clearly."
+    }
+  ]
+}
