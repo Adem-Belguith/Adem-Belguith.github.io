@@ -9,6 +9,7 @@ A single-page portfolio, built as a fully static site.
 ```bash
 npm install
 npm run dev      # http://localhost:3000
+npm test         # assistant checks (Node 22.18 or newer)
 npm run build    # static site written to out/
 ```
 
@@ -42,6 +43,12 @@ src/
 public/
   images/  documents/
 ```
+
+## Assistant
+
+"Mini Adem", a small jointed SVG cartoon drawn from the portrait (`MiniAdem.tsx`), answers questions about the work shown on the site (`src/assistant/`). Its facts are built from `profile.ts`, so changing that file changes its answers too. The short project answers in `answers.ts` are written by hand, and `npm test` fails if one of them uses a figure that is no longer in `profile.ts`.
+
+It works in two steps. Prepared answers need nothing. Free questions go to a Cloudflare Worker with a free AI model, set up in [`worker/README.md`](worker/README.md).
 
 ## Design notes
 

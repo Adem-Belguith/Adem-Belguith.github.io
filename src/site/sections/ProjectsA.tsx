@@ -90,7 +90,7 @@ export function ProjectsA() {
       <SheetHead sheet="A-301 — A-307" title="Selected systems" note="Projects · 7 plates · 2025 — 2026" />
 
       {/* A-301 AgriNovaIQ: drawing left, outcomes schedule right, spec below */}
-      <article className="mt-20 md:mt-28" aria-label={agri.title}>
+      <article className="scroll-mt-20 mt-20 md:mt-28" id={agri.id} aria-label={agri.title}>
         <Strip p={agri} />
         <Title p={agri} />
         <div className="mt-12 grid grid-cols-12 gap-x-4 gap-y-12">
@@ -111,7 +111,7 @@ export function ProjectsA() {
       </article>
 
       {/* A-302 LegisSearch: interactive figure spans the sheet */}
-      <article className="mt-32 md:mt-44" aria-label={legis.title}>
+      <article className="scroll-mt-20 mt-32 md:mt-44" id={legis.id} aria-label={legis.title}>
         <Strip p={legis} />
         <Title p={legis}>
           <Reveal>
@@ -136,7 +136,7 @@ export function ProjectsA() {
       </article>
 
       {/* A-303 DeepEmotion: compact, mirrored */}
-      <article className="mt-32 md:mt-44" aria-label={emotion.title}>
+      <article className="scroll-mt-20 mt-32 md:mt-44" id={emotion.id} aria-label={emotion.title}>
         <Strip p={emotion} />
         <div className="grid grid-cols-12 gap-x-4 gap-y-12">
           <div className="col-span-12 lg:col-span-6">
@@ -161,7 +161,7 @@ export function ProjectsA() {
       </article>
 
       {/* A-304 Cause or Coincidence: two-line title, figure + outcomes beside the spec */}
-      <article className="mt-32 md:mt-44" aria-label={cause.title}>
+      <article className="scroll-mt-20 mt-32 md:mt-44" id={cause.id} aria-label={cause.title}>
         <Strip p={cause} />
         <h3 className="arch-display mt-8 text-[clamp(2.6rem,7.5vw,7.5rem)]">
           <Lines lines={[<ScrollFill key="a">Cause or</ScrollFill>, <ScrollFill key="b">Coincidence</ScrollFill>]} />
@@ -189,7 +189,7 @@ export function ProjectsA() {
       </article>
 
       {/* A-305 The Power of the Picture: mirrors A-304, spec left, figure + outcomes right */}
-      <article className="mt-32 md:mt-44" aria-label={picture.title}>
+      <article className="scroll-mt-20 mt-32 md:mt-44" id={picture.id} aria-label={picture.title}>
         <Strip p={picture} />
         <h3 className="arch-display mt-8 text-[clamp(2.6rem,7.5vw,7.5rem)]">
           <Lines lines={[<ScrollFill key="a">The Power of</ScrollFill>, <ScrollFill key="b">the Picture</ScrollFill>]} />
@@ -223,7 +223,7 @@ export function ProjectsA() {
       </article>
 
       {/* A-306 What a Listing Is Worth: like A-304, figure + outcomes left, spec right */}
-      <article className="mt-32 md:mt-44" aria-label={worth.title}>
+      <article className="scroll-mt-20 mt-32 md:mt-44" id={worth.id} aria-label={worth.title}>
         <Strip p={worth} />
         <h3 className="arch-display mt-8 text-[clamp(2.6rem,7.5vw,7.5rem)]">
           <Lines lines={[<ScrollFill key="a">What a Listing</ScrollFill>, <ScrollFill key="b">Is Worth</ScrollFill>]} />
@@ -257,7 +257,7 @@ export function ProjectsA() {
       </article>
 
       {/* A-307 Small Model, Right Tools: mirrors A-306, spec left, figure + outcomes right */}
-      <article className="mt-32 md:mt-44" aria-label={tools.title}>
+      <article className="scroll-mt-20 mt-32 md:mt-44" id={tools.id} aria-label={tools.title}>
         <Strip p={tools} />
         <h3 className="arch-display mt-8 text-[clamp(2.6rem,7.5vw,7.5rem)]">
           <Lines lines={[<ScrollFill key="a">Small Model,</ScrollFill>, <ScrollFill key="b">Right Tools</ScrollFill>]} />

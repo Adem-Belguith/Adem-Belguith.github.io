@@ -42,3 +42,6 @@ next-env.d.ts
 
 # unedited source photo: kept locally, not published
 /public/images/adem-portrait-original.png
+
+# wrangler (assistant Worker)
+.wrangler/

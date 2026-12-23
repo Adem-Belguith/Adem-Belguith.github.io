@@ -1,4 +1,5 @@
 import { ArrowDown, ArrowUpRight } from "lucide-react";
+import { AskButton, CoverAdem } from "@/assistant/Assistant";
 import { person } from "@/data/profile";
 import { AxonStack } from "../AxonStack";
 import { TitleBlock } from "../Sheet";
@@ -40,23 +41,26 @@ export function HeroA() {
       </div>
 
       <div className="fade-up grid grid-cols-12 items-end gap-x-4 gap-y-4" style={{ animationDelay: "0.5s" }}>
-        <TitleBlock
-          className="col-span-12 xl:col-span-8"
-          cells={[
-            { k: "Drawn by", v: `${person.firstName} ${person.lastName}` },
-            { k: "Discipline", v: "Data & AI engineering" },
-            { k: "Location", v: "Tunis, TN" },
-            { k: "Sheets", v: "A-000 — A-601" },
-            { k: "Rev.", v: "2026" },
-          ]}
-        />
-        <div className="col-span-12 flex flex-wrap gap-x-5 gap-y-3 xl:col-span-4 xl:justify-end">
+        <div className="relative col-span-12 mt-40 lg:mt-0 xl:col-span-7">
+          <CoverAdem />
+          <TitleBlock
+            cells={[
+              { k: "Drawn by", v: `${person.firstName} ${person.lastName}` },
+              { k: "Discipline", v: "Data & AI engineering" },
+              { k: "Location", v: "Tunis, TN" },
+              { k: "Sheets", v: "A-000 — A-601" },
+              { k: "Rev.", v: "2026" },
+            ]}
+          />
+        </div>
+        <div className="col-span-12 flex flex-wrap gap-x-3 gap-y-3 xl:col-span-5 xl:justify-end">
           <a href="#systems" className="label group inline-flex items-center gap-2 bg-ink px-4 py-3 text-paper transition-colors hover:bg-signal">
             Selected work <ArrowDown className="size-3.5 transition-transform group-hover:translate-y-0.5" aria-hidden />
           </a>
           <a href={person.cv} download className="label inline-flex items-center border border-ink/60 px-4 py-3 transition-colors hover:border-signal hover:text-signal">
             CV (PDF)
           </a>
+          <AskButton />
           <a href={`mailto:${person.email}`} className="label link-underline inline-flex items-center gap-1 py-3">
             Email <ArrowUpRight className="size-3.5" aria-hidden />
           </a>

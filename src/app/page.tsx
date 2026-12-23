@@ -7,6 +7,7 @@ import { ExperienceA } from "@/site/sections/ExperienceA";
 import { HeroA } from "@/site/sections/HeroA";
 import { MatrixA } from "@/site/sections/MatrixA";
 import { ProjectsA } from "@/site/sections/ProjectsA";
+import { Assistant } from "@/assistant/Assistant";
 import { BuildTour } from "@/site/BuildTour";
 import { SheetMap } from "@/site/SheetMap";
 
@@ -28,6 +29,7 @@ export default function Home() {
       </main>
       <Coordinates />
       <SheetMap />
+      <Assistant />
       <BuildTour />
     </>
   );

@@ -69,7 +69,7 @@ export function ContactA() {
     { k: "CV (FR)", v: "Télécharger le PDF (français)", href: person.cvFr, download: true },
   ];
   return (
-    <section id="deploy" aria-label="Contact" className="relative px-5 pt-28 pb-8 md:px-10 md:pt-40">
+    <section id="deploy" aria-label="Contact" className="relative px-5 pt-28 pb-36 md:px-10 md:pt-40">
       <SheetHead sheet="A-601" title="Handover" note={`Contact · based in ${person.location}`} />
 
       <p className="arch-display mt-16 text-[clamp(2.6rem,8.4vw,8.6rem)] md:mt-24">

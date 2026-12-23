@@ -7,7 +7,7 @@ import Link from "next/link";
 import { brief, crew, findings, fixes, plan, roleOrder, roles, runNo, sheets, trace, type Fix, type RoleId, type TraceStep } from "@/data/buildTrace";
 
 /**
- * Crew replay. On a first visit (wide screens, motion allowed) the page
+ * Crew replay. When a visitor asks for it (wide screens, motion allowed) the page
  * starts as a set of empty, hatched sheets, and the real crew run recorded
  * in src/data/crewRun.json plays over it: the lead starts the agents, each
  * agent's tool passes over the blocks of the sheets it checked (with its
@@ -22,7 +22,6 @@ import { brief, crew, findings, fixes, plan, roleOrder, roles, runNo, sheets, tr
  */
 
 const ABORT = Symbol("abort");
-const SEEN_KEY = "a-toured";
 // Only the newest engine may act (React may mount the effect twice in development).
 let engineSeq = 0;
 
@@ -34,9 +33,6 @@ type Agent = { id: string; role: RoleId; label: string; el: HTMLElement; x: numb
 const codeOf = (sec: string) => sheets.find((s) => s.id === sec)?.code ?? "";
 
 export function replayBuild() {
-  try {
-    sessionStorage.removeItem(SEEN_KEY);
-  } catch {}
   const url = new URL(location.href);
   url.hash = "";
   url.searchParams.set("tour", "1");
@@ -531,9 +527,6 @@ export function BuildTour() {
       finished = true;
       release();
       for (const b of all) b.el.classList.add("built");
-      try {
-        sessionStorage.setItem(SEEN_KEY, "1");
-      } catch {}
       root.classList.remove("tour-pre");
       setPhase("done");
       setProgress({ built: all.length, total: all.length });

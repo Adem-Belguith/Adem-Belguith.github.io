@@ -1,0 +1,93 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { closestAnswer, exactAnswer, prepared, starters } from "../src/assistant/answers.ts";
+import { sheets } from "../src/assistant/knowledge.ts";
+import worker, { figuresHold, parse } from "../worker/index.ts";
+
+const label = (q: string) => closestAnswer(q)?.links[0]?.label ?? null;
+
+test("starter questions have prepared answers", () => {
+  for (const s of starters) assert.ok(exactAnswer(s), s);
+});
+
+test("free questions reach the right answer", () => {
+  const cases: [string, string | null][] = [
+    ["tell me about his work at EY", "Data & AI Consultant, EY"],
+    ["what's the airbnb project", "What a Listing Is Worth"],
+    ["did you do anything with spotify data?", "Cause or Coincidence"],
+    ["any LLM experience?", "Small Model, Right Tools"],
+    ["what about emotions", "DeepEmotion"],
+    ["how do I email him", "Contact"],
+    ["is he open to relocation", "Contact"],
+    ["Does Adem know Docker?", "Toolkit"],
+    ["Does Adem know C++?", "Toolkit"],
+    ["where did he go to university", "Education"],
+    ["What salary did Adem get at EY?", null],
+    ["Does Adem know Kubernetes?", null],
+    ["what is the weather today", null],
+  ];
+  for (const [q, want] of cases) assert.equal(label(q), want, q);
+});
+
+test("tool answers match the evidence", () => {
+  assert.match(closestAnswer("Has Adem used Airflow?")!.text, /EY data platform/);
+  assert.match(closestAnswer("Does Adem know Java?")!.text, /on Adem's CV, but/);
+  assert.match(closestAnswer("Does Adem know JavaScript?")!.text, /VARJAK/);
+});
+
+test("simulated results are called simulated", () => {
+  assert.match(closestAnswer("What is The Power of the Picture?")!.text, /simulated/);
+});
+
+test("figures that are not on the site are refused", () => {
+  assert.ok(figuresHold("Listen-through rose by 6.6 points across 50,000 sessions."));
+  assert.ok(figuresHold("Le taux a augmenté de 6,6 points sur 50 000 sessions."));
+  assert.ok(figuresHold("More than 2 million posts, answers in 200 ms."));
+  assert.ok(!figuresHold("Accuracy reached 99%."));
+  assert.ok(!figuresHold("Costs fell by 8%."));
+});
+
+test("every figure in a prepared answer is on the site", () => {
+  for (const p of prepared) {
+    // The toolkit answer counts uses itself, so its figures are not facts.
+    if (p.q !== "Which tools does Adem use most?") assert.ok(figuresHold(p.text), p.text);
+  }
+});
+
+test("answers need a source that exists", () => {
+  assert.equal(parse("Adem used Airflow. [[ey-data-ai]]")?.links[0].href, "#ey-data-ai");
+  assert.equal(parse("Adem used Airflow."), null);
+  assert.equal(parse("Adem used Airflow. [[made-up]]"), null);
+  assert.equal(parse("NO_ANSWER"), null);
+});
+
+const env = (run: () => unknown, success = true) => ({
+  AI: { run: async () => run() },
+  LIMIT: { limit: async () => ({ success }) },
+  MODEL: "m",
+  ALLOWED_ORIGINS: "https://adem-belguith.github.io",
+});
+const post = (body: unknown, origin = "https://adem-belguith.github.io") =>
+  new Request("https://w.dev/", { method: "POST", headers: { Origin: origin }, body: JSON.stringify(body) });
+const chat = (content: string) => () => ({ choices: [{ message: { content } }] });
+
+test("worker answers, limits and fails safely", async () => {
+  const ok = await worker.fetch(post({ question: "Airflow?" }), env(chat("Yes, at EY. [[ey-data-ai]]")));
+  assert.equal(ok.status, 200);
+  assert.equal(((await ok.json()) as { answer: { text: string } }).answer.text, "Yes, at EY.");
+  const invented = await worker.fetch(post({ question: "x" }), env(chat("A 97.3% score. [[ey-data-ai]]")));
+  assert.deepEqual(await invented.json(), { answer: null });
+  assert.equal((await worker.fetch(post({ question: "x" }, "https://evil.example"), env(chat("")))).status, 403);
+  assert.equal((await worker.fetch(post({ question: "x" }), env(chat(""), false))).status, 429);
+  assert.equal((await worker.fetch(post({ question: "x".repeat(301) }), env(chat("")))).status, 400);
+  assert.equal((await worker.fetch(post({ question: "x" }), env(() => { throw new Error("quota"); }))).status, 503);
+});
+
+test("every link points to a section id used on the page", async () => {
+  const { readFileSync, readdirSync } = await import("node:fs");
+  const dir = "src/site/sections/";
+  const src = readdirSync(dir).map((f) => readFileSync(dir + f, "utf8")).join("\n");
+  const { projects, leadRole } = await import("../src/data/profile.ts");
+  const ids = new Set([...[...src.matchAll(/\bid="([^"]+)"/g)].map((m) => m[1]), leadRole.id, ...projects.map((p) => p.id)]);
+  for (const s of sheets) assert.ok(ids.has(s.link.href.slice(1)), s.link.href);
+});

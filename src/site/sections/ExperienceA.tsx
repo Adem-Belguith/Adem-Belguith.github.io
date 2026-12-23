@@ -10,7 +10,7 @@ export function ExperienceA() {
     <section id="production" aria-label="Experience" className="relative px-5 py-28 md:px-10 md:py-40">
       <SheetHead sheet="A-201" title="Production record" note="Experience · client names and data withheld" />
 
-      <article className="mt-16 md:mt-24" aria-labelledby="lead-role-a">
+      <article id={leadRole.id} className="mt-16 scroll-mt-20 md:mt-24" aria-labelledby="lead-role-a">
         <div className="grid grid-cols-12 items-end gap-x-4 gap-y-8">
           <Reveal className="col-span-12 lg:col-span-7">
             <p className="label text-graphite">
@@ -119,7 +119,7 @@ export function ExperienceA() {
       </article>
 
       {/* Earlier roles: a schedule */}
-      <div className="mt-28 md:mt-36">
+      <div id="earlier-roles" className="mt-28 scroll-mt-20 md:mt-36">
         <p className="label mb-3 text-signal">Schedule of earlier roles</p>
         <div className="border-t border-ink/40">
           {otherRoles.map((r) => (
