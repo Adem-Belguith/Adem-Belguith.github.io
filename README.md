@@ -50,6 +50,8 @@ public/
 
 "Mini Adem", a small jointed SVG cartoon drawn from the portrait (`MiniAdem.tsx`), answers questions about the work shown on the site (`src/assistant/`). Its facts are built from `profile.ts`, so changing that file changes its answers too. The short project answers in `answers.ts` are written by hand, and `npm test` fails if one of them uses a figure that is no longer in `profile.ts`.
 
+On a wide screen the page scrolls to the row or figure an answer is about and marks it (`show.ts`). The questions suggested after each answer are in `followUps.ts`, and `npm test` fails if one is neither in `assistant-tests/questions.json` nor has a prepared answer.
+
 It works in two steps. Prepared answers need nothing. Free questions go to a Cloudflare Worker with a free AI model, set up in [`worker/README.md`](worker/README.md).
 
 ## Design notes

@@ -2,10 +2,12 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { person } from "@/data/profile";
-import { starters, type Reply } from "./answers";
+import type { Reply } from "./answers";
 import { ask } from "./ask";
 import { assistantUrl, MAX_QUESTION } from "./config";
+import { followUps } from "./followUps";
 import { MiniAdem, type Mood } from "./MiniAdem";
+import { show as showOnPage, unmark } from "./show";
 
 const OPEN_EVENT = "assistant:open";
 type Turn = { n: number; q: string; reply?: Reply };
@@ -39,7 +41,7 @@ export function CoverAdem() {
       onAnimationEnd={(e) => e.animationName === "ma-open-sheet" && setArriving(false)}
     >
       <span className="ma-bubble">Ask me</span>
-      <MiniAdem crop="full" enter={arriving} mood={arriving ? "idle" : mood} className="w-full" />
+      <MiniAdem crop="full" enter={arriving} mood={arriving ? "idle" : mood} watch={!arriving} className="w-full" />
     </div>
   );
 }
@@ -50,6 +52,10 @@ export function Assistant() {
   const [turns, setTurns] = useState<Turn[]>([]);
   const [text, setText] = useState("");
   const [mood, setMood] = useState<Mood>("idle");
+  // The panel moves to the left when what it points at is under it.
+  const [side, setSide] = useState<"right" | "left">("right");
+  // Where the page was before an answer moved it, and which answer did.
+  const [back, setBack] = useState<{ n: number; y: number } | null>(null);
   const opener = useRef<HTMLElement | null>(null);
   const launcher = useRef<HTMLButtonElement>(null);
   const input = useRef<HTMLInputElement>(null);
@@ -63,6 +69,9 @@ export function Assistant() {
   }, []);
   const close = useCallback(() => {
     setOpen(false);
+    setSide("right");
+    setBack(null);
+    unmark();
     // Back to the button that opened it. The floating one is only there again after this render.
     requestAnimationFrame(() => (opener.current?.isConnected ? opener.current : launcher.current)?.focus({ preventScroll: true }));
   }, []);
@@ -107,16 +116,40 @@ export function Assistant() {
     setTurns((t) => [...t, { n, q }]);
     const reply = await ask(q, previous);
     setTurns((t) => t.map((x) => (x.n === n ? { ...x, reply } : x)));
-    setMood("answering");
-    rest.current = window.setTimeout(() => setMood("idle"), 2600);
+    // On a wide screen the page and the panel fit side by side, so show the
+    // source at once. A list of sources has no single place to go to.
+    const [first] = reply.links;
+    if (first && reply.from !== "none" && reply.links.length <= 3 && window.innerWidth >= 1024) {
+      const y = window.scrollY;
+      if (point(first.href, reply.text)) setBack({ n, y });
+    } else {
+      setMood("answering");
+      rest.current = window.setTimeout(() => setMood("idle"), 2600);
+    }
   };
 
-  const left = starters.filter((s) => !turns.some((t) => t.q === s));
+  /** Scrolls to the source, marks the figure, and has Mini Adem point at it. */
+  const point = (href: string, text: string) => {
+    const target = showOnPage(href, text);
+    if (!target) return false;
+    const r = target.getBoundingClientRect();
+    const covered = (from: number, to: number) => Math.max(0, Math.min(r.right, to) - Math.max(r.left, from));
+    const w = window.innerWidth;
+    // Rows start with their label, so only move left when nothing there gets covered.
+    setSide(covered(w - 460, w) > 0 && covered(0, 436) === 0 ? "left" : "right");
+    window.clearTimeout(rest.current);
+    setMood("pointing");
+    rest.current = window.setTimeout(() => setMood("idle"), 5000);
+    return true;
+  };
+
+  const last = turns[turns.length - 1];
+  const left = followUps(last?.reply && last.reply.from !== "none" && last.reply.links.length <= 3 ? last.reply.links[0]?.href : undefined, turns.map((t) => t.q));
 
   if (!open)
     return pastCover ? (
       <button ref={launcher} type="button" onClick={show} aria-haspopup="dialog" aria-label="Ask Mini Adem about Adem's work" className="assistant-launcher">
-        <MiniAdem className="h-14 w-auto sm:h-20" />
+        <MiniAdem watch className="h-14 w-auto sm:h-20" />
         <span className="label text-[0.62rem]" aria-hidden>
           Ask
         </span>
@@ -124,9 +157,9 @@ export function Assistant() {
     ) : null;
 
   return (
-    <section role="dialog" aria-label="Ask Mini Adem about Adem's work" className="assistant-panel">
+    <section role="dialog" aria-label="Ask Mini Adem about Adem's work" className="assistant-panel" data-side={side}>
       <header className="flex items-end gap-4 border-b border-ink/40 px-4 pt-3">
-        <MiniAdem mood={mood} className="h-28 w-auto shrink-0" />
+        <MiniAdem mood={mood} flip={side === "left"} watch className="h-28 w-auto shrink-0" />
         <div className="min-w-0 flex-1 self-center pb-3">
           <h2 className="text-lg leading-tight font-semibold">Ask Mini Adem</h2>
           <p className="text-sm leading-snug text-graphite">Answers only from this site</p>
@@ -158,7 +191,10 @@ export function Assistant() {
                         <a
                           href={l.href}
                           className="text-sm text-signal underline underline-offset-4"
-                          onClick={() => {
+                          onClick={(e) => {
+                            e.preventDefault();
+                            const y = window.scrollY;
+                            if (point(l.href, t.reply!.text)) setBack({ n: t.n, y });
                             // On a phone the panel covers the page, so make way for the section.
                             if (window.innerWidth < 640) setOpen(false);
                           }}
@@ -167,6 +203,22 @@ export function Assistant() {
                         </a>
                       </li>
                     ))}
+                    {back?.n === t.n && (
+                      <li>
+                        <button
+                          type="button"
+                          className="cursor-pointer text-sm text-graphite underline underline-offset-4 hover:text-ink"
+                          onClick={() => {
+                            unmark();
+                            window.scrollTo({ top: back.y, behavior: "instant" });
+                            setBack(null);
+                            setSide("right");
+                          }}
+                        >
+                          Back to where you were
+                        </button>
+                      </li>
+                    )}
                   </ul>
                 )}
                 {t.reply.from === "ai" && <p className="mt-2 text-xs text-graphite">Written by AI. Check the linked section.</p>}

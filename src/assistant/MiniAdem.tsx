@@ -1,6 +1,6 @@
-import { useId } from "react";
+import { useEffect, useId, useRef, type RefObject } from "react";
 
-export type Mood = "idle" | "thinking" | "answering";
+export type Mood = "idle" | "thinking" | "answering" | "pointing";
 
 /**
  * Mini Adem, the assistant: a small cartoon of Adem as an architect, drawn
@@ -12,6 +12,8 @@ export type Mood = "idle" | "thinking" | "answering";
  *  - idle: reads the plan, blinks, looks up, pushes his glasses back
  *  - thinking: bends over the plan and draws a route on it
  *  - answering: rolls the plan up, waves and talks
+ *  - pointing: turns to the page and points at what the answer is about
+ *  - watch: while idle, his eyes and head follow a mouse that comes near
  *  - enter: walks in with the plan rolled, then opens it (the cover)
  * With prefers-reduced-motion he stands still, plan open.
  */
@@ -142,6 +144,12 @@ function Arm({ side, fill }: { side: "l" | "r"; fill: Ref }) {
                     <path d="M1.500 2.300c2 .3 3.600.3 4.700 0M1.200 5.200c2 .4 3.800.4 5.100 0M1.500 8c1.500.4 3 .3 4.200-.2" stroke={LINE.skin} strokeWidth=".9" />
                     <path d="M-3.500-1.500h7v3h-7z" fill="#eeba99" />
                   </g>
+                  {side === "l" && (
+                    <g className="ma-index">
+                      <path d="M1.500 8V18.500" stroke={LINE.skin} strokeWidth="5" />
+                      <path d="M1.500 7V18.500" stroke="#f1be9d" strokeWidth="3" />
+                    </g>
+                  )}
                   {side === "l" && (
                     <g className="ma-open">
                       {/* fingers, then the palm over their roots */}
@@ -317,13 +325,51 @@ function Torso({ fill }: { fill: Ref }) {
   );
 }
 
-export function MiniAdem({ mood = "idle", crop = "half", enter = false, className = "" }: { mood?: Mood; crop?: keyof typeof crops; enter?: boolean; className?: string }) {
+/** Sets --ex and --ey (-1 to 1, towards the mouse) on the figure while a mouse is near and moving. */
+function useWatch(ref: RefObject<SVGSVGElement | null>, on: boolean) {
+  useEffect(() => {
+    const el = ref.current;
+    if (!on || !el || !window.matchMedia("(pointer: fine)").matches || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    let raf = 0;
+    let still = 0;
+    const stop = () => el.removeAttribute("data-watch");
+    const move = (e: PointerEvent) => {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(() => {
+        const r = el.getBoundingClientRect();
+        const dx = e.clientX - (r.left + r.width / 2);
+        const dy = e.clientY - (r.top + r.height * 0.3);
+        window.clearTimeout(still);
+        if (Math.hypot(dx, dy) > 520) return stop();
+        const clamp = (v: number) => Math.max(-1, Math.min(1, v / 140));
+        el.style.setProperty("--ex", String(clamp(dx) * (el.classList.contains("ma-flip") ? -1 : 1)));
+        el.style.setProperty("--ey", String(clamp(dy)));
+        el.setAttribute("data-watch", "");
+        // Back to reading the plan once the mouse rests.
+        still = window.setTimeout(stop, 2500);
+      });
+    };
+    window.addEventListener("pointermove", move, { passive: true });
+    return () => {
+      window.removeEventListener("pointermove", move);
+      cancelAnimationFrame(raf);
+      window.clearTimeout(still);
+      stop();
+    };
+  }, [ref, on]);
+}
+
+type Props = { mood?: Mood; crop?: keyof typeof crops; enter?: boolean; flip?: boolean; watch?: boolean; className?: string };
+
+export function MiniAdem({ mood = "idle", crop = "half", enter = false, flip = false, watch = false, className = "" }: Props) {
+  const ref = useRef<SVGSVGElement>(null);
+  useWatch(ref, watch);
   const uid = useId().replace(/[^a-zA-Z0-9]/g, "");
   const id = (n: string) => `ma${uid}-${n}`;
   const fill: Ref = (n) => `url(#${id(n)})`;
   const c = crops[crop];
   return (
-    <svg viewBox={`0 0 ${c.w} ${c.h}`} className={`mini-adem ${enter ? "ma-enter" : ""} ${className}`} data-mood={mood} fill="none" strokeLinejoin="round" strokeLinecap="round" aria-hidden>
+    <svg ref={ref} viewBox={`0 0 ${c.w} ${c.h}`} className={`mini-adem ${enter ? "ma-enter" : ""} ${flip ? "ma-flip" : ""} ${className}`} data-mood={mood} fill="none" strokeLinejoin="round" strokeLinecap="round" aria-hidden>
       <Defs id={id} />
       {/* Cropped with a shift, not the viewBox origin, so the CSS pivots stay at 0 0. */}
       <g transform={`translate(${-c.x} ${-c.y})`}>

@@ -16,7 +16,7 @@ for (const c of cases) {
   const res = await fetch(url, {
     method: "POST",
     headers: { "Content-Type": "application/json", Origin: "https://adem-belguith.github.io" },
-    body: JSON.stringify({ question: c.q, deep: true }),
+    body: JSON.stringify({ question: c.q }),
   });
   if (!res.ok) throw new Error(`${res.status} on "${c.q}": ${await res.text()}`);
   const { answer } = (await res.json()) as { answer: { text: string; links: { href: string }[] } | null };

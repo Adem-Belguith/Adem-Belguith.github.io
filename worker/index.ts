@@ -63,7 +63,7 @@ export function figuresHold(answer: string, notes: Note[] = []) {
 /** Splits the model's text into the answer and links to the facts it cited. */
 export function parse(raw: string, notes: Note[] = []): { text: string; links: Link[] } | null {
   const ids = [...raw.matchAll(/\[\[?([a-z0-9-]+)\]?\]/g)].map((m) => m[1]);
-  const text = raw.replace(/\[\[?[a-z0-9-]+\]?\]/g, "").replace(/\*\*/g, "").replace(/\s+([.,])/g, "$1").replace(/\s+/g, " ").trim();
+  const text = raw.replace(/\[\[?[a-z0-9-]+\]?\]/g, "").replace(/\*\*/g, "").replace(/\s+([.,])/g, "$1").replace(/([.!?])[.,]+(?=\s|$)/g, "$1").replace(/\s+/g, " ").trim();
   if (!text || /NO_ANSWER/.test(raw)) return null;
   const links = ids.map(linkFor).filter((l): l is Link => !!l);
   // No source, no answer: an uncited reply did not come from the facts.
@@ -99,9 +99,8 @@ const worker = {
 
     let question: unknown;
     let previous: unknown;
-    let deep: unknown;
     try {
-      ({ question, previous, deep } = await request.json());
+      ({ question, previous } = await request.json());
     } catch {
       return send(400, { error: "json" });
     }
@@ -109,8 +108,8 @@ const worker = {
     // Only the visitor's previous question is kept, so "and which tools?" works.
     const before = typeof previous === "string" && previous.length <= MAX_QUESTION ? `(Previous question: ${previous.trim()})\n` : "";
 
-    // Sent by the site from its next version on, so the notes can be tested first.
-    const notes = deep === true ? pickNotes(`${question} ${before}`) : [];
+    // Only the notes that fit the question, to keep each request small.
+    const notes = pickNotes(`${question} ${before}`);
 
     try {
       const out = await env.AI.run(env.MODEL, {

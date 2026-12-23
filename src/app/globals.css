@@ -740,6 +740,11 @@ html.tour-pre .sheet-map {
 .mini-adem {
   display: block;
 }
+/* The pointing hand reaches past the drawing's edge. */
+.mini-adem[data-mood="pointing"] {
+  overflow: visible;
+  clip-path: inset(-4px -40px 0 -40px);
+}
 .mini-adem g[class^="ma-"] {
   transform-origin: 0 0;
   transition: transform 0.5s cubic-bezier(0.3, 1.35, 0.5, 1), opacity 0.15s;
@@ -766,6 +771,7 @@ html.tour-pre .sheet-map {
   transform-origin: 80px 87.5px;
 }
 .ma-open,
+.ma-index,
 .ma-talk {
   opacity: 0;
 }
@@ -910,6 +916,71 @@ html.tour-pre .sheet-map {
 }
 .mini-adem[data-mood="answering"] .ma-smile {
   opacity: 0;
+}
+
+/* Pointing: plan rolled up, one arm out towards the page. */
+.mini-adem[data-mood="pointing"] .ma-lean {
+  transform: rotate(-3deg);
+}
+.mini-adem[data-mood="pointing"] .ma-sheet {
+  transform: scaleX(0.05);
+}
+.mini-adem[data-mood="pointing"] .ma-roll.ma-l {
+  transform: translateX(38.5px);
+}
+.mini-adem[data-mood="pointing"] .ma-roll.ma-r {
+  transform: translateX(-38.5px);
+}
+.mini-adem[data-mood="pointing"] .ma-plan {
+  transform: translate(14px, 2px) rotate(14deg);
+}
+.mini-adem[data-mood="pointing"] .ma-upper.ma-r {
+  transform: rotate(14deg);
+}
+.mini-adem[data-mood="pointing"] .ma-fore.ma-r {
+  transform: rotate(-60deg);
+}
+.mini-adem[data-mood="pointing"] .ma-pen {
+  transform: rotate(205deg);
+}
+.mini-adem[data-mood="pointing"] .ma-upper.ma-l {
+  transform: rotate(62deg);
+}
+.mini-adem[data-mood="pointing"] .ma-fore.ma-l {
+  animation: ma-point 1.3s ease-in-out infinite alternate;
+}
+.mini-adem[data-mood="pointing"] .ma-index {
+  opacity: 1;
+}
+.mini-adem[data-mood="pointing"] .ma-head {
+  animation: ma-point-head 2.6s ease-in-out infinite;
+}
+.mini-adem[data-mood="pointing"] .ma-face {
+  animation: ma-point-face 2.6s ease-in-out infinite;
+}
+.mini-adem[data-mood="pointing"] .ma-pupils {
+  animation: ma-point-eyes 2.6s ease-in-out infinite;
+}
+.mini-adem[data-mood="pointing"] .ma-brows {
+  transform: translateY(-2px);
+}
+
+/* Watching: idle, with a mouse near by. */
+.mini-adem[data-watch][data-mood="idle"] .ma-pupils {
+  animation: none;
+  transition-duration: 0.12s;
+  transform: translate(calc(var(--ex) * 1.9px), calc(var(--ey) * 1.5px));
+}
+.mini-adem[data-watch][data-mood="idle"] .ma-face {
+  animation: none;
+  transform: translate(calc(var(--ex) * 2.6px), calc(var(--ey) * 1.8px));
+}
+.mini-adem[data-watch][data-mood="idle"] .ma-head {
+  animation: none;
+  transform: rotate(calc(var(--ex) * 3.5deg));
+}
+.mini-adem.ma-flip {
+  transform: scaleX(-1);
 }
 
 /* Cover: walks in along the title block, stops, then opens the plan. */
@@ -1231,6 +1302,48 @@ html.tour-pre .sheet-map {
     stroke-dashoffset: 0;
   }
 }
+@keyframes ma-point {
+  from {
+    transform: rotate(20deg);
+  }
+  to {
+    transform: rotate(30deg);
+  }
+}
+/* Looks at the page, then back at the visitor. */
+@keyframes ma-point-head {
+  0%,
+  45%,
+  100% {
+    transform: rotate(-4deg);
+  }
+  60%,
+  85% {
+    transform: rotate(2deg);
+  }
+}
+@keyframes ma-point-face {
+  0%,
+  45%,
+  100% {
+    transform: translate(-3.5px, 0);
+  }
+  60%,
+  85% {
+    transform: translate(0, 0);
+  }
+}
+@keyframes ma-point-eyes {
+  0%,
+  45%,
+  100% {
+    transform: translate(-1.8px, 0.3px);
+  }
+  60%,
+  85% {
+    transform: translate(0, 0);
+  }
+}
 @keyframes ma-lean {
   from {
     transform: rotate(-1.6deg);
@@ -1497,6 +1610,24 @@ html.tour-pre .sheet-map {
   border: 1px solid color-mix(in srgb, var(--color-ink) 40%, transparent);
   box-shadow: 0 20px 60px rgb(0 0 0 / 0.5);
   animation: fade-up 0.4s var(--ease-out-expo) both;
+}
+@media (min-width: 1024px) {
+  .assistant-panel[data-side="left"] {
+    right: auto;
+    left: 24px;
+  }
+}
+/* What an answer points at. */
+.assistant-spot {
+  outline: 2px solid var(--color-signal);
+  outline-offset: 6px;
+  background-color: color-mix(in srgb, var(--color-signal) 12%, transparent);
+  animation: assistant-spot 0.9s ease-in-out 2;
+}
+@keyframes assistant-spot {
+  50% {
+    outline-offset: 12px;
+  }
 }
 .assistant-log {
   flex: 1 1 auto;

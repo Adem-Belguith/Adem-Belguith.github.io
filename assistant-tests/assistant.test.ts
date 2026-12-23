@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { closestAnswer, exactAnswer, prepared, starters } from "../src/assistant/answers.ts";
+import { followUps, next } from "../src/assistant/followUps.ts";
 import { sheets } from "../src/assistant/knowledge.ts";
 import { notes, pickNotes } from "../src/assistant/notes.ts";
 import worker, { figuresHold, parse } from "../worker/index.ts";
@@ -115,4 +117,20 @@ test("notes belong to a real section and their figures count only when sent", ()
   const n = notes.filter((x) => x.title.startsWith("How sure"));
   assert.ok(figuresHold("The E-value is 1.44.", n));
   assert.ok(!figuresHold("The E-value is 1.44."));
+});
+
+test("suggested questions are tested, lead somewhere and are not repeated", () => {
+  const tested = (JSON.parse(readFileSync(new URL("./questions.json", import.meta.url), "utf8")) as { q: string }[]).map((c) => c.q);
+  const sections = new Set(sheets.map((s) => s.link.href));
+  for (const [href, questions] of Object.entries(next)) {
+    assert.ok(sections.has(href), href);
+    for (const q of questions) assert.ok(tested.includes(q) || exactAnswer(q), q);
+  }
+  const all = next["#cause-or-coincidence"];
+  assert.deepEqual(followUps("#cause-or-coincidence", [all[0]]).slice(0, 2), all.slice(1));
+  assert.ok(followUps("#cause-or-coincidence", all).length > 0);
+});
+
+test("stray punctuation around a source is removed", () => {
+  assert.equal(parse("Used at EY., [[ey-data-ai]]")?.text, "Used at EY.");
 });

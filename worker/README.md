@@ -16,7 +16,7 @@ In PowerShell: `$env:ASSISTANT_URL="https://..."; npm run eval`. Read the answer
 
 ## What keeps it honest
 
-- The model sees only the facts in `src/assistant/knowledge.ts` and must cite the ones it used. No valid source, no answer.
+- The model sees only the facts in `src/assistant/knowledge.ts`, plus up to four technical notes from `src/assistant/notes.ts` that fit the question, and must cite the ones it used. The notes are condensed from the project READMEs, so update them when those change. No valid source, no answer.
 - Any figure that is not in those facts blocks the answer. This does not catch a real figure used for the wrong project, which is what the eval is for.
 
 ## Limits
