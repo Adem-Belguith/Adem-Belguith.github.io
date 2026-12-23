@@ -15,6 +15,7 @@ export function ExperienceA() {
           <Reveal className="col-span-12 lg:col-span-7">
             <p className="label text-graphite">
               {leadRole.period} · {leadRole.org}
+              {leadRole.context && <span className="text-signal"> · {leadRole.context}</span>}
             </p>
             <h3 id="lead-role-a" className="arch-display mt-5 text-[clamp(2.8rem,7vw,7rem)]">
               Data &amp; AI <span className="text-signal">Consultant</span>

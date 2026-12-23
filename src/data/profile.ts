@@ -51,6 +51,8 @@ export type Role = {
   org: string;
   place: string;
   period: string;
+  /** What kind of role it was, when the title alone does not say. */
+  context?: string;
   summary: string;
   points: string[];
   metrics: Metric[];
@@ -64,6 +66,7 @@ export const leadRole: Role = {
   org: "AMC Ernst & Young (EY)",
   place: "Tunis, Tunisia",
   period: "Feb 2026 — Aug 2026",
+  context: "End-of-studies project",
   summary:
     "An end-to-end social media analytics and AI platform: five platforms and more than two million posts brought into one automated workflow, from ingestion through to dashboards and a web interface.",
   points: [
@@ -280,18 +283,18 @@ export const projects: Project[] = [
     id: "power-of-the-picture",
     index: "05",
     title: "The Power of the Picture",
-    kind: "Personalised artwork on real tastes, images and clicks",
+    kind: "Personalised artwork, simulated on real tastes and images",
     year: "2026",
     problem:
       "Streaming services show different viewers different pictures for the same film. Does choosing the image for each person really beat finding one best image, and can you tell before running a live test?",
     approach: [
       "Gave 610 real MovieLens viewers a taste profile and had CLIP read 1,800 real film images, so each picture is described by what it shows: a couple, a chase, a joke.",
-      "Let a “one best image” policy and a personalised one learn side by side, exploring a little and retraining as plays come in, then tried both on films neither had seen.",
+      "Let a “one best image” policy and a personalised one learn side by side, exploring a little and retraining as simulated plays come in, then tried both on films neither had seen.",
       "Scored new policies from old logs with off-policy evaluation, and checked the method on 26 million real clicks from a fashion site, where the live result is known.",
     ],
     outcomes: [
-      { value: "+28%", label: "more plays than a random image (one best image: +15%)" },
-      { value: "+24%", label: "on new films, where one best image does no better than random" },
+      { value: "+28%", label: "more plays than a random image, in simulation (one best image: +15%)" },
+      { value: "+24%", label: "on new films, in simulation, where one best image does no better than random" },
       { value: "0.504%", label: "click rate predicted from logs alone (the live test got 0.495%)" },
       { value: "26M", label: "real clicks used to test the method" },
     ],
