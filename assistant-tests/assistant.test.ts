@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { closestAnswer, exactAnswer, prepared, starters } from "../src/assistant/answers.ts";
 import { sheets } from "../src/assistant/knowledge.ts";
+import { notes, pickNotes } from "../src/assistant/notes.ts";
 import worker, { figuresHold, parse } from "../worker/index.ts";
 
 const label = (q: string) => closestAnswer(q)?.links[0]?.label ?? null;
@@ -90,4 +91,28 @@ test("every link points to a section id used on the page", async () => {
   const { projects, leadRole } = await import("../src/data/profile.ts");
   const ids = new Set([...[...src.matchAll(/\bid="([^"]+)"/g)].map((m) => m[1]), leadRole.id, ...projects.map((p) => p.id)]);
   for (const s of sheets) assert.ok(ids.has(s.link.href.slice(1)), s.link.href);
+});
+
+test("technical questions find the right note", () => {
+  const cases: [string, string][] = [
+    ["Why use a doubly robust estimate?", "The method, and why doubly robust"],
+    ["How was the Airbnb model tested?", "How the model was tested"],
+    ["What did the better tools add?", "What the tools do, and what version 2 added"],
+    ["Where did the small model still fail?", "Where the small model still fails"],
+    ["How were the answers of the SEC agent scored?", "The questions and how answers were scored"],
+    ["What happened on real clicks in the artwork project?", "What happened on real clicks"],
+    ["Quelles sont les limites de l'étude Airbnb ?", "Limits of the Airbnb study"],
+    ["What did Adem automate at EY?", "What users of the EY platform can do, and its automations"],
+    ["How strong would a hidden factor need to be?", "How sure the result is, and hidden factors"],
+  ];
+  for (const [q, title] of cases) assert.ok(pickNotes(q).slice(0, 2).some((n) => n.title === title), `${q} -> ${pickNotes(q).map((n) => n.title).join(" | ")}`);
+  assert.equal(pickNotes("What is the capital of France?").length, 0);
+});
+
+test("notes belong to a real section and their figures count only when sent", () => {
+  const ids = new Set(sheets.map((s) => s.id));
+  for (const n of notes) assert.ok(ids.has(n.id), n.id);
+  const n = notes.filter((x) => x.title.startsWith("How sure"));
+  assert.ok(figuresHold("The E-value is 1.44.", n));
+  assert.ok(!figuresHold("The E-value is 1.44."));
 });
