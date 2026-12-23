@@ -30,7 +30,7 @@ const notes: Record<string, string> = {
   "ey-data-ai": "This was Adem's end-of-studies project, carried out at EY.",
   // README of github.com/Adem-Belguith/artwork-personalization
   "power-of-the-picture":
-    "The film viewers' plays are simulated from real tastes and real images, and the size of the image effect is an assumption. Only the fashion-site clicks are real clicks.",
+    "The +28%, +15% and +24% results were all measured in a simulation: the film viewers' plays are simulated from real tastes and real images, and the size of the image effect is an assumption. No real viewers were tested. Off-policy evaluation is a separate part of the project. It did not produce those three results. It was checked on the 26 million fashion-site clicks, which are the only real clicks.",
 };
 
 const metric = (m: Metric) => `${m.value} ${m.label}${m.note ? ` (${m.note})` : ""}`;

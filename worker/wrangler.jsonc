@@ -3,6 +3,7 @@
   "main": "index.ts",
   "compatibility_date": "2026-12-01",
   "workers_dev": true,
+  "preview_urls": false,
   "ai": { "binding": "AI" },
   "vars": {
     // Must be a model that works on the free plan. Another option:

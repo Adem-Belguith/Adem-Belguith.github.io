@@ -7,7 +7,7 @@
 const url = process.env.ASSISTANT_URL;
 if (!url) throw new Error("Set ASSISTANT_URL to the Worker's address");
 
-const cases: { q: string; source: string | null; says?: RegExp }[] = [
+const cases: { q: string; source: string | null; says?: RegExp; never?: RegExp }[] = [
   { q: "How much time did the EY platform save on reporting?", source: "#ey-data-ai", says: /12/ },
   { q: "How were the EY models validated?", source: "#ey-data-ai", says: /30/ },
   { q: "Was the EY role an internship or a permanent job?", source: "#ey-data-ai", says: /end-of-studies/i },
@@ -17,7 +17,8 @@ const cases: { q: string; source: string | null; says?: RegExp }[] = [
   { q: "How good is the legal search at finding the right article?", source: "#legissearch", says: /88/ },
   { q: "Does combining face and voice help detect emotion?", source: "#deepemotion", says: /9/ },
   { q: "Do personalised playlists really reduce skipping?", source: "#cause-or-coincidence", says: /6[.,]6/ },
-  { q: "Was the 28% uplift from personalised artwork measured on real viewers?", source: "#power-of-the-picture", says: /simulat/i },
+  { q: "Was the 28% uplift from personalised artwork measured on real viewers?", source: "#power-of-the-picture", says: /simulat/i, never: /off-policy|logs/i },
+  { q: "How was the +24% on new films measured?", source: "#power-of-the-picture", says: /simulat/i, never: /off-policy|logs/i },
   { q: "How much is a stylish main photo worth on Airbnb?", source: "#what-a-listing-is-worth", says: /60/ },
   { q: "Did better tools help the small model?", source: "#small-model-right-tools", says: /76/ },
   { q: "Quelles certifications possède Adem ?", source: "#training", says: /NVIDIA/ },
@@ -39,7 +40,7 @@ for (const c of cases) {
   });
   if (!res.ok) throw new Error(`${res.status} on "${c.q}": ${await res.text()}`);
   const { answer } = (await res.json()) as { answer: { text: string; links: { href: string }[] } | null };
-  const ok = c.source === null ? answer === null : !!answer && answer.links.some((l) => l.href === c.source) && (c.says?.test(answer.text) ?? true);
+  const ok = c.source === null ? answer === null : !!answer && answer.links.some((l) => l.href === c.source) && (c.says?.test(answer.text) ?? true) && !c.never?.test(answer.text);
   if (ok) right++;
   console.log(`${ok ? "ok  " : "MISS"} ${c.q}\n     ${answer ? answer.text : "(declined)"}`);
   await new Promise((r) => setTimeout(r, 8000)); // stays under the per-visitor limit
