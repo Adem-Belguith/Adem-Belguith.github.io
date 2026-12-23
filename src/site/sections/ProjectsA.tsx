@@ -25,46 +25,32 @@ function Strip({ p }: { p: Project }) {
   );
 }
 
-function ProjectLink({ p, className = "" }: { p: Project; className?: string }) {
-  if (!p.link) return null;
-  return (
-    <a href={p.link.href} className={`label link-underline inline-block text-signal ${className}`} target="_blank" rel="noreferrer">
-      {p.link.label} ↗
-    </a>
-  );
-}
-
-/** What was built, the tools, and the link. */
-function Built({ p, link = true }: { p: Project; link?: boolean }) {
-  return (
-    <div className="space-y-8">
-      <ol className="border-t border-ink/25">
-        {p.approach.map((a, i) => (
-          <li key={i} className="grid grid-cols-[2.5rem_1fr] border-b border-ink/20 py-3 leading-relaxed">
-            <span className="label pt-1 text-graphite">
-              {p.index}.{i + 1}
-            </span>
-            <span>{a}</span>
-          </li>
-        ))}
-      </ol>
-      <p className="label leading-6 text-graphite">{p.tools.join(" / ")}</p>
-      {link && <ProjectLink p={p} />}
-    </div>
-  );
-}
-
-function Spec({ p }: { p: Project }) {
+function Spec({ p, compact = false }: { p: Project; compact?: boolean }) {
   return (
     <div className="space-y-8">
       <div>
         <p className="label text-signal">The problem</p>
-        <p className="mt-3 font-serif text-[1.4rem] leading-[1.3] tracking-tight">{p.problem}</p>
+        <p className={`mt-3 font-serif leading-[1.3] tracking-tight ${compact ? "text-xl" : "text-[1.4rem]"}`}>{p.problem}</p>
       </div>
       <div>
-        <p className="label mb-3 text-signal">What I built</p>
-        <Built p={p} />
+        <p className="label text-signal">What I built</p>
+        <ol className="mt-3 border-t border-ink/25">
+          {p.approach.map((a, i) => (
+            <li key={i} className="grid grid-cols-[2.5rem_1fr] border-b border-ink/20 py-3 leading-relaxed">
+              <span className="label pt-1 text-graphite">
+                {p.index}.{i + 1}
+              </span>
+              <span>{a}</span>
+            </li>
+          ))}
+        </ol>
       </div>
+      <p className="label leading-6 text-graphite">{p.tools.join(" / ")}</p>
+      {p.link && (
+        <a href={p.link.href} className="label link-underline inline-block text-signal" target="_blank" rel="noreferrer">
+          {p.link.label} ↗
+        </a>
+      )}
     </div>
   );
 }
@@ -120,36 +106,14 @@ function Plate({ p, title, tagline, figure, note, flip = false }: { p: Project; 
   );
 }
 
-/** An earlier project: problem and outcomes at a glance, the rest one click away. */
-function Compact({ p, figure, extra }: { p: Project; figure: ReactNode; extra?: string }) {
+function Title({ p, children }: { p: Project; children?: ReactNode }) {
   return (
-    <article className="scroll-mt-20 mt-14" id={p.id} aria-label={p.title}>
-      <Strip p={p} />
-      <div className="mt-7 grid grid-cols-12 gap-x-4 gap-y-8">
-        <Reveal className="col-span-12 lg:col-span-6">
-          <h3 className="arch-display text-[clamp(2.2rem,4vw,3.8rem)]">{p.title}</h3>
-          <p className="mt-5 font-serif text-xl leading-[1.3] tracking-tight">{p.problem}</p>
-          <ProjectLink p={p} className="mt-5" />
-        </Reveal>
-        <Reveal className="col-span-12 lg:col-span-5 lg:col-start-8" delay={0.08}>
-          <Outcomes items={p.outcomes} />
-        </Reveal>
-      </div>
-      <details className="group mt-6">
-        <summary className="label inline-flex cursor-pointer items-center gap-2 py-2 text-signal [&::-webkit-details-marker]:hidden">
-          <span aria-hidden className="inline-block transition-transform group-open:rotate-45">+</span>
-          What I built{extra && `, ${extra}`}<span className="sr-only"> ({p.title})</span>
-        </summary>
-        <div className="mt-8 grid grid-cols-12 gap-x-4 gap-y-12 pb-6">
-          <div className="col-span-12 lg:col-span-6">
-            <Frame label={`fig. ${sheetNo(p)}`}>{figure}</Frame>
-          </div>
-          <div className="col-span-12 lg:col-span-5 lg:col-start-8">
-            <Built p={p} link={false} />
-          </div>
-        </div>
-      </details>
-    </article>
+    <>
+      <h3 className="arch-display mt-8 text-[clamp(3rem,9.5vw,9.5rem)]">
+        <Lines lines={[<ScrollFill key="t">{p.title}</ScrollFill>]} />
+      </h3>
+      {children}
+    </>
   );
 }
 
@@ -169,12 +133,76 @@ export function ProjectsA() {
         note={<>On real clicks, with little known about each shopper, one well-chosen item still won: per-person picks only pay when you know the viewer&apos;s taste.</>}
       />
 
-      <Reveal className="mt-32 md:mt-44">
-        <h3 className="font-serif text-[clamp(1.8rem,3.4vw,3rem)] leading-none tracking-tight italic">Earlier projects</h3>
-      </Reveal>
-      <Compact p={agri} figure={<DocsToTable />} />
-      <Compact p={legis} figure={<SimilarityGraph />} extra="with an interactive graph" />
-      <Compact p={emotion} figure={<FusionDiagram />} />
+      {/* A-305 AgriNovaIQ: drawing left, outcomes schedule right, spec below */}
+      <article className="scroll-mt-20 mt-32 md:mt-44" id={agri.id} aria-label={agri.title}>
+        <Strip p={agri} />
+        <Title p={agri} />
+        <div className="mt-12 grid grid-cols-12 gap-x-4 gap-y-12">
+          <Reveal className="col-span-12 lg:col-span-6">
+            <Frame label="fig. A-305">
+              <DocsToTable />
+            </Frame>
+          </Reveal>
+          <div className="col-span-12 space-y-12 lg:col-span-5 lg:col-start-8">
+            <Reveal>
+              <Outcomes items={agri.outcomes} />
+            </Reveal>
+            <Reveal>
+              <Spec p={agri} />
+            </Reveal>
+          </div>
+        </div>
+      </article>
+
+      {/* A-306 LegisSearch: interactive figure spans the sheet */}
+      <article className="scroll-mt-20 mt-32 md:mt-44" id={legis.id} aria-label={legis.title}>
+        <Strip p={legis} />
+        <Title p={legis}>
+          <Reveal>
+            <p className="mt-6 max-w-xl font-serif text-2xl leading-tight tracking-tight italic text-graphite">
+              Finding the right law by what it means, not by the words it happens to use.
+            </p>
+          </Reveal>
+        </Title>
+        <Reveal className="mt-12">
+          <Frame label="fig. A-306 — interactive">
+            <SimilarityGraph />
+          </Frame>
+        </Reveal>
+        <div className="mt-14 grid grid-cols-12 gap-x-4 gap-y-12">
+          <Reveal className="col-span-12 lg:col-span-5">
+            <Outcomes items={legis.outcomes} />
+          </Reveal>
+          <Reveal className="col-span-12 lg:col-span-6 lg:col-start-7">
+            <Spec p={legis} />
+          </Reveal>
+        </div>
+      </article>
+
+      {/* A-307 DeepEmotion: compact, mirrored */}
+      <article className="scroll-mt-20 mt-32 md:mt-44" id={emotion.id} aria-label={emotion.title}>
+        <Strip p={emotion} />
+        <div className="grid grid-cols-12 gap-x-4 gap-y-12">
+          <div className="col-span-12 lg:col-span-6">
+            <h3 className="arch-display mt-8 text-[clamp(2.6rem,6.6vw,6.6rem)]">
+              <Lines lines={[<ScrollFill key="t">{emotion.title}</ScrollFill>]} />
+            </h3>
+            <Reveal className="mt-10">
+              <Spec p={emotion} compact />
+            </Reveal>
+          </div>
+          <div className="col-span-12 space-y-10 lg:col-span-5 lg:col-start-8 lg:pt-10">
+            <Reveal>
+              <Frame label="fig. A-307">
+                <FusionDiagram />
+              </Frame>
+            </Reveal>
+            <Reveal>
+              <Outcomes items={emotion.outcomes} />
+            </Reveal>
+          </div>
+        </div>
+      </article>
     </section>
   );
 }

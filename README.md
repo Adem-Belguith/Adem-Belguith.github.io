@@ -26,7 +26,7 @@ All text, numbers and links are in **`src/data/profile.ts`**. Everything there c
 - **GitHub:** set `person.github`. It then appears in the contact section and the structured data.
 - **Photo:** replace `public/images/adem-portrait.jpg`. A larger source image (at least 800 px wide) will look sharper.
 - **Availability:** set `person.availability`. It shows on the cover and in the contact section, and the assistant uses it.
-- **Project order:** `projects` in `profile.ts` and the layout in `ProjectsA.tsx`. The first four get a full plate, the rest a compact block.
+- **Project order:** `projects` in `profile.ts` and the layout in `ProjectsA.tsx`.
 - **CV:** replace `public/documents/Adem_Belguith_CV.pdf`.
 
 ## Structure
