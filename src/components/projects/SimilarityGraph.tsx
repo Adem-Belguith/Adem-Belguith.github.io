@@ -112,7 +112,7 @@ export function SimilarityGraph() {
         </p>
       </div>
       <figcaption className="label mt-3 text-graphite">
-        fig. A-302 — illustration with synthetic vectors, not the real index. The real system
+        fig. A-306 — illustration with synthetic vectors, not the real index. The real system
         used a 0.65 threshold over 5,000+ articles.
       </figcaption>
     </figure>

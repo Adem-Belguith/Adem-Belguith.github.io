@@ -29,11 +29,11 @@ Several copies of an agent can run in one run; each copy gets a number
 | ----- | ------------ | ----------------- | ----------------------------------------- |
 | A-000 | top          | Cover             | src/site/sections/HeroA.tsx, AxonStack.tsx |
 | A-101 | principles   | Principles        | src/site/sections/AboutA.tsx              |
-| A-201 | production   | Production record | src/site/sections/ExperienceA.tsx, SectionDrawing.tsx |
-| A-301 | systems      | Selected systems  | src/site/sections/ProjectsA.tsx, src/components/projects/* |
-| A-401 | toolkit      | Evidence matrix   | src/site/sections/MatrixA.tsx             |
-| A-501 | training     | Qualifications    | src/site/sections/ClosingA.tsx (EducationA) |
-| A-601 | deploy       | Handover          | src/site/sections/ClosingA.tsx (ContactA)  |
+| A-201 | production   | Experience        | src/site/sections/ExperienceA.tsx, SectionDrawing.tsx |
+| A-301 | systems      | Projects          | src/site/sections/ProjectsA.tsx, src/components/projects/* |
+| A-401 | toolkit      | Toolkit           | src/site/sections/MatrixA.tsx             |
+| A-501 | training     | Education         | src/site/sections/ClosingA.tsx (EducationA) |
+| A-601 | deploy       | Contact           | src/site/sections/ClosingA.tsx (ContactA)  |
 
 Facts live in `src/data/profile.ts`. The CV is the source of truth:
 `public/documents/Adem_Belguith_CV.pdf` (French: `Adem_Belguith_CV_FR.pdf`).
@@ -43,7 +43,7 @@ Facts live in `src/data/profile.ts`. The CV is the source of truth:
 1. The CV wins. A number or fact on the site that the CV does not support is a finding.
    The CV is one page, so some projects are left off it for space. DeepEmotion and the
    LegisSearch 0.65 threshold come from Adem's earlier, longer CV and stay (his decision,
-   run 03). The personal projects A-304 to A-307 take their numbers from their own repositories.
+   run 03). The personal projects A-301 to A-304 take their numbers from their own repositories.
 2. The EY client is never named anywhere on the site.
 3. Plain English first, tools second. No semicolons in site copy.
 4. Never invent results, dates, numbers or employers.

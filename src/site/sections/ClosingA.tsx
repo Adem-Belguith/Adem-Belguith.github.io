@@ -8,7 +8,7 @@ import { SheetHead, TitleBlock } from "../Sheet";
 export function EducationA() {
   return (
     <section id="training" aria-label="Education and certifications" className="relative px-5 py-28 md:px-10 md:py-36">
-      <SheetHead sheet="A-501" title="Qualifications" note="Education · certifications · languages" />
+      <SheetHead sheet="A-501" title="Education" note="Degree · certifications · languages" />
       <div className="mt-16 grid grid-cols-12 gap-x-4 gap-y-14 md:mt-20">
         <Reveal className="col-span-12 lg:col-span-6">
           <p className="label text-graphite">{education.period}</p>
@@ -70,7 +70,7 @@ export function ContactA() {
   ];
   return (
     <section id="deploy" aria-label="Contact" className="relative px-5 pt-28 pb-36 md:px-10 md:pt-40">
-      <SheetHead sheet="A-601" title="Handover" note={`Contact · based in ${person.location}`} />
+      <SheetHead sheet="A-601" title="Contact" note={`${person.availability} · based in ${person.location}`} />
 
       <p className="arch-display mt-16 text-[clamp(2.6rem,8.4vw,8.6rem)] md:mt-24">
         <Lines

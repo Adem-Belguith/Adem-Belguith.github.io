@@ -2,7 +2,7 @@
 
 A single-page portfolio, built as a fully static site.
 
-**Stack:** Next.js 16 (static export) · TypeScript · Tailwind CSS 4 · Motion · Three.js via React Three Fiber · Lucide.
+**Stack:** Next.js 16 (static export) · TypeScript · Tailwind CSS 4 · Motion · Lucide.
 
 ## Run it
 
@@ -21,10 +21,12 @@ NEXT_PUBLIC_SITE_URL=https://your-domain.com npm run build
 
 ## Editing content
 
-All text, numbers and links are in **`src/data/profile.ts`**. Everything there comes from the CV or the LinkedIn About text. Change facts in that file, not in the components.
+All text, numbers and links are in **`src/data/profile.ts`**. Everything there comes from the CV, the LinkedIn About text or the projects' own repositories. Change facts in that file, not in the components.
 
 - **GitHub:** set `person.github`. It then appears in the contact section and the structured data.
-- **Photo:** replace `public/images/adem-portrait.png`. A larger source image (at least 800 px wide) will look sharper.
+- **Photo:** replace `public/images/adem-portrait.jpg`. A larger source image (at least 800 px wide) will look sharper.
+- **Availability:** set `person.availability`. It shows on the cover and in the contact section, and the assistant uses it.
+- **Project order:** `projects` in `profile.ts` and the layout in `ProjectsA.tsx`. The first four get a full plate, the rest a compact block.
 - **CV:** replace `public/documents/Adem_Belguith_CV.pdf`.
 
 ## Structure

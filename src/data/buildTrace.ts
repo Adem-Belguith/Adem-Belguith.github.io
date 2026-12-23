@@ -9,6 +9,7 @@
  * visualisation; the steps, findings and fixes are what the agents did.
  */
 import run from "./crewRun.json";
+import { projects } from "./profile";
 
 export type RoleId = "lead" | "research" | "design" | "build" | "copy" | "review";
 
@@ -27,11 +28,11 @@ export const roleOrder: RoleId[] = ["lead", "research", "design", "copy", "revie
 export const sheets: { id: string; code: string; name: string }[] = [
   { id: "top", code: "A-000", name: "Cover" },
   { id: "principles", code: "A-101", name: "Principles" },
-  { id: "production", code: "A-201", name: "Production record" },
-  { id: "systems", code: "A-301", name: "Selected systems" },
-  { id: "toolkit", code: "A-401", name: "Evidence matrix" },
-  { id: "training", code: "A-501", name: "Qualifications" },
-  { id: "deploy", code: "A-601", name: "Handover" },
+  { id: "production", code: "A-201", name: "Experience" },
+  { id: "systems", code: "A-301", name: "Projects" },
+  { id: "toolkit", code: "A-401", name: "Toolkit" },
+  { id: "training", code: "A-501", name: "Education" },
+  { id: "deploy", code: "A-601", name: "Contact" },
 ];
 const secOf = (code: string | null | undefined) => sheets.find((s) => s.code === code)?.id ?? null;
 
@@ -104,6 +105,20 @@ export const trace: TraceStep[] = sheets.flatMap((sh) => {
 });
 
 /** A finding that was accepted and fixed, as the replay shows it. */
+/**
+ * The projects as they were numbered (A-301 to A-307) when run 03 was
+ * recorded. They were reordered afterwards. The record itself is not edited:
+ * its selectors are pointed at the same project's new place here, and the
+ * /build page says how the old numbers map to the new ones.
+ */
+const platesInRun = ["agrinovaiq", "legissearch", "deepemotion", "cause-or-coincidence", "power-of-the-picture", "what-a-listing-is-worth", "small-model-right-tools"];
+const currentTarget = (selector?: string) => selector?.replace(/^#systems article:nth-of-type\((\d+)\)/, (all, n) => (platesInRun[Number(n) - 1] ? `#${platesInRun[Number(n) - 1]}` : all));
+/** Old plate number, project, new plate number. */
+export const renumbered = platesInRun.map((id, i) => {
+  const p = projects.find((x) => x.id === id)!;
+  return { was: `A-30${i + 1}`, title: p.title, now: `A-3${p.index}` };
+});
+
 export type Fix = { id: string; sec: string; target: string; found: string; fixed: string; finder: string; fixer: string; commit: string };
 
 export const fixes: Fix[] = findings
@@ -113,7 +128,7 @@ export const fixes: Fix[] = findings
   .map((f) => ({
     id: f.id,
     sec: secOf(f.sheet) ?? "top",
-    target: f.selector ?? `#${secOf(f.sheet) ?? "top"}`,
+    target: currentTarget(f.selector) ?? `#${secOf(f.sheet) ?? "top"}`,
     found: f.text.replace(/\.$/, ""),
     fixed: (f.fixed ?? "").replace(/\.$/, ""),
     finder: f.agent,

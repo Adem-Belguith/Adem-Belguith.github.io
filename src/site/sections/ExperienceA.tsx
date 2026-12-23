@@ -8,7 +8,7 @@ import { SheetHead } from "../Sheet";
 export function ExperienceA() {
   return (
     <section id="production" aria-label="Experience" className="relative px-5 py-28 md:px-10 md:py-40">
-      <SheetHead sheet="A-201" title="Production record" note="Experience · client names and data withheld" />
+      <SheetHead sheet="A-201" title="Experience" note="Client names and data withheld" />
 
       <article id={leadRole.id} className="mt-16 scroll-mt-20 md:mt-24" aria-labelledby="lead-role-a">
         <div className="grid grid-cols-12 items-end gap-x-4 gap-y-8">
@@ -45,7 +45,7 @@ export function ExperienceA() {
           {/* Schedule of outcomes */}
           <Reveal className="col-span-12 lg:col-span-7">
             <table className="w-full border-collapse text-left">
-              <caption className="label mb-3 text-left text-signal">Schedule of outcomes</caption>
+              <caption className="label mb-3 text-left text-signal">Results</caption>
               <thead>
                 <tr className="border-y border-ink/40">
                   <th scope="col" className="label w-14 py-2 font-normal text-graphite">Ref</th>
@@ -72,7 +72,7 @@ export function ExperienceA() {
 
           {/* Scope of work */}
           <div className="col-span-12 lg:col-span-4 lg:col-start-9">
-            <p className="label mb-3 text-signal">Scope of work</p>
+            <p className="label mb-3 text-signal">What I did</p>
             <ol className="border-t border-ink/40">
               {leadRole.points.map((p, i) => (
                 <Reveal as="li" key={i} delay={i * 0.05} className="grid grid-cols-[2.25rem_1fr] border-b border-ink/20 py-3 leading-relaxed">
@@ -121,7 +121,7 @@ export function ExperienceA() {
 
       {/* Earlier roles: a schedule */}
       <div id="earlier-roles" className="mt-28 scroll-mt-20 md:mt-36">
-        <p className="label mb-3 text-signal">Schedule of earlier roles</p>
+        <p className="label mb-3 text-signal">Earlier roles</p>
         <div className="border-t border-ink/40">
           {otherRoles.map((r) => (
             <Reveal key={r.id} className="grid grid-cols-12 gap-x-4 gap-y-3 border-b border-ink/20 py-8">

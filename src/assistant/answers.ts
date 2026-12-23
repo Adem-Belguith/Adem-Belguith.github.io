@@ -55,7 +55,7 @@ export const prepared: Prepared[] = [
     q: "Is Adem available for work?",
     match: /availab|\bhir(e|ing)\b|open to|looking for|notice period|relocat|remote|start date|disponible/i,
     weight: 4,
-    text: `The site doesn't say, so I won't guess. The quickest way to find out is to write to ${person.email}.`,
+    text: `Yes, Adem is open to work. The site doesn't say which roles, places or start date, so the best next step is to write to ${person.email}.`,
     links: links("contact"),
   },
   {

@@ -18,6 +18,8 @@ export const person = {
   lastName: "Belguith",
   role: "Computer Science Engineer — Data & AI",
   location: "Tunis, Tunisia",
+  // Shown on the cover and in the contact section, and used by the assistant.
+  availability: "Open to work",
   email: "adem.belguith@esprit.tn",
   phone: "+216 55 152 906",
   phoneHref: "tel:+21655152906",
@@ -194,8 +196,96 @@ export type Project = {
 
 export const projects: Project[] = [
   {
-    id: "agrinovaiq",
+    id: "small-model-right-tools",
     index: "01",
+    title: "Small Model, Right Tools",
+    kind: "AI agent over real SEC financial filings",
+    year: "2026",
+    problem:
+      "Company accounts are full of traps: fiscal years that end in different months, the same figure filed many times, results restated later. Can a small open model on one cheap GPU answer questions about them like a much stronger model, if it gets the right tools?",
+    approach: [
+      "Loaded the SEC's own filing data for 56 large US companies, 350,000 reported values, and wrote 85 questions whose answers I checked against the published reports.",
+      "Reviewed the table definitions that NVIDIA Auto Ontology drafted, fixed what it got wrong, and turned the certified definitions into business tools the agent calls over MCP: one company's revenue for a period, rankings, breakdowns by segment.",
+      "Ran Qwen 3.5 4B on a free Colab GPU and Claude Haiku on 75 questions kept aside for testing, 3 times each, with the improved tools locked before any test.",
+    ],
+    outcomes: [
+      { value: "+15 pts", label: "more right answers for the small model with better tools (61% to 76%)" },
+      { value: "92%", label: "of comparisons across companies right for the small model, up from 46%" },
+      { value: "½", label: "the cost for Claude Haiku with the tools, at the same 96% accuracy as without them" },
+      { value: "90%", label: "right on 13 new questions written after the tools were locked" },
+    ],
+    tools: ["Python", "SQL", "PostgreSQL", "MCP", "NVIDIA Auto Ontology", "Ollama", "Qwen", "Claude", "Docker", "Google Colab"],
+    link: { href: "https://github.com/Adem-Belguith/sec-filings-agent", label: "Code & full study on GitHub" },
+  },
+  {
+    id: "what-a-listing-is-worth",
+    index: "02",
+    title: "What a Listing Is Worth",
+    kind: "Listing value from place, location, photos, host and reviews",
+    year: "2026",
+    problem:
+      "Two Paris flats a few streets apart can ask very different prices. How much of a listing's value comes from where it is, what it is, how its main photo looks and who runs it, and can one score capture it?",
+    approach: [
+      "Turned 26,759 real Paris Airbnb listings into five groups of signals: the place itself, its location, its main photo read by CLIP, the host's behaviour and guest reviews.",
+      "Trained a LightGBM model to give each listing a nightly value for one standard stay, tested on whole areas of Paris it never saw, with an 80% range around every value.",
+      "Split each value into euros per group with SHAP, and checked the score against real bookings: listings asking well above their value are booked less.",
+    ],
+    outcomes: [
+      { value: "15%", label: "typical error on parts of Paris the model never saw" },
+      { value: "+€60", label: "a night from a stylish main photo over a plain one" },
+      { value: "−16%", label: "bookings for listings asking well above their value" },
+      { value: "27K", label: "real Paris listings and their photos" },
+    ],
+    tools: ["Python", "pandas", "Scikit-learn", "LightGBM", "SHAP", "CLIP", "PyTorch", "Conformal prediction", "Matplotlib", "Jupyter"],
+    link: { href: "https://github.com/Adem-Belguith/airbnb-listing-value", label: "Code & full study on GitHub" },
+  },
+  {
+    id: "cause-or-coincidence",
+    index: "03",
+    title: "Cause or Coincidence",
+    kind: "Causal inference on real Spotify listening data",
+    year: "2026",
+    problem:
+      "Spotify sessions that start from a personalised playlist skip fewer songs. Does the playlist cause that, or would the people who open it have skipped less anyway?",
+    approach: [
+      "Compared like with like across 50,000 real Spotify sessions: each session gets a propensity score, then matching, weighting and a doubly robust estimate remove the difference in who uses the product.",
+      "Ruled out chance with bootstrap intervals, and measured how strong a hidden factor would have to be to change the answer.",
+      "Tested the whole method on simulated data where the true effect is known, including the case where it breaks.",
+    ],
+    outcomes: [
+      { value: "+6.6 pts", label: "real effect on songs listened through (naive said +8.0)" },
+      { value: "~1", label: "fewer skipped song per session" },
+      { value: "2×", label: "bigger effect with shuffle on" },
+      { value: "50K", label: "real Spotify sessions analysed" },
+    ],
+    tools: ["Python", "pandas", "Scikit-learn", "Propensity scores", "Bootstrap", "Matplotlib", "Jupyter"],
+    link: { href: "https://github.com/Adem-Belguith/spotify-propensity-score", label: "Code & full study on GitHub" },
+  },
+  {
+    id: "power-of-the-picture",
+    index: "04",
+    title: "The Power of the Picture",
+    kind: "Personalised artwork, simulated on real tastes and images",
+    year: "2026",
+    problem:
+      "Streaming services show different viewers different pictures for the same film. Does choosing the image for each person really beat finding one best image, and can you tell before running a live test?",
+    approach: [
+      "Gave 610 real MovieLens viewers a taste profile and had CLIP read 1,800 real film images, so each picture is described by what it shows: a couple, a chase, a joke.",
+      "Let a “one best image” policy and a personalised one learn side by side, exploring a little and retraining as simulated plays come in, then tried both on films neither had seen.",
+      "Scored new policies from old logs with off-policy evaluation, and checked the method on 26 million real clicks from a fashion site, where the live result is known.",
+    ],
+    outcomes: [
+      { value: "+28%", label: "more plays than a random image, in simulation (one best image: +15%)" },
+      { value: "+24%", label: "on new films, in simulation, where one best image does no better than random" },
+      { value: "0.504%", label: "click rate predicted from logs alone (the live test got 0.495%)" },
+      { value: "26M", label: "real clicks used to test the method" },
+    ],
+    tools: ["Python", "pandas", "Scikit-learn", "CLIP", "PyTorch", "Contextual bandits", "Off-policy evaluation", "Matplotlib", "Jupyter"],
+    link: { href: "https://github.com/Adem-Belguith/artwork-personalization", label: "Code & full study on GitHub" },
+  },
+  {
+    id: "agrinovaiq",
+    index: "05",
     title: "AgriNovaIQ",
     kind: "Environmental data centralisation & optimisation",
     year: "2025",
@@ -220,7 +310,7 @@ export const projects: Project[] = [
   },
   {
     id: "legissearch",
-    index: "02",
+    index: "06",
     title: "LegisSearch",
     kind: "Semantic search for legislative documents",
     year: "2025",
@@ -240,7 +330,7 @@ export const projects: Project[] = [
   },
   {
     id: "deepemotion",
-    index: "03",
+    index: "07",
     title: "DeepEmotion",
     kind: "Multimodal emotion recognition",
     year: "2025",
@@ -256,94 +346,6 @@ export const projects: Project[] = [
       { value: "+9 pts", label: "over the best single-modality model" },
     ],
     tools: ["CNN", "LSTM", "EfficientNetB0", "MobileNetV2", "Python", "TensorFlow / PyTorch"],
-  },
-  {
-    id: "cause-or-coincidence",
-    index: "04",
-    title: "Cause or Coincidence",
-    kind: "Causal inference on real Spotify listening data",
-    year: "2026",
-    problem:
-      "Spotify sessions that start from a personalised playlist skip fewer songs. Does the playlist cause that, or would the people who open it have skipped less anyway?",
-    approach: [
-      "Compared like with like across 50,000 real Spotify sessions: each session gets a propensity score, then matching, weighting and a doubly robust estimate remove the difference in who uses the product.",
-      "Ruled out chance with bootstrap intervals, and measured how strong a hidden factor would have to be to change the answer.",
-      "Tested the whole method on simulated data where the true effect is known, including the case where it breaks.",
-    ],
-    outcomes: [
-      { value: "+6.6 pts", label: "real effect on songs listened through (naive said +8.0)" },
-      { value: "~1", label: "fewer skipped song per session" },
-      { value: "2×", label: "bigger effect with shuffle on" },
-      { value: "50K", label: "real Spotify sessions analysed" },
-    ],
-    tools: ["Python", "pandas", "Scikit-learn", "Propensity scores", "Bootstrap", "Matplotlib", "Jupyter"],
-    link: { href: "https://github.com/Adem-Belguith/spotify-propensity-score", label: "Code & full study on GitHub" },
-  },
-  {
-    id: "power-of-the-picture",
-    index: "05",
-    title: "The Power of the Picture",
-    kind: "Personalised artwork, simulated on real tastes and images",
-    year: "2026",
-    problem:
-      "Streaming services show different viewers different pictures for the same film. Does choosing the image for each person really beat finding one best image, and can you tell before running a live test?",
-    approach: [
-      "Gave 610 real MovieLens viewers a taste profile and had CLIP read 1,800 real film images, so each picture is described by what it shows: a couple, a chase, a joke.",
-      "Let a “one best image” policy and a personalised one learn side by side, exploring a little and retraining as simulated plays come in, then tried both on films neither had seen.",
-      "Scored new policies from old logs with off-policy evaluation, and checked the method on 26 million real clicks from a fashion site, where the live result is known.",
-    ],
-    outcomes: [
-      { value: "+28%", label: "more plays than a random image, in simulation (one best image: +15%)" },
-      { value: "+24%", label: "on new films, in simulation, where one best image does no better than random" },
-      { value: "0.504%", label: "click rate predicted from logs alone (the live test got 0.495%)" },
-      { value: "26M", label: "real clicks used to test the method" },
-    ],
-    tools: ["Python", "pandas", "Scikit-learn", "CLIP", "PyTorch", "Contextual bandits", "Off-policy evaluation", "Matplotlib", "Jupyter"],
-    link: { href: "https://github.com/Adem-Belguith/artwork-personalization", label: "Code & full study on GitHub" },
-  },
-  {
-    id: "what-a-listing-is-worth",
-    index: "06",
-    title: "What a Listing Is Worth",
-    kind: "Listing value from place, location, photos, host and reviews",
-    year: "2026",
-    problem:
-      "Two Paris flats a few streets apart can ask very different prices. How much of a listing's value comes from where it is, what it is, how its main photo looks and who runs it, and can one score capture it?",
-    approach: [
-      "Turned 26,759 real Paris Airbnb listings into five groups of signals: the place itself, its location, its main photo read by CLIP, the host's behaviour and guest reviews.",
-      "Trained a LightGBM model to give each listing a nightly value for one standard stay, tested on whole areas of Paris it never saw, with an 80% range around every value.",
-      "Split each value into euros per group with SHAP, and checked the score against real bookings: listings asking well above their value are booked less.",
-    ],
-    outcomes: [
-      { value: "15%", label: "typical error on parts of Paris the model never saw" },
-      { value: "+€60", label: "a night from a stylish main photo over a plain one" },
-      { value: "−16%", label: "bookings for listings asking well above their value" },
-      { value: "27K", label: "real Paris listings and their photos" },
-    ],
-    tools: ["Python", "pandas", "Scikit-learn", "LightGBM", "SHAP", "CLIP", "PyTorch", "Conformal prediction", "Matplotlib", "Jupyter"],
-    link: { href: "https://github.com/Adem-Belguith/airbnb-listing-value", label: "Code & full study on GitHub" },
-  },
-  {
-    id: "small-model-right-tools",
-    index: "07",
-    title: "Small Model, Right Tools",
-    kind: "AI agent over real SEC financial filings",
-    year: "2026",
-    problem:
-      "Company accounts are full of traps: fiscal years that end in different months, the same figure filed many times, results restated later. Can a small open model on one cheap GPU answer questions about them like a much stronger model, if it gets the right tools?",
-    approach: [
-      "Loaded the SEC's own filing data for 56 large US companies, 350,000 reported values, and wrote 85 questions whose answers I checked against the published reports.",
-      "Reviewed the table definitions that NVIDIA Auto Ontology drafted, fixed what it got wrong, and turned the certified definitions into business tools the agent calls over MCP: one company's revenue for a period, rankings, breakdowns by segment.",
-      "Ran Qwen 3.5 4B on a free Colab GPU and Claude Haiku on 75 questions kept aside for testing, 3 times each, with the improved tools locked before any test.",
-    ],
-    outcomes: [
-      { value: "+15 pts", label: "more right answers for the small model with better tools (61% to 76%)" },
-      { value: "92%", label: "of comparisons across companies right for the small model, up from 46%" },
-      { value: "½", label: "the cost for Claude Haiku with the tools, at the same 96% accuracy as without them" },
-      { value: "90%", label: "right on 13 new questions written after the tools were locked" },
-    ],
-    tools: ["Python", "SQL", "PostgreSQL", "MCP", "NVIDIA Auto Ontology", "Ollama", "Qwen", "Claude", "Docker", "Google Colab"],
-    link: { href: "https://github.com/Adem-Belguith/sec-filings-agent", label: "Code & full study on GitHub" },
   },
 ];
 

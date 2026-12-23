@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { SiteHeader } from "@/components/SiteHeader";
 import { Coordinates } from "@/site/Coordinates";
 import { DraftingGrid } from "@/site/Sheet";
@@ -10,6 +11,8 @@ import { ProjectsA } from "@/site/sections/ProjectsA";
 import { Assistant } from "@/assistant/Assistant";
 import { BuildTour } from "@/site/BuildTour";
 import { SheetMap } from "@/site/SheetMap";
+
+export const metadata: Metadata = { alternates: { canonical: "/" } };
 
 // "Digital Architect": the portfolio drawn as a set of architectural sheets.
 // Every fact comes from src/data/profile.ts.

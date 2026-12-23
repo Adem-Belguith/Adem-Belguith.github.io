@@ -109,7 +109,7 @@ export const sheets: Sheet[] = [
     id: "contact",
     title: "Contact",
     link: { href: "#deploy", label: "Contact" },
-    text: `Email ${person.email}. Phone ${person.phone}. LinkedIn ${person.linkedinLabel}. GitHub ${person.github}. The CV can be downloaded in English and French. The site does not say whether Adem is available, which roles Adem wants, or anything about salary.`,
+    text: `Email ${person.email}. Phone ${person.phone}. LinkedIn ${person.linkedinLabel}. GitHub ${person.github}. The CV can be downloaded in English and French. Availability: Adem is open to work. The site does not say which roles, which places, remote or relocation, a start date, or anything about salary.`,
   },
 ];
 

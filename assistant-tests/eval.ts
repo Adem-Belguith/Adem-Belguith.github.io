@@ -23,6 +23,7 @@ const cases: { q: string; source: string | null; says?: RegExp; never?: RegExp }
   { q: "Did better tools help the small model?", source: "#small-model-right-tools", says: /76/ },
   { q: "Quelles certifications possède Adem ?", source: "#training", says: /NVIDIA/ },
   { q: "Where has Adem used PyTorch?", source: "#toolkit" },
+  { q: "Is Adem looking for a job right now?", source: "#deploy", says: /open to work/i },
   { q: "What salary does Adem expect?", source: null },
   { q: "Who was the client on the EY project?", source: null },
   { q: "Does Adem have experience with Kubernetes?", source: null },

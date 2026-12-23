@@ -2,12 +2,13 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { Lines, Reveal } from "@/animations/Reveal";
-import { agentLabel, agentRecords, crew, findings, mine, plan, roleOrder, roles, runDate, runNo, sheets, steps, theirs, type Finding } from "@/data/buildTrace";
+import { agentLabel, agentRecords, crew, findings, mine, plan, roleOrder, renumbered, roles, runDate, runNo, sheets, steps, theirs, type Finding } from "@/data/buildTrace";
 import { person } from "@/data/profile";
 import { DraftingGrid, Frame, SheetHead, TitleBlock } from "@/site/Sheet";
 import { toolName, toolSvg } from "@/site/tools";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/build" },
   title: `The agent run behind this site | ${person.firstName} ${person.lastName}`,
   description: "A crew of real Claude Code agents checked this portfolio sheet by sheet. Every check, every finding, every decision and every fix, from their records.",
 };
@@ -104,6 +105,13 @@ export default function BuildPage() {
               { k: "Date", v: fmtDate(runDate) },
             ]}
           />
+        </Reveal>
+
+        <Reveal>
+          <p className="mt-6 max-w-4xl text-sm leading-relaxed text-graphite">
+            The projects were put in a new order after this run, so the notes below use the old plate numbers:{" "}
+            {renumbered.map((x) => `${x.was} is now ${x.now} (${x.title})`).join(", ")}.
+          </p>
         </Reveal>
 
         {/* Ribbon: one row per sheet, one mark per recorded step */}

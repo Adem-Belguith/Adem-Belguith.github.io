@@ -13,13 +13,13 @@ const contexts = [
   { key: "EY · Data & AI", code: "E1", name: "EY — Data & AI Consultant" },
   { key: "EY · NLP & CRM", code: "E2", name: "EY — NLP & CRM Data Analyst" },
   { key: "VARJAK", code: "V1", name: "VARJAK — Web Developer" },
-  { key: "AgriNovaIQ", code: "P1", name: "AgriNovaIQ" },
-  { key: "LegisSearch", code: "P2", name: "LegisSearch" },
-  { key: "DeepEmotion", code: "P3", name: "DeepEmotion" },
-  { key: "Cause or Coincidence", code: "P4", name: "Cause or Coincidence" },
-  { key: "The Power of the Picture", code: "P5", name: "The Power of the Picture" },
-  { key: "What a Listing Is Worth", code: "P6", name: "What a Listing Is Worth" },
-  { key: "Small Model, Right Tools", code: "P7", name: "Small Model, Right Tools" },
+  { key: "Small Model, Right Tools", code: "P1", name: "Small Model, Right Tools" },
+  { key: "What a Listing Is Worth", code: "P2", name: "What a Listing Is Worth" },
+  { key: "Cause or Coincidence", code: "P3", name: "Cause or Coincidence" },
+  { key: "The Power of the Picture", code: "P4", name: "The Power of the Picture" },
+  { key: "AgriNovaIQ", code: "P5", name: "AgriNovaIQ" },
+  { key: "LegisSearch", code: "P6", name: "LegisSearch" },
+  { key: "DeepEmotion", code: "P7", name: "DeepEmotion" },
 ];
 
 export function MatrixA() {
@@ -36,7 +36,7 @@ export function MatrixA() {
 
   return (
     <section id="toolkit" aria-label="Technical skills" className="relative px-5 py-28 md:px-10 md:py-40">
-      <SheetHead sheet="A-401" title="Evidence matrix" note="Toolkit · where each tool was actually used" />
+      <SheetHead sheet="A-401" title="Toolkit" note="Where each tool was actually used" />
 
       <div className="mt-16 grid grid-cols-12 gap-x-4 gap-y-10 md:mt-24">
         {/* Legend */}

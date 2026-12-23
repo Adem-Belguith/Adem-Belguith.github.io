@@ -32,6 +32,10 @@ export function HeroA() {
             </p>
             <p className="col-span-12 text-[0.95rem] leading-relaxed text-graphite md:col-span-5">
               Computer science engineer specialised in data science and AI. Most recently Data &amp; AI Consultant at EY, Tunis.
+              <a href="#deploy" className="link-underline mt-2 flex w-fit items-center gap-2 text-ink">
+                <span aria-hidden className="size-2 rounded-full bg-signal" />
+                {person.availability}
+              </a>
             </p>
           </div>
         </div>
@@ -48,7 +52,7 @@ export function HeroA() {
               { k: "Drawn by", v: `${person.firstName} ${person.lastName}` },
               { k: "Discipline", v: "Data & AI engineering" },
               { k: "Location", v: "Tunis, TN" },
-              { k: "Sheets", v: "A-000 — A-601" },
+              { k: "Status", v: <span className="text-signal">{person.availability}</span> },
               { k: "Rev.", v: "2026" },
             ]}
           />

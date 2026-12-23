@@ -63,7 +63,7 @@ export function ToolsGap() {
         </motion.div>
       </div>
       <figcaption className="label mt-3 text-graphite">
-        fig. A-307 — the 62 test questions both sets of tools answered, each 3 times
+        fig. A-301 — the 62 test questions both sets of tools answered, each 3 times
       </figcaption>
     </figure>
   );

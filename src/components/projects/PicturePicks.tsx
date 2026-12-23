@@ -109,7 +109,7 @@ export function PicturePicks() {
         </div>
       </div>
       <figcaption className="label mt-3 text-graphite">
-        fig. A-305 — share of viewers who press play, simulated on real tastes and real film images
+        fig. A-304 — share of viewers who press play, simulated on real tastes and real film images
       </figcaption>
     </figure>
   );
