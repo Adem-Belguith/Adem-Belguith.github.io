@@ -31,9 +31,6 @@ jobs:
           # Used for social previews (Open Graph) and canonical URLs.
           NEXT_PUBLIC_SITE_URL: https://adem-belguith.github.io
           NEXT_TELEMETRY_DISABLED: 1
-          # Address of the assistant's Worker (Settings > Secrets and variables >
-          # Actions > Variables). Without it, only the prepared answers are used.
-          NEXT_PUBLIC_ASSISTANT_URL: ${{ vars.ASSISTANT_URL }}
       # Stops GitHub from running Jekyll, which would hide the _next folder.
       - run: touch out/.nojekyll
       - uses: actions/upload-pages-artifact@v4

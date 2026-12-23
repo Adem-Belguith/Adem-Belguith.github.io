@@ -1,29 +1,18 @@
 # Assistant Worker
 
-Answers free questions with a Workers AI model on Cloudflare's free plan. Until it is deployed, the site uses its prepared answers.
+Answers free questions with a Workers AI model on Cloudflare's free plan. If it fails or runs out, the site uses its prepared answers.
 
-## Set up
+## How it is deployed
 
-1. Create a free account at [cloudflare.com](https://www.cloudflare.com). Stay on the Workers **Free** plan, so that going over the daily allowance gives an error and never a bill.
-2. From this folder, sign in and deploy:
+Cloudflare builds this folder from the `main` branch on every push (Workers & Pages > portfolio-assistant), on the Workers **Free** plan, so going over the daily allowance gives an error and never a bill. The site finds it through `assistantUrl` in `src/assistant/config.ts`. Set that to `""` to switch the AI off.
 
-   ```bash
-   cd worker
-   npx wrangler@4 login
-   npx wrangler@4 deploy
-   ```
+To score it after changing the facts, the rules or the model, from the project's main folder:
 
-   The last lines show the address, like `https://portfolio-assistant.your-name.workers.dev`.
-3. Score it before visitors see it. From the project's main folder:
+```bash
+ASSISTANT_URL=https://portfolio-assistant.adembg0.workers.dev npm run eval
+```
 
-   ```bash
-   ASSISTANT_URL=https://portfolio-assistant.your-name.workers.dev npm run eval
-   ```
-
-   In PowerShell: `$env:ASSISTANT_URL="https://..."; npm run eval`
-4. On GitHub, open the repository's **Settings > Secrets and variables > Actions > Variables** and add `ASSISTANT_URL` with that address. Run the deploy workflow again.
-
-Deploy the Worker again whenever `profile.ts` changes, because its facts are bundled in.
+In PowerShell: `$env:ASSISTANT_URL="https://..."; npm run eval`. Read the answers too: the score only checks the source and the key figure.
 
 ## What keeps it honest
 
