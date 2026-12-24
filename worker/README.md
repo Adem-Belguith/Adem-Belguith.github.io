@@ -21,7 +21,7 @@ In PowerShell: `$env:ASSISTANT_URL="https://..."; npm run eval`. Read the answer
 
 ## Click counts
 
-The opening scene adds one to a daily total when it is shown, when a visitor picks a button, scrolls past or does nothing, and when the replay is skipped or finished. Only the day, the event and the number are kept. To read them: Cloudflare dashboard > Durable Objects > the `Counter` namespace > Data Studio, open the object named `site`, table `clicks`.
+The opening scene adds one to a daily total when it is shown, when a visitor picks a button, scrolls past or does nothing, and when the replay is skipped or finished. Only the day, the event and the number are kept. To read them: Cloudflare dashboard > Durable Objects > the `Counter` namespace > Data Studio, type `site`, pick "Use this name" from the list, press Explore, then double-click the table `clicks`. Days are in UTC.
 
 Visits, countries and referrers are in Cloudflare Web Analytics (Observability > Analytics > Web analytics), which uses no cookies. Its script tag is in `src/app/layout.tsx`.
 
