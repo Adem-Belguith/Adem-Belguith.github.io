@@ -41,6 +41,7 @@ export function usePoke(ms = 2300) {
 export function Opening({ choice, onChoose }: { choice: Choice | null; onChoose: (c: Choice, alone?: boolean) => void }) {
   // The door is drawn first, then he walks out of it, then the colour goes on.
   const [door, setDoor] = useState(false);
+  const [out, setOut] = useState(false);
   const [stopped, setStopped] = useState(false);
   const [arrived, setArrived] = useState(false);
   const [wait, setWait] = useState<Act>({ mood: "answering", line: HELLO });
@@ -59,10 +60,27 @@ export function Opening({ choice, onChoose }: { choice: Choice | null; onChoose:
   }, []);
 
   useEffect(() => {
-    // The door has been drawing since the page was first painted.
-    const painted = performance.getEntriesByName("first-contentful-paint")[0]?.startTime ?? performance.now();
-    const t = window.setTimeout(() => setDoor(true), Math.max(60, painted + 1150 - performance.now()));
-    return () => window.clearTimeout(t);
+    // The door starts drawing before this code has loaded, so ask it when it is done.
+    let left = false;
+    let frame = 0;
+    const lines = box.current?.querySelector(".opening-door")?.getAnimations({ subtree: true }) ?? [];
+    Promise.allSettled(lines.map((a) => a.finished)).then(() => {
+      if (left) return;
+      setDoor(true);
+      // He steps out once it is well open, not through it.
+      const leaf = box.current?.querySelector(".opening-leaf");
+      const since = performance.now();
+      const look = () => {
+        const swung = Number(leaf?.getAnimations()[0]?.currentTime ?? 0);
+        if (swung > 240 || performance.now() - since > 1200) setOut(true);
+        else frame = requestAnimationFrame(look);
+      };
+      frame = requestAnimationFrame(look);
+    });
+    return () => {
+      left = true;
+      cancelAnimationFrame(frame);
+    };
   }, []);
 
   // The plan unrolls from where he stands.
@@ -96,7 +114,7 @@ export function Opening({ choice, onChoose }: { choice: Choice | null; onChoose:
   else if (hover === "portfolio") act = { mood: "pointing", line: "In a hurry? Straight to the work." };
 
   const talking = arrived || !!choice || busy;
-  const shown = door || talking;
+  const shown = out || talking;
   const figure = { crop: "full", enter: !talking, mood: talking ? act.mood : "idle", flip: talking && act.mood === "pointing", watch: 1400 } as const;
   const over = (c: Choice) => ({
     onPointerEnter: () => setHover(c),
