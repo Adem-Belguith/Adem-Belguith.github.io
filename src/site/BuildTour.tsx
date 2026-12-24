@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { TOUR_DONE, TOUR_EVENT } from "@/animations/gate";
 import { MiniAdem, type Mood } from "@/assistant/MiniAdem";
+import { count, type Count } from "./count";
 import { Opening, usePoke, type Choice } from "./Opening";
 import { toolName, toolSvg, toolTip } from "./tools";
 import Link from "next/link";
@@ -58,8 +59,11 @@ export function BuildTour() {
   const [choice, setChoice] = useState<Choice | null>(null);
   const speedRef = useRef(1);
   const skipRef = useRef<() => void>(() => {});
-  const chooseRef = useRef<(c: Choice) => void>(() => {});
-  const onChoose = useCallback((c: Choice) => chooseRef.current(c), []);
+  // The first answer counts, and only once.
+  const chooseRef = useRef<(c: Choice, how: Count) => void>(() => {});
+  const onChoose = useCallback((c: Choice, alone?: boolean) => {
+    chooseRef.current(c, c === "watch" ? "2_chose_watch" : alone ? "5_left_alone" : "3_chose_portfolio");
+  }, []);
   const layerRef = useRef<HTMLDivElement>(null);
   const wiresRef = useRef<SVGSVGElement>(null);
 
@@ -526,21 +530,30 @@ export function BuildTour() {
     // While the replay runs, the page scrolls itself; scrolling is handed back in finish().
     // On the opening scene a scroll means "show me the page".
     let greeting = false;
+    const pass = () => {
+      greeting = false;
+      chooseRef.current("portfolio", "4_scrolled_past");
+    };
+    const skip = () => {
+      if (finished) return;
+      count(greeting ? "4_scrolled_past" : "6_replay_skipped");
+      finish(true);
+    };
     const block = (e: Event) => {
       e.preventDefault();
       if (!greeting) return;
       // A finger always moves a little during a tap, so wait for a real swipe.
-      if (e instanceof WheelEvent || Math.abs((e as TouchEvent).touches[0].clientY - touchY) > 40) chooseRef.current("portfolio");
+      if (e instanceof WheelEvent || Math.abs((e as TouchEvent).touches[0].clientY - touchY) > 40) pass();
     };
     let touchY = 0;
     const onTouch = (e: TouchEvent) => {
       touchY = e.touches[0].clientY;
     };
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") finish(true);
+      if (e.key === "Escape") skip();
       // Space presses the buttons there.
       else if (greeting && e.key === " ") return;
-      else if (greeting && ["ArrowDown", "PageDown", "End"].includes(e.key)) chooseRef.current("portfolio");
+      else if (greeting && ["ArrowDown", "PageDown", "End"].includes(e.key)) pass();
       else if (["ArrowDown", "ArrowUp", "PageDown", "PageUp", " ", "Home", "End"].includes(e.key)) e.preventDefault();
     };
     const release = () => {
@@ -583,10 +596,14 @@ export function BuildTour() {
         instant ? 0 : 700,
       );
       if (instant) window.scrollTo({ top: 0, behavior: "instant" });
-      else window.dispatchEvent(new Event(TOUR_DONE));
+      else {
+        window.dispatchEvent(new Event(TOUR_DONE));
+        count("7_replay_finished");
+      }
       window.setTimeout(() => setPhase("off"), instant ? 50 : 5200);
     };
-    skipRef.current = () => finish(true);
+
+    skipRef.current = skip;
 
     window.addEventListener("wheel", block, { passive: false });
     window.addEventListener("touchmove", block, { passive: false });
@@ -598,9 +615,16 @@ export function BuildTour() {
       const replay = new URL(location.href).searchParams.has("tour");
       if (!replay) {
         greeting = true;
+        count("1_opening_shown");
         setGreeted(true);
         setPhase("hello");
-        const picked = await new Promise<Choice>((res) => (chooseRef.current = res));
+        const picked = await new Promise<Choice>((res) => {
+          chooseRef.current = (c, how) => {
+            chooseRef.current = () => {};
+            count(how);
+            res(c);
+          };
+        });
         if (!live()) throw ABORT;
         greeting = false;
         setChoice(picked);

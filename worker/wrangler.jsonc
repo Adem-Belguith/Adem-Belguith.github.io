@@ -12,5 +12,8 @@
     "ALLOWED_ORIGINS": "https://adem-belguith.github.io,http://localhost:3000"
   },
   // 8 questions a minute per visitor.
-  "ratelimits": [{ "name": "LIMIT", "namespace_id": "1001", "simple": { "limit": 8, "period": 60 } }]
+  "ratelimits": [{ "name": "LIMIT", "namespace_id": "1001", "simple": { "limit": 8, "period": 60 } }],
+  // Daily totals of clicks in the opening scene. SQLite storage is on the free plan.
+  "durable_objects": { "bindings": [{ "name": "COUNTS", "class_name": "Counter" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Counter"] }]
 }

@@ -94,6 +94,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
         {children}
+        {/* Visit counts without cookies. The token only names the site, it is not a secret. */}
+        {process.env.NODE_ENV === "production" && (
+          <script type="module" defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "690c6c55d8d149438aa4b727226a74d4", "spa": false}' />
+        )}
       </body>
     </html>
   );

@@ -1,16 +1,20 @@
 import { MAX_QUESTION } from "../src/assistant/config.ts";
 import { linkFor, sheets, type Link } from "../src/assistant/knowledge.ts";
 import { pickNotes, type Note } from "../src/assistant/notes.ts";
+import { EVENTS } from "./counter.ts";
+
+export { Counter } from "./counter.ts";
 
 /**
  * The assistant's backend: a Cloudflare Worker that answers questions with a
  * free Workers AI model, using only the facts in knowledge.ts. It stores and
- * logs nothing. Any failure returns an error, and the site then falls back to
- * its prepared answers.
+ * logs no questions. Any failure returns an error, and the site then falls back to
+ * its prepared answers. `/count` adds one to a daily total (counter.ts).
  */
 type Env = {
   AI: { run(model: string, input: unknown): Promise<unknown> };
   LIMIT: { limit(o: { key: string }): Promise<{ success: boolean }> };
+  COUNTS?: { idFromName(name: string): unknown; get(id: unknown): { fetch(url: string, init: { method: string; body: string }): Promise<Response> } };
   MODEL: string;
   ALLOWED_ORIGINS: string;
 };
@@ -94,7 +98,22 @@ const worker = {
     if (request.method === "OPTIONS") return new Response(null, { status: 204, headers });
     if (request.method !== "POST") return send(405, { error: "method" });
 
-    const { success } = await env.LIMIT.limit({ key: request.headers.get("CF-Connecting-IP") ?? "unknown" });
+    const visitor = request.headers.get("CF-Connecting-IP") ?? "unknown";
+    if (new URL(request.url).pathname === "/count") {
+      const event = (await request.text()).slice(0, 40);
+      if (!EVENTS.includes(event)) return send(400, { error: "event" });
+      // Its own limit, so counting never uses up someone's questions.
+      const { success } = await env.LIMIT.limit({ key: `count:${visitor}` });
+      if (!success || !env.COUNTS) return send(429, { error: "rate" });
+      try {
+        await env.COUNTS.get(env.COUNTS.idFromName("site")).fetch("https://counter/", { method: "POST", body: event });
+      } catch {
+        return send(503, { error: "count" });
+      }
+      return new Response(null, { status: 204, headers });
+    }
+
+    const { success } = await env.LIMIT.limit({ key: visitor });
     if (!success) return send(429, { error: "rate" });
 
     let question: unknown;

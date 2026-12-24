@@ -5,7 +5,9 @@ import { closestAnswer, exactAnswer, prepared, starters } from "../src/assistant
 import { followUps, next } from "../src/assistant/followUps.ts";
 import { sheets } from "../src/assistant/knowledge.ts";
 import { notes, pickNotes } from "../src/assistant/notes.ts";
-import worker, { figuresHold, parse } from "../worker/index.ts";
+// @ts-expect-error the installed Node types are older than this module
+import { DatabaseSync } from "node:sqlite";
+import worker, { Counter, figuresHold, parse } from "../worker/index.ts";
 
 const label = (q: string) => closestAnswer(q)?.links[0]?.label ?? null;
 
@@ -133,4 +135,18 @@ test("suggested questions are tested, lead somewhere and are not repeated", () =
 
 test("stray punctuation around a source is removed", () => {
   assert.equal(parse("Used at EY., [[ey-data-ai]]")?.text, "Used at EY.");
+});
+
+test("clicks are counted per day, and nothing else is accepted", async () => {
+  const db = new DatabaseSync(":memory:");
+  const counter = new Counter({ storage: { sql: { exec: (q, ...v) => db.prepare(q).run(...(v as string[])) } } });
+  const COUNTS = { idFromName: (n: string) => n, get: () => ({ fetch: (u: string, i: { method: string; body: string }) => counter.fetch(new Request(u, i)) }) };
+  const e = { ...env(chat("")), COUNTS };
+  const click = (body: string, origin = "https://adem-belguith.github.io") => worker.fetch(new Request("https://w.dev/count", { method: "POST", headers: { Origin: origin }, body }), e);
+  assert.equal((await click("2_chose_watch")).status, 204);
+  assert.equal((await click("2_chose_watch")).status, 204);
+  assert.equal((await click("'; DROP TABLE clicks")).status, 400);
+  assert.equal((await click("2_chose_watch", "https://evil.example")).status, 403);
+  const rows = db.prepare("SELECT * FROM clicks").all().map((r: object) => ({ ...r }));
+  assert.deepEqual(rows, [{ day: new Date().toISOString().slice(0, 10), event: "2_chose_watch", times: 2 }]);
 });

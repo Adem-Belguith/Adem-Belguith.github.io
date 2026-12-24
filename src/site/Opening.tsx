@@ -38,7 +38,7 @@ export function usePoke(ms = 2300) {
  * crew's run. The answer unrolls his plan, which becomes the page. With no answer he knocks on the screen, then opens the
  * portfolio, so nobody is left waiting.
  */
-export function Opening({ choice, onChoose }: { choice: Choice | null; onChoose: (c: Choice) => void }) {
+export function Opening({ choice, onChoose }: { choice: Choice | null; onChoose: (c: Choice, alone?: boolean) => void }) {
   // The door is drawn first, then he walks out of it, then the colour goes on.
   const [door, setDoor] = useState(false);
   const [stopped, setStopped] = useState(false);
@@ -77,7 +77,7 @@ export function Opening({ choice, onChoose }: { choice: Choice | null; onChoose:
       at(2600, () => setWait({ mood: "idle", line: HELLO })),
       at(4400, () => setWait({ mood: "knocking", line: "Knock knock. Anyone there?" })),
       at(6900, () => setWait({ mood: "pointing", line: "No problem. Here is the portfolio." })),
-      at(8400, () => onChoose("portfolio")),
+      at(8400, () => onChoose("portfolio", true)),
     ];
     return () => timers.forEach((t) => window.clearTimeout(t));
   }, [arrived, busy, choice, onChoose]);
