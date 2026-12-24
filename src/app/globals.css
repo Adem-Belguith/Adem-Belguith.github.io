@@ -1657,6 +1657,8 @@ html.tour-pre .sheet-map {
   }
 }
 /* The replay takes over the whole page. */
+/* Not drawn during the replay, so Mini Adem walks in once it ends. */
+html.building .ma-cover,
 html.building .assistant-launcher,
 html.building .assistant-panel {
   display: none;
