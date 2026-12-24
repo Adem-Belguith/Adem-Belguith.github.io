@@ -281,6 +281,8 @@
  * ------------------------------------------------------------------ */
 html.tour-pre main {
   visibility: hidden;
+  /* Not seen yet, so its large fonts wait until the opening scene has its code. */
+  --font-serif: "Times New Roman", serif;
 }
 html.building .xhair,
 html.building .scroll-scale {
@@ -505,8 +507,11 @@ html.building [data-b].built {
 
 /* Opening scene (src/site/Opening.tsx): he stands on a ground line, the crew waits on it. */
 .opening {
-  display: flex;
+  display: none;
   outline: none;
+}
+html.building:not(.replaying) .opening {
+  display: flex;
 }
 .opening-stage {
   position: relative;

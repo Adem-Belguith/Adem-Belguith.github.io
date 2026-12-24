@@ -53,8 +53,15 @@ export function Opening({ choice, onChoose }: { choice: Choice | null; onChoose:
   // Any key or click below works without a mouse, so start the keyboard here.
   useEffect(() => box.current?.focus({ preventScroll: true }), []);
 
+  // Now fetch the page's serif fonts, which globals.css holds back until here.
   useEffect(() => {
-    const t = window.setTimeout(() => setDoor(true), 1150);
+    for (const f of document.fonts) if (/newsreader/i.test(f.family)) f.load().catch(() => {});
+  }, []);
+
+  useEffect(() => {
+    // The door has been drawing since the page was first painted.
+    const painted = performance.getEntriesByName("first-contentful-paint")[0]?.startTime ?? performance.now();
+    const t = window.setTimeout(() => setDoor(true), Math.max(60, painted + 1150 - performance.now()));
     return () => window.clearTimeout(t);
   }, []);
 
@@ -97,6 +104,7 @@ export function Opening({ choice, onChoose }: { choice: Choice | null; onChoose:
     onFocus: () => setHover(c),
     onBlur: () => setHover(null),
     onClick: () => onChoose(c),
+    "data-choice": c,
   });
 
   return (

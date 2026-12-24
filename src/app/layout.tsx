@@ -9,6 +9,8 @@ const newsreader = Newsreader({
   style: ["normal", "italic"],
   axes: ["opsz"],
   display: "swap",
+  // Large, and not on the opening scene: it must not hold back the code that is.
+  preload: false,
 });
 
 const hanken = Hanken_Grotesk({
@@ -77,7 +79,8 @@ const jsonLd = {
 
 // Decides, before first paint, whether the build replay runs: once per tab,
 // homepage only, never with reduced motion or when opening a #section link. `?tour` forces a replay.
-const tourGate = `try{var d=document.documentElement,p=location.pathname,q=location.search.indexOf('tour')>-1,ok=(p==='/'||p==='/index.html')&&!matchMedia('(prefers-reduced-motion: reduce)').matches;if(ok&&(q||(!location.hash&&!sessionStorage.getItem('a-toured'))))d.classList.add('building','tour-pre')}catch(e){}`;
+// A click on the opening scene before the code has loaded is kept in __choice.
+const tourGate = `try{var d=document.documentElement,p=location.pathname,q=location.search.indexOf('tour')>-1,ok=(p==='/'||p==='/index.html')&&!matchMedia('(prefers-reduced-motion: reduce)').matches;if(ok&&(q||(!location.hash&&!sessionStorage.getItem('a-toured')))){d.classList.add('building','tour-pre');if(q)d.classList.add('replaying');addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-choice]');if(b&&!window.__choice)window.__choice=b.dataset.choice},true)}}catch(e){}`;
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (

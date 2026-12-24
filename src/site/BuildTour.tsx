@@ -48,7 +48,9 @@ export function replayBuild() {
 }
 
 export function BuildTour() {
-  const [phase, setPhase] = useState<Phase>("off");
+  // The opening scene is in the static page, so its door is drawn before any
+  // code has loaded. CSS hides it unless the gate script chose to show it.
+  const [phase, setPhase] = useState<Phase>("hello");
   const [speed, setSpeed] = useState(1);
   const [progress, setProgress] = useState({ built: 0, total: 1 });
   const [busy, setBusy] = useState<string[]>([]);
@@ -73,7 +75,10 @@ export function BuildTour() {
 
   useEffect(() => {
     const root = document.documentElement;
-    if (!root.classList.contains("building")) return;
+    if (!root.classList.contains("building")) {
+      queueMicrotask(() => setPhase("off"));
+      return;
+    }
 
     const me = ++engineSeq;
     let alive = true;
@@ -624,6 +629,8 @@ export function BuildTour() {
             count(how);
             res(c);
           };
+          const early = (window as { __choice?: Choice }).__choice;
+          if (early) onChoose(early);
         });
         if (!live()) throw ABORT;
         greeting = false;
@@ -685,7 +692,7 @@ export function BuildTour() {
       wires.replaceChildren();
       for (const s of stamps) s.remove();
     };
-  }, []);
+  }, [onChoose]);
 
   if (phase === "off") return <TourLayers layerRef={layerRef} wiresRef={wiresRef} />;
 

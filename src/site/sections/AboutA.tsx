@@ -38,6 +38,7 @@ function Plate() {
               src={person.portrait}
               alt={`Portrait of ${person.firstName} ${person.lastName}`}
               fill
+              fetchPriority="low"
               sizes="(min-width: 768px) 400px, 90vw"
               className="object-cover"
             />
