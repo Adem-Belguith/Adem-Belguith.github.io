@@ -48,7 +48,7 @@ public/
 
 ## First visit
 
-Once per tab, on wide screens with motion allowed, Mini Adem opens the site (`src/site/Opening.tsx`) and asks whether to watch the highlights of the agents' run (`BuildTour.tsx`). Scrolling, Esc or no answer opens the page. `/?tour=1` plays the whole run. The gate is the inline script in `src/app/layout.tsx`.
+Once per tab, on any screen with motion allowed, Mini Adem opens the site (`src/site/Opening.tsx`) and asks whether to watch the agents' run (`BuildTour.tsx`). Scrolling, Esc or no answer opens the page. `/?tour=1` starts the run without asking. The gate is the inline script in `src/app/layout.tsx`.
 
 ## Assistant
 

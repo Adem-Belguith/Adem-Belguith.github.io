@@ -35,7 +35,7 @@ export function usePoke(ms = 2300) {
 /**
  * First visit: a door draws itself on the empty sheet, Mini Adem steps out of
  * it as a line drawing and is coloured in, then asks whether to play the
- * crew's highlights. The answer unrolls his plan, which becomes the page. With no answer he knocks on the screen, then opens the
+ * crew's run. The answer unrolls his plan, which becomes the page. With no answer he knocks on the screen, then opens the
  * portfolio, so nobody is left waiting.
  */
 export function Opening({ choice, onChoose }: { choice: Choice | null; onChoose: (c: Choice) => void }) {
@@ -156,15 +156,15 @@ export function Opening({ choice, onChoose }: { choice: Choice | null; onChoose:
           <p key={talking ? act.line : ""} className={`opening-bubble ${talking ? "" : "invisible"}`} aria-live="polite">
             {talking ? act.line : HELLO}
           </p>
-          <div className="mt-7 flex flex-wrap gap-3">
+          <div className="opening-choices">
             <button type="button" className="label cursor-pointer bg-signal px-7 py-5 text-[0.85rem] text-paper transition-colors hover:bg-ink" {...over("watch")}>
-              Watch · 20 sec
+              Watch the agents · 3 min
             </button>
             <button type="button" className="label cursor-pointer border border-ink/60 px-7 py-5 text-[0.85rem] transition-colors hover:border-signal hover:text-signal" {...over("portfolio")}>
               Go to the portfolio
             </button>
           </div>
-          <p className="label mt-5 text-graphite">
+          <p className="opening-note label mt-5 text-graphite">
             Replay of a real run · {crew.length} agents · {findings.length} findings
           </p>
         </div>

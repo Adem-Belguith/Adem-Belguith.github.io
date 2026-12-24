@@ -9,15 +9,14 @@ import Link from "next/link";
 import { brief, crew, findings, fixes, plan, roleOrder, roles, runNo, sheets, trace, type Fix, type RoleId, type TraceStep } from "@/data/buildTrace";
 
 /**
- * Crew replay. On a first visit (wide screens, motion allowed) the page
+ * Crew replay. On a first visit (motion allowed) the page
  * starts as a set of empty, hatched sheets, and the real crew run recorded
  * in src/data/crewRun.json plays over it: the lead starts the agents, each
  * agent's tool passes over the blocks of the sheets it checked (with its
  * recorded note), every finding that was fixed is flagged by the agent that
  * found it and fixed by the agent that fixed it (with its commit), and the
  * reviewer stamps each sheet. A first visit opens with Mini Adem asking
- * whether to watch (Opening.tsx) and plays the highlights only: the cover and
- * one finding with its fix. `?tour` plays the whole run. The cursor paths are drawn; the notes,
+ * whether to watch (Opening.tsx). `?tour` starts the run without asking. The cursor paths are drawn; the notes,
  * findings and fixes are what the agents recorded.
  *
  * The decision to run is taken by a tiny inline script in layout.tsx before
@@ -31,8 +30,6 @@ const SEEN_KEY = "a-toured";
 let engineSeq = 0;
 
 type Phase = "off" | "hello" | "intro" | "run" | "done";
-// The finding shown in the highlights: its fix is a figure anyone can see.
-const HIGHLIGHT = "copy-01#2";
 type Block = { el: HTMLElement; grp: number; sec: string };
 type LogLine = { n: number; role: RoleId; who: string; text: string };
 type Agent = { id: string; role: RoleId; label: string; el: HTMLElement; x: number; y: number; slot: number };
@@ -56,8 +53,8 @@ export function BuildTour() {
   const [busy, setBusy] = useState<string[]>([]);
   const [issues, setIssues] = useState({ found: 0, fixed: 0 });
   const [log, setLog] = useState<LogLine[]>([]);
-  // Only the highlights, after the opening scene.
-  const [short, setShort] = useState(false);
+  // Mini Adem has introduced the crew, so the title sheet is not needed.
+  const [greeted, setGreeted] = useState(false);
   const [choice, setChoice] = useState<Choice | null>(null);
   const speedRef = useRef(1);
   const skipRef = useRef<() => void>(() => {});
@@ -514,7 +511,7 @@ export function BuildTour() {
         moveAgent(lead, cx - 9, cy - 11, 700),
         ...ring.map((a, i) => {
           const t = (i / ring.length) * Math.PI * 2 - Math.PI / 2;
-          return moveAgent(a, cx + Math.cos(t) * 230 - 9, cy + Math.sin(t) * 150 - 11, 800);
+          return moveAgent(a, cx + Math.cos(t) * Math.min(230, innerWidth * 0.36) - 9, cy + Math.sin(t) * 150 - 11, 800);
         }),
       ]);
       ring.forEach((a) => wire({ x: lead.x + 6, y: lead.y + 8 }, { x: a.x + 6, y: a.y + 8 }, a.role));
@@ -531,7 +528,13 @@ export function BuildTour() {
     let greeting = false;
     const block = (e: Event) => {
       e.preventDefault();
-      if (greeting) chooseRef.current("portfolio");
+      if (!greeting) return;
+      // A finger always moves a little during a tap, so wait for a real swipe.
+      if (e instanceof WheelEvent || Math.abs((e as TouchEvent).touches[0].clientY - touchY) > 40) chooseRef.current("portfolio");
+    };
+    let touchY = 0;
+    const onTouch = (e: TouchEvent) => {
+      touchY = e.touches[0].clientY;
     };
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") finish(true);
@@ -543,6 +546,7 @@ export function BuildTour() {
     const release = () => {
       window.removeEventListener("wheel", block);
       window.removeEventListener("touchmove", block);
+      window.removeEventListener("touchstart", onTouch);
       window.removeEventListener("keydown", onKey);
     };
     const finish = (instant: boolean) => {
@@ -586,38 +590,15 @@ export function BuildTour() {
 
     window.addEventListener("wheel", block, { passive: false });
     window.addEventListener("touchmove", block, { passive: false });
+    window.addEventListener("touchstart", onTouch, { passive: true });
     window.addEventListener("keydown", onKey);
-
-    // One screen of work around a finding, and its fix.
-    const highlight = async (f: Fix) => {
-      const list = blocks[f.sec] ?? [];
-      const t = find(f.target);
-      const at = t && list.find((b) => b.el.contains(t));
-      if (!at) return;
-      await scrollToY(scrollY + rectOf(at.el).top - 150);
-      if (!live()) throw ABORT;
-      const p = spot(at.el, lead, 0);
-      await moveAgent(lead, p.x, p.y, 400);
-      say(lead, `Open sheet ${codeOf(f.sec)}`);
-      // Only this finding is shown: the others wait for the whole run.
-      for (const x of fixes) if (x.sec === f.sec) shownFix.add(x);
-      // The block with the finding goes last, so its fix closes the scene.
-      const others = list.filter((b) => b !== at && visible(b)).slice(0, 3);
-      const helpers = byRole("design").concat(byRole("research"));
-      await Promise.all(others.map((b, k) => job(helpers[k % helpers.length], [b], k)));
-      build(at, "copy");
-      await tick(400);
-      await repair(f, at.el);
-      stamp(at.el, f.sec);
-      await tick(300);
-    };
 
     const run = async () => {
       window.scrollTo({ top: 0, behavior: "instant" });
-      const whole = new URL(location.href).searchParams.has("tour");
-      if (!whole) {
+      const replay = new URL(location.href).searchParams.has("tour");
+      if (!replay) {
         greeting = true;
-        setShort(true);
+        setGreeted(true);
         setPhase("hello");
         const picked = await new Promise<Choice>((res) => (chooseRef.current = res));
         if (!live()) throw ABORT;
@@ -634,34 +615,26 @@ export function BuildTour() {
         notify();
         setProgress({ built: 0, total: all.length });
         await tick(1950);
-        setPhase("run");
-        const crewOut = agents.filter((a) => a !== lead);
-        await Promise.all([
-          moveAgent(lead, innerWidth * 0.5, 140, 500),
-          ...crewOut.map((a, i) => moveAgent(a, innerWidth * (0.15 + 0.1 * i), 200 + (i % 3) * 90, 650)),
-        ]);
-        await runSheet("top");
-        const f = fixes.find((x) => x.id === HIGHLIGHT) ?? fixes[0];
-        if (f) await highlight(f);
-        await finale();
-        return finish(false);
       }
       root.classList.remove("tour-pre");
       notify();
       setProgress({ built: 0, total: all.length });
       setIssues({ found: 0, fixed: 0 });
-      setPhase("intro");
-      await tick(3400);
+      if (replay) {
+        setPhase("intro");
+        await tick(3400);
+      }
       setPhase("run");
       // The lead reads out its plan and starts the agents, all at once.
-      await moveAgent(lead, 120, 140, 400);
+      const narrow = innerWidth < 760;
+      await moveAgent(lead, narrow ? 40 : 120, 140, 400);
       say(lead, plan[0] ?? "Plan the run");
       const others = agents.filter((a) => a !== lead);
       await Promise.all(
         others.map(async (a, i) => {
           await tick(i * 60);
           wire({ x: lead.x + 6, y: lead.y + 8 }, { x: a.x + 6, y: a.y + 8 }, a.role);
-          await moveAgent(a, 180 + (i % 4) * 130, 220 + Math.floor(i / 4) * 70, 600);
+          await moveAgent(a, narrow ? 30 + (i % 3) * innerWidth * 0.3 : 180 + (i % 4) * 130, 220 + Math.floor(i / (narrow ? 3 : 4)) * 70, 600);
         }),
       );
       for (const p of plan.slice(1, 3)) {
@@ -705,12 +678,12 @@ export function BuildTour() {
   return (
     <>
       <TourLayers layerRef={layerRef} wiresRef={wiresRef} />
-      {!short && (phase === "intro" || (phase === "run" && log.length === 0)) && <Intro leaving={phase === "run"} />}
+      {!greeted && (phase === "intro" || (phase === "run" && log.length === 0)) && <Intro leaving={phase === "run"} />}
       <aside className={`thud ${phase === "done" ? "thud-done" : ""}`} aria-live="polite" aria-label="Build replay">
         {/* At the end he leaves the panel, because he walks onto the cover. */}
         {phase !== "done" && <Foreman line={current} />}
         <div className="flex items-center justify-between gap-3">
-          <p className="label text-signal">{short ? "Highlights ·" : "Crew"} run {runNo}</p>
+          <p className="label text-signal">Crew run {runNo}</p>
           <p className="label tabular-nums text-graphite">
             {progress.built} / {progress.total} blocks · {pct}%
           </p>
@@ -750,7 +723,7 @@ export function BuildTour() {
             </p>
             <div className="mt-3 flex gap-5">
               <button type="button" className="label link-underline text-signal" onClick={replayBuild}>
-                {short ? "Watch the full run ↺" : "Replay ↺"}
+                Replay ↺
               </button>
               <Link href="/build" className="label link-underline text-ink">
                 See every step →
@@ -759,7 +732,7 @@ export function BuildTour() {
           </div>
         ) : (
           <>
-            <p className="mt-3 flex min-h-[2.6rem] items-start gap-2 leading-snug">
+            <p className="mt-3 flex min-h-[2.6rem] items-start gap-2 leading-snug max-md:h-[3.9rem] max-md:overflow-hidden max-md:text-sm">
               {current ? (
                 <>
                   <span className="mt-1.5 size-2 shrink-0 rounded-full" style={{ background: roles[current.role].color }} />
@@ -777,7 +750,7 @@ export function BuildTour() {
             <div className="mt-3 h-px w-full bg-ink/15">
               <div className="h-px bg-signal transition-[width] duration-500" style={{ width: `${pct}%` }} />
             </div>
-            <ol className="mt-3 space-y-1">
+            <ol className="mt-3 space-y-1 max-md:hidden">
               {log.slice(0, -1).map((l) => (
                 <li key={l.n} className="flex gap-2 text-[0.68rem] leading-4 text-graphite">
                   <span className="label shrink-0 text-[0.58rem]" style={{ color: roles[l.role].color }}>
@@ -802,10 +775,10 @@ export function BuildTour() {
                 ))}
               </div>
               <button type="button" onClick={() => skipRef.current()} className="label cursor-pointer bg-signal px-3 py-2 text-paper transition-colors hover:bg-ink">
-                Skip · Esc
+                Skip<span className="max-md:hidden"> · Esc</span>
               </button>
             </div>
-            <p className="mt-3 text-[0.7rem] leading-4 text-graphite">
+            <p className="mt-3 text-[0.7rem] leading-4 text-graphite max-md:hidden">
               A replay of crew run {runNo}: real Claude Code agents checking this site. The notes, findings and fixes are what they
               recorded, while the cursor paths are drawn.
             </p>
@@ -863,12 +836,12 @@ function Intro({ leaving }: { leaving: boolean }) {
     <div className={`tintro ${leaving ? "out" : ""}`} role="presentation">
       <div className="mx-auto flex h-full max-w-[1600px] flex-col px-5 py-6 md:px-10">
         <div className="grid grid-cols-12 gap-x-4 border-b border-ink/40 pb-3">
-          <p className="label col-span-4 text-signal">Crew run {runNo} · A-000 — A-601</p>
-          <p className="label col-span-4 text-graphite">Replay of a real run</p>
-          <p className="label col-span-4 text-right text-graphite">Agents defined in .claude/agents</p>
+          <p className="label col-span-7 text-signal md:col-span-4">Crew run {runNo} · A-000 — A-601</p>
+          <p className="label col-span-5 text-right text-graphite md:col-span-4 md:text-left">Replay of a real run</p>
+          <p className="label col-span-4 text-right text-graphite max-md:hidden">Agents defined in .claude/agents</p>
         </div>
-        <div className="grid flex-1 grid-cols-12 items-center gap-x-4">
-          <div className="col-span-5">
+        <div className="grid flex-1 grid-cols-12 items-center gap-x-4 max-md:content-center max-md:gap-y-10">
+          <div className="col-span-12 md:col-span-5">
             <p className="arch-display text-[clamp(3rem,7vw,7.5rem)]">
               <span className="block [overflow-x:visible] [overflow-y:clip]">
                 <span className="rise block">Checking</span>
@@ -886,7 +859,7 @@ function Intro({ leaving }: { leaving: boolean }) {
               The brief, handed to {crew.length} real agents
             </p>
           </div>
-          <svg viewBox={`0 0 ${W} ${H}`} className="col-span-7 h-auto w-full overflow-visible" aria-hidden>
+          <svg viewBox={`0 0 ${W} ${H}`} className="col-span-12 h-auto w-full overflow-visible md:col-span-7" aria-hidden>
             <rect x={node.x - 118} y={node.y - 26} width={150} height={52} fill="none" stroke="var(--color-ink)" pathLength={1} className="draw" />
             <text x={node.x - 106} y={node.y - 6} className="label" fontSize="10" fill="var(--color-graphite)">
               main session
@@ -933,17 +906,17 @@ function Intro({ leaving }: { leaving: boolean }) {
           <p className="label text-graphite">
             {crew.length} agents · {sheets.length} sheets · {trace.length} checks · {findings.length} findings
           </p>
-          <p className="label text-graphite">Esc to skip</p>
+          <p className="label text-graphite"><span className="max-md:hidden">Esc to skip</span></p>
         </div>
       </div>
     </div>
   );
 }
 
-/** Footer link that runs the replay again (wide screens only, like the replay). */
+/** Footer link that runs the replay again (any screen, like the replay). */
 export function ReplayButton() {
   return (
-    <button type="button" onClick={replayBuild} className="label link-underline hidden cursor-pointer py-0.5 text-left transition-colors hover:text-signal lg:inline-block">
+    <button type="button" onClick={replayBuild} className="label link-underline inline-block cursor-pointer py-0.5 text-left transition-colors hover:text-signal">
       Replay the build ↺
     </button>
   );

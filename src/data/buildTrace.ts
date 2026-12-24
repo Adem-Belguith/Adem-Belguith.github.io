@@ -81,8 +81,8 @@ export const agentLabel = (id: string) => crew.find((c) => c.id === id)?.label ?
 
 /** The run's brief: the lead's scope line, without its "Run NN:" prefix. */
 const leadScope = agentRecords.find((a) => a.role === "lead")?.scope ?? "";
-const briefText = leadScope.replace(/^Run d+:s*/, "");
-export const brief = briefText ? `${briefText.charAt(0).toUpperCase()}${briefText.slice(1).replace(/.$/, "")}.` : "";
+const briefText = leadScope.replace(/^Run \d+:\s*/, "");
+export const brief = briefText ? `${briefText.charAt(0).toUpperCase()}${briefText.slice(1).replace(/\.$/, "")}.` : "";
 
 /** What the lead planned, in order. */
 export const plan = steps.filter((s) => s.agent === "lead" && s.kind === "plan").map((s) => s.text);
