@@ -5,6 +5,7 @@ import { person } from "@/data/profile";
 import type { Reply } from "./answers";
 import { ask } from "./ask";
 import { assistantUrl, MAX_QUESTION } from "./config";
+import { TOUR_DONE } from "@/animations/gate";
 import { followUps } from "./followUps";
 import { MiniAdem, type Mood } from "./MiniAdem";
 import { show as showOnPage, unmark } from "./show";
@@ -30,6 +31,13 @@ export function AskButton() {
 export function CoverAdem() {
   const [mood, setMood] = useState<Mood>("idle");
   const [arriving, setArriving] = useState(true);
+  // After the replay he comes back to say so.
+  const [played, setPlayed] = useState(false);
+  useEffect(() => {
+    const done = () => setPlayed(true);
+    window.addEventListener(TOUR_DONE, done);
+    return () => window.removeEventListener(TOUR_DONE, done);
+  }, []);
   return (
     <div
       aria-hidden
@@ -40,7 +48,7 @@ export function CoverAdem() {
       // Opening the plan is the last step of the entrance.
       onAnimationEnd={(e) => e.animationName === "ma-open-sheet" && setArriving(false)}
     >
-      <span className="ma-bubble">Ask me</span>
+      <span className="ma-bubble">{played ? "All done. Ask me anything" : "Ask me"}</span>
       <MiniAdem crop="full" enter={arriving} mood={arriving ? "idle" : mood} watch={!arriving} className="w-full" />
     </div>
   );

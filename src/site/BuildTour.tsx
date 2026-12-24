@@ -1,7 +1,9 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { TOUR_EVENT } from "@/animations/gate";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { TOUR_DONE, TOUR_EVENT } from "@/animations/gate";
+import { MiniAdem, type Mood } from "@/assistant/MiniAdem";
+import { Opening, usePoke, type Choice } from "./Opening";
 import { toolName, toolSvg, toolTip } from "./tools";
 import Link from "next/link";
 import { brief, crew, findings, fixes, plan, roleOrder, roles, runNo, sheets, trace, type Fix, type RoleId, type TraceStep } from "@/data/buildTrace";
@@ -13,7 +15,9 @@ import { brief, crew, findings, fixes, plan, roleOrder, roles, runNo, sheets, tr
  * agent's tool passes over the blocks of the sheets it checked (with its
  * recorded note), every finding that was fixed is flagged by the agent that
  * found it and fixed by the agent that fixed it (with its commit), and the
- * reviewer stamps each sheet. The cursor paths are drawn; the notes,
+ * reviewer stamps each sheet. A first visit opens with Mini Adem asking
+ * whether to watch (Opening.tsx) and plays the highlights only: the cover and
+ * one finding with its fix. `?tour` plays the whole run. The cursor paths are drawn; the notes,
  * findings and fixes are what the agents recorded.
  *
  * The decision to run is taken by a tiny inline script in layout.tsx before
@@ -26,7 +30,9 @@ const SEEN_KEY = "a-toured";
 // Only the newest engine may act (React may mount the effect twice in development).
 let engineSeq = 0;
 
-type Phase = "off" | "intro" | "run" | "done";
+type Phase = "off" | "hello" | "intro" | "run" | "done";
+// The finding shown in the highlights: its fix is a figure anyone can see.
+const HIGHLIGHT = "copy-01#2";
 type Block = { el: HTMLElement; grp: number; sec: string };
 type LogLine = { n: number; role: RoleId; who: string; text: string };
 type Agent = { id: string; role: RoleId; label: string; el: HTMLElement; x: number; y: number; slot: number };
@@ -50,8 +56,13 @@ export function BuildTour() {
   const [busy, setBusy] = useState<string[]>([]);
   const [issues, setIssues] = useState({ found: 0, fixed: 0 });
   const [log, setLog] = useState<LogLine[]>([]);
+  // Only the highlights, after the opening scene.
+  const [short, setShort] = useState(false);
+  const [choice, setChoice] = useState<Choice | null>(null);
   const speedRef = useRef(1);
   const skipRef = useRef<() => void>(() => {});
+  const chooseRef = useRef<(c: Choice) => void>(() => {});
+  const onChoose = useCallback((c: Choice) => chooseRef.current(c), []);
   const layerRef = useRef<HTMLDivElement>(null);
   const wiresRef = useRef<SVGSVGElement>(null);
 
@@ -516,9 +527,17 @@ export function BuildTour() {
     };
 
     // While the replay runs, the page scrolls itself; scrolling is handed back in finish().
-    const block = (e: Event) => e.preventDefault();
+    // On the opening scene a scroll means "show me the page".
+    let greeting = false;
+    const block = (e: Event) => {
+      e.preventDefault();
+      if (greeting) chooseRef.current("portfolio");
+    };
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") finish(true);
+      // Space presses the buttons there.
+      else if (greeting && e.key === " ") return;
+      else if (greeting && ["ArrowDown", "PageDown", "End"].includes(e.key)) chooseRef.current("portfolio");
       else if (["ArrowDown", "ArrowUp", "PageDown", "PageUp", " ", "Home", "End"].includes(e.key)) e.preventDefault();
     };
     const release = () => {
@@ -543,6 +562,9 @@ export function BuildTour() {
       window.setTimeout(
         () => {
           root.classList.remove("building");
+          // The blocks are on the page already, so their own entrance must not run again.
+          for (const b of all)
+            for (const a of b.el.getAnimations()) if (a instanceof CSSAnimation && a.effect?.getComputedTiming().iterations !== Infinity) a.finish();
           notify();
           for (const s of stamps) s.remove();
           layer.replaceChildren();
@@ -557,6 +579,7 @@ export function BuildTour() {
         instant ? 0 : 700,
       );
       if (instant) window.scrollTo({ top: 0, behavior: "instant" });
+      else window.dispatchEvent(new Event(TOUR_DONE));
       window.setTimeout(() => setPhase("off"), instant ? 50 : 5200);
     };
     skipRef.current = () => finish(true);
@@ -565,8 +588,64 @@ export function BuildTour() {
     window.addEventListener("touchmove", block, { passive: false });
     window.addEventListener("keydown", onKey);
 
+    // One screen of work around a finding, and its fix.
+    const highlight = async (f: Fix) => {
+      const list = blocks[f.sec] ?? [];
+      const t = find(f.target);
+      const at = t && list.find((b) => b.el.contains(t));
+      if (!at) return;
+      await scrollToY(scrollY + rectOf(at.el).top - 150);
+      if (!live()) throw ABORT;
+      const p = spot(at.el, lead, 0);
+      await moveAgent(lead, p.x, p.y, 400);
+      say(lead, `Open sheet ${codeOf(f.sec)}`);
+      // Only this finding is shown: the others wait for the whole run.
+      for (const x of fixes) if (x.sec === f.sec) shownFix.add(x);
+      // The block with the finding goes last, so its fix closes the scene.
+      const others = list.filter((b) => b !== at && visible(b)).slice(0, 3);
+      const helpers = byRole("design").concat(byRole("research"));
+      await Promise.all(others.map((b, k) => job(helpers[k % helpers.length], [b], k)));
+      build(at, "copy");
+      await tick(400);
+      await repair(f, at.el);
+      stamp(at.el, f.sec);
+      await tick(300);
+    };
+
     const run = async () => {
       window.scrollTo({ top: 0, behavior: "instant" });
+      const whole = new URL(location.href).searchParams.has("tour");
+      if (!whole) {
+        greeting = true;
+        setShort(true);
+        setPhase("hello");
+        const picked = await new Promise<Choice>((res) => (chooseRef.current = res));
+        if (!live()) throw ABORT;
+        greeting = false;
+        setChoice(picked);
+        if (picked === "portfolio") {
+          // The page is drawn behind the scene, which then lifts away.
+          for (const b of all) b.el.classList.add("built");
+          root.classList.remove("tour-pre");
+          await tick(1450);
+          return finish(true);
+        }
+        root.classList.remove("tour-pre");
+        notify();
+        setProgress({ built: 0, total: all.length });
+        await tick(1950);
+        setPhase("run");
+        const crewOut = agents.filter((a) => a !== lead);
+        await Promise.all([
+          moveAgent(lead, innerWidth * 0.5, 140, 500),
+          ...crewOut.map((a, i) => moveAgent(a, innerWidth * (0.15 + 0.1 * i), 200 + (i % 3) * 90, 650)),
+        ]);
+        await runSheet("top");
+        const f = fixes.find((x) => x.id === HIGHLIGHT) ?? fixes[0];
+        if (f) await highlight(f);
+        await finale();
+        return finish(false);
+      }
       root.classList.remove("tour-pre");
       notify();
       setProgress({ built: 0, total: all.length });
@@ -613,15 +692,25 @@ export function BuildTour() {
 
   if (phase === "off") return <TourLayers layerRef={layerRef} wiresRef={wiresRef} />;
 
+  if (phase === "hello")
+    return (
+      <>
+        <TourLayers layerRef={layerRef} wiresRef={wiresRef} />
+        <Opening choice={choice} onChoose={onChoose} />
+      </>
+    );
+
   const current = log[log.length - 1];
   const pct = Math.round((progress.built / progress.total) * 100);
   return (
     <>
       <TourLayers layerRef={layerRef} wiresRef={wiresRef} />
-      {(phase === "intro" || (phase === "run" && log.length === 0)) && <Intro leaving={phase === "run"} />}
+      {!short && (phase === "intro" || (phase === "run" && log.length === 0)) && <Intro leaving={phase === "run"} />}
       <aside className={`thud ${phase === "done" ? "thud-done" : ""}`} aria-live="polite" aria-label="Build replay">
+        {/* At the end he leaves the panel, because he walks onto the cover. */}
+        {phase !== "done" && <Foreman line={current} />}
         <div className="flex items-center justify-between gap-3">
-          <p className="label text-signal">Crew run {runNo}</p>
+          <p className="label text-signal">{short ? "Highlights ·" : "Crew"} run {runNo}</p>
           <p className="label tabular-nums text-graphite">
             {progress.built} / {progress.total} blocks · {pct}%
           </p>
@@ -661,7 +750,7 @@ export function BuildTour() {
             </p>
             <div className="mt-3 flex gap-5">
               <button type="button" className="label link-underline text-signal" onClick={replayBuild}>
-                Replay ↺
+                {short ? "Watch the full run ↺" : "Replay ↺"}
               </button>
               <Link href="/build" className="label link-underline text-ink">
                 See every step →
@@ -712,7 +801,7 @@ export function BuildTour() {
                   </button>
                 ))}
               </div>
-              <button type="button" onClick={() => skipRef.current()} className="label link-underline text-ink">
+              <button type="button" onClick={() => skipRef.current()} className="label cursor-pointer bg-signal px-3 py-2 text-paper transition-colors hover:bg-ink">
                 Skip · Esc
               </button>
             </div>
@@ -739,6 +828,28 @@ function TourLayers({
       <svg ref={wiresRef} aria-hidden className="tour-wires" />
       <div ref={layerRef} aria-hidden className="tour-layer" />
     </>
+  );
+}
+
+/** Mini Adem on top of the panel, following what his crew does. */
+function Foreman({ line }: { line?: LogLine }) {
+  const [poked, poke] = usePoke(1800);
+  let act: { mood: Mood; line: string } = { mood: "idle", line: "" };
+  if (poked) act = poked;
+  else if (!line) act = { mood: "pointing", line: "Go, team!" };
+  else if (line.text.startsWith("Found:")) act = { mood: "dizzy", line: "Oh no, a mistake!" };
+  else if (line.text.startsWith("Fixed:")) act = { mood: "jumping", line: "Fixed!" };
+  else if (line.role === "lead") act = { mood: "pointing", line: "Over here!" };
+  else if (line.role === "review") act = { mood: "answering", line: "" };
+  return (
+    <button type="button" className="foreman" aria-label="Poke Mini Adem" onClick={poke}>
+      <MiniAdem crop="full" mood={act.mood} flip={act.mood === "pointing"} watch className="w-full" />
+      {act.line && (
+        <span key={act.line} className="foreman-bubble" aria-hidden>
+          {act.line}
+        </span>
+      )}
+    </button>
   );
 }
 

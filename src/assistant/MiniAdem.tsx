@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, type RefObject } from "react";
 
-export type Mood = "idle" | "thinking" | "answering" | "pointing";
+export type Mood = "idle" | "thinking" | "answering" | "pointing" | "knocking" | "laughing" | "jumping" | "dizzy";
 
 /**
  * Mini Adem, the assistant: a small cartoon of Adem as an architect, drawn
@@ -13,6 +13,7 @@ export type Mood = "idle" | "thinking" | "answering" | "pointing";
  *  - thinking: bends over the plan and draws a route on it
  *  - answering: rolls the plan up, waves and talks
  *  - pointing: turns to the page and points at what the answer is about
+ *  - knocking, laughing, jumping, dizzy: short acts for the opening scene
  *  - watch: while idle, his eyes and head follow a mouse that comes near
  *  - enter: walks in with the plan rolled, then opens it (the cover)
  * With prefers-reduced-motion he stands still, plan open.
@@ -326,7 +327,7 @@ function Torso({ fill }: { fill: Ref }) {
 }
 
 /** Sets --ex and --ey (-1 to 1, towards the mouse) on the figure while a mouse is near and moving. */
-function useWatch(ref: RefObject<SVGSVGElement | null>, on: boolean) {
+function useWatch(ref: RefObject<SVGSVGElement | null>, on: boolean | number) {
   useEffect(() => {
     const el = ref.current;
     if (!on || !el || !window.matchMedia("(pointer: fine)").matches || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -340,7 +341,7 @@ function useWatch(ref: RefObject<SVGSVGElement | null>, on: boolean) {
         const dx = e.clientX - (r.left + r.width / 2);
         const dy = e.clientY - (r.top + r.height * 0.3);
         window.clearTimeout(still);
-        if (Math.hypot(dx, dy) > 520) return stop();
+        if (Math.hypot(dx, dy) > (on === true ? 520 : Number(on))) return stop();
         const clamp = (v: number) => Math.max(-1, Math.min(1, v / 140));
         el.style.setProperty("--ex", String(clamp(dx) * (el.classList.contains("ma-flip") ? -1 : 1)));
         el.style.setProperty("--ey", String(clamp(dy)));
@@ -359,7 +360,7 @@ function useWatch(ref: RefObject<SVGSVGElement | null>, on: boolean) {
   }, [ref, on]);
 }
 
-type Props = { mood?: Mood; crop?: keyof typeof crops; enter?: boolean; flip?: boolean; watch?: boolean; className?: string };
+type Props = { mood?: Mood; crop?: keyof typeof crops; enter?: boolean; flip?: boolean; watch?: boolean | number; className?: string };
 
 export function MiniAdem({ mood = "idle", crop = "half", enter = false, flip = false, watch = false, className = "" }: Props) {
   const ref = useRef<SVGSVGElement>(null);

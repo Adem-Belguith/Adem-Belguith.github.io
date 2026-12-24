@@ -46,6 +46,10 @@ public/
   images/  documents/
 ```
 
+## First visit
+
+Once per tab, on wide screens with motion allowed, Mini Adem opens the site (`src/site/Opening.tsx`) and asks whether to watch the highlights of the agents' run (`BuildTour.tsx`). Scrolling, Esc or no answer opens the page. `/?tour=1` plays the whole run. The gate is the inline script in `src/app/layout.tsx`.
+
 ## Assistant
 
 "Mini Adem", a small jointed SVG cartoon drawn from the portrait (`MiniAdem.tsx`), answers questions about the work shown on the site (`src/assistant/`). Its facts are built from `profile.ts`, so changing that file changes its answers too. The short project answers in `answers.ts` are written by hand, and `npm test` fails if one of them uses a figure that is no longer in `profile.ts`.

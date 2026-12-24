@@ -11,6 +11,8 @@ import { useInView } from "motion/react";
  * plain in-view checks.
  */
 export const TOUR_EVENT = "tour:change";
+/** Sent when the replay has played to its end, not when it was skipped. */
+export const TOUR_DONE = "tour:done";
 
 export function useBuilt(ref: RefObject<Element | null>) {
   const [built, setBuilt] = useState(true);
