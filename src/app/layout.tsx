@@ -49,13 +49,13 @@ export const metadata: Metadata = {
     type: "profile",
     title: `${fullName} | Data & AI Engineer`,
     description,
-    images: [{ url: "/images/og-card.png", width: 1200, height: 630, alt: `${fullName}, Data & AI Engineer` }],
+    images: [{ url: "/images/og-mini-adem.png", width: 1200, height: 630, alt: `${fullName}, Data & AI Engineer. A cartoon of him steps out of a lit doorway, holding a plan` }],
   },
   twitter: {
     card: "summary_large_image",
     title: `${fullName} | Data & AI Engineer`,
     description,
-    images: ["/images/og-card.png"],
+    images: ["/images/og-mini-adem.png"],
   },
 };
 
